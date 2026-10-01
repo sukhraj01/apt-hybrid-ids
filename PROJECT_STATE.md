@@ -4,16 +4,18 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M0 — scaffold, amended after session 2 ·
-**Sessions completed:** 2
+**Last updated:** 2026-10-01 · **Milestone:** M0 — scaffold, audited against the PDF in session 3 ·
+**Sessions completed:** 3
 
 ---
 
 ## One-line status
 
-M0 docs are done and were corrected in session 2 against four findings re-derived from the
-paper's own printed numbers and from combo's source (`docs/evidence/paper_arithmetic.py`, 81
-checks, must exit 0). **No implementation code exists.** Nothing downloaded, run, or measured.
+M0 docs are done. Session 3 independently re-read the paper PDF (now `docs/paper/`): **0 of 422
+checked numbers disagreed** with the repo (392 table cells, 30 matrix/AUC values), 81/81
+`paper_arithmetic.py` checks still pass, and three wording errors were fixed (DEV-08/PAPER_NOTES
+SHAP rank, ALGORITHMS stage 4 one-hot, PAPER_NOTES tag tally). **No implementation code exists.**
+Nothing downloaded, run, or measured.
 
 ## What the docs now say that the M0 text did not (read `docs/DEVIATIONS.md` amendments)
 
@@ -31,7 +33,8 @@ checks, must exit 0). **No implementation code exists.** Nothing downloaded, run
 | Layer | State | Notes |
 |---|---|---|
 | Documentation scaffold (`CLAUDE.md`, `docs/*`, `README.md`) | done, amended | `docs/ARCHITECTURE.md` has a known issue (below) |
-| `docs/evidence/paper_arithmetic.py` | done | stdlib; reads `RESULTS.md` `paper_reported` rows |
+| `docs/evidence/paper_arithmetic.py` | done | stdlib; reads `RESULTS.md` `paper_reported` rows; constants `[PDF-CHECKED]` |
+| `docs/paper/saini2023-hybrid-ensemble-apt.pdf` | filed, unmodified | CC BY-NC-ND (its p.1); verify claims against it |
 | `PROJECT_STATE.md`, `RESULTS.md`, `sessions/` | done | `RESULTS.md`: 56 table rows + DL/F1 flag rows + UNSW-KNN F1 flag |
 | Directory tree, `__init__.py`/`.gitkeep` placeholders | done | all `src/apt_ids/*` empty packages |
 | `pyproject.toml`, `Makefile` | **not started** | M1 |
@@ -42,10 +45,10 @@ checks, must exit 0). **No implementation code exists.** Nothing downloaded, run
 
 Fix docs/ARCHITECTURE.md so honest_mode is implementable without violating the dependency
 direction (move splitting upstream of balance; scaler, correlation filter and MI selector
-fit on the training fold only), and clear the housekeeping list: M0 session stub; README
-CIC-IDS2017 URL typo (unb.ac.ca -> unb.ca); PAPER_NOTES tag tally (text has 18 GAP / 7 FLAW,
-summary says 14 / 8); DEV-08 wording (Dst Port is 2nd, not 1st, by SHAP on CSE-CIC-IDS2018);
-ALGORITHMS stage 4 says label-encode but Fig 8 shows Protocol_0 / Protocol_6, i.e. one-hot.
+fit on the training fold only), and clear the remaining housekeeping: M0 session stub
+(sessions/2026-10-01-00-m0-scaffold.md; prompts not captured, leave a marked placeholder
+for the user); README CIC-IDS2017 URL typo (unb.ac.ca -> unb.ca) and 'All four attack
+classes' wording.
 
 (After that: M1 — `pyproject.toml`, `Makefile` with `setup`/`test`/`lint`, `src/apt_ids/util/`.)
 
@@ -63,13 +66,13 @@ exist; the user must source CSE-CIC-IDS2018, CIC-IDS2017, NSL-KDD, UNSW-NB15 man
 | Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
 | Q4 | NSL-KDD (prevalence .463) and UNSW-NB15 (.555) test sets are ≥ 9σ off 0.5, so they were not balanced as described; UNSW Table 6 (61,472 + 19,488) cannot yield ≈ 23.6k positives. Why? | M2/M3 for those two datasets | open; no explanation offered, do not invent one |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics against the pinned version at M5 |
+| Q6 | Fig 7 (p11, session 3, visual read ±~100 rows) shows the pre-balancing bars at ≈26.4k (class 0) and ≈4.6k (class 1), not Table 3's 26,969 / 5,495. If the benign count entering SMOTETomek is ≈26.4k, the "998 Tomek pairs per class" derivation (26,969 − 25,971) in PAPER_NOTES §3 and `paper_arithmetic.py` does not hold. Unresolved; no doc changed | M3 exit (Q2) | measure at M2/M3 after cleaning + dedup; do not assume |
 
 ## Carried debt
 
 - `docs/ARCHITECTURE.md` honest_mode/dependency-direction issue and the housekeeping list in
-  "Next task".
-- `PAPER_NOTES.md` summary tag tally is stale (and session 2 added a few `[FINDING]` tags
-  without updating it — out of scope there, in scope next session).
+  "Next task" (PAPER_NOTES tally and DEV-08 / ALGORITHMS stage 4 wording are now done).
+- Unrelated to numbers, the `docs/ROADMAP.md` boxes were not touched in session 3 (out of scope).
 
 ## Risks
 

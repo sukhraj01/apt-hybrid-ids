@@ -235,7 +235,9 @@ one-line mention in `docs/ARCHITECTURE.md`, not a DEV entry.
   (CIC-IDS2017), **.463 (NSL-KDD), .555 (UNSW-NB15)** `[PAPER-ARITHMETIC]` (DEV-14 amendment).
 - **[FINDING]** *(added 2026-10-01)* **The paper's "AUC" is balanced accuracy on hard labels.**
   The six legend values (Figs 12, 14, 18, 20, 22, 24) equal `(TPR+TNR)/2` from the matching
-  confusion matrices to 6 digits `[PAPER-ARITHMETIC]` (DEV-15). §4's description of a
+  confusion matrices to 6 digits `[PAPER-ARITHMETIC]` (DEV-15). `[PDF-CHECKED]` legend digits and
+  all six matrices re-read from the PDF in session 3 (pp. 14-15, 18-20, 22-23). `[FIGURE]` all six
+  ROC curves are single-vertex polylines (0,0) -> (FPR,TPR) -> (1,1): Figs 12, 14, 18, 20, 22, 24. §4's description of a
   threshold-swept ROC does not describe what was plotted. Hybrid recall exceeding both standalone
   RF and XGB recall on all four datasets is weakly consistent with the OR rule of DEV-09.
 
@@ -256,9 +258,11 @@ one-line mention in `docs/ARCHITECTURE.md`, not a DEV entry.
   CSE-CIC-IDS2018 and CIC-IDS2017 — the same two datasets that got Pearson/MI feature selection
   in §3.2. NSL-KDD and UNSW-NB15 get neither. We extend SHAP analysis to all four datasets
   (DEV-04's extension, repairing the asymmetry).
-- **[FLAW]** **`Dst Port` / `Destination Port` is the top-ranked (CSE-CIC-IDS2018, MI) or
-  top-ranked (both datasets, SHAP) feature in every feature-importance figure the paper
-  produces.** In the CIC-IDS family of datasets, destination port is a well-documented artifact
+- **[FLAW]** **`Dst Port` / `Destination Port` is in the top two of every feature-importance
+  ranking the paper produces:** first by mutual information on both datasets (Figs 8, 9) and by
+  SHAP on CIC-IDS2017 (Fig 26), but **second** by SHAP on CSE-CIC-IDS2018, behind `Fwd Pkt Len
+  Max` (Fig 25) `[PDF-CHECKED p24]` `[FIGURE]`. (Session 3 corrected an earlier "first by SHAP in
+  every analysis".) In the CIC-IDS family of datasets, destination port is a well-documented artifact
   of how the attack testbed was built — attack tools were launched against fixed, known ports,
   so the port number is closer to a label for "which attack-generation script produced this flow"
   than to attacker behaviour a real adversary could not trivially randomize. A model that leans
@@ -302,11 +306,15 @@ one-line mention in `docs/ARCHITECTURE.md`, not a DEV entry.
 
 ## Summary table
 
+Recounted from the section bodies in session 3 (bullets starting `- **[GAP]**`, `- **[FLAW]**`,
+`- **[FINDING`; the tag legend and this table excluded; the unbulleted [FINDING-placeholder]
+paragraph in §2 is not counted).
+
 | Tag | Count | Where |
 |---|---|---|
-| [GAP] | 14 | §3 (6), §3.2 (6 incl. split-ratio empirical check), §3.3 (3), §5 (1), §5.2 (2) |
-| [FLAW] | 8 | §3.2 leakage + split contradiction (2), §5 duplicated-DL-rows + F1 error + no-CV + no-natural-prior (4), §5.2 Dst Port shortcut (1), §5.1 triple-inconsistent CIC-IDS2017 DL numbers (1) |
-| [FINDING-placeholder] | 5 | filled in as each milestone lands; see `RESULTS.md` for the measured counterpart |
+| [GAP] | 18 | §3 overview (2), §3 dataset descriptions (4), §3.2 (6), §3.3 (3), §5 (1), §5.2 (2) |
+| [FLAW] | 7 | §3.2 (2: leakage, split-ratio contradiction), §5 (4: duplicated DL rows, F1 error, no CV, no natural prior), §5.2 (1: Dst Port shortcut) |
+| [FINDING*] | 6 | §3 dataset descriptions (1, Table 3 sampling), §5 (1, hard-label AUC) — both resolved `[FINDING]`; §4, §5.1, §5.2 cont'd/Table 11, §6 (4) — `[FINDING-placeholder]` |
 
 Every [GAP] gets a design decision in `docs/ARCHITECTURE.md`. Every [FLAW] gets a `docs/DEVIATIONS.md`
 FIX entry producing both a `paper_mode` and an `honest_mode` result.

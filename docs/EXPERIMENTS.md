@@ -23,13 +23,15 @@ scikit-learn, matplotlib, seaborn" (§3). No `random_state`/seed is ever given f
 | Hybrid aggregation | `combo` `SimpleClassifierAggregator(method='average')`, version unstated (Q5) | `paper_mode`: combo's behaviour — hard-label mean thresholded at 0.5 (= OR for two estimators) `[SOURCE-READ]`; soft voting over `predict_proba` is a reported variant (DEV-09) |
 | "AUC" | legend values equal `(TPR+TNR)/2` on hard labels `[PAPER-ARITHMETIC]` | `paper_mode`: same, labelled "AUC (paper definition)"; `honest_mode` adds score-based ROC-AUC and PR-AUC (DEV-15) |
 
-Evidence tags used below: `[PAPER-ARITHMETIC]` (reproduced by `docs/evidence/paper_arithmetic.py`), `[SOURCE-READ]`, `[EXTERNAL]`, `[RECALLED]` (unverified hypothesis).
+Evidence tags used below: `[PAPER-ARITHMETIC]` (reproduced by `docs/evidence/paper_arithmetic.py`), `[PDF-CHECKED]` (independent re-read of the PDF page, session 3), `[FIGURE]` (visual claim about a figure), `[SOURCE-READ]`, `[EXTERNAL]`, `[RECALLED]` (unverified hypothesis).
 
 **The target is the trend and the per-model ranking, not exact-to-the-decimal numbers** — given
 the environment gaps above, nothing else is achievable. Where we can empirically pin a parameter
 the paper left ambiguous (the 70:30 split, DEV-02), we do so and say how.
 
 ---
+
+> **Session 3:** every table cell in Targets 1–4 (392), all six hybrid/RF/KNN confusion matrices and six AUC legends were re-read from the PDF independently and match `[PDF-CHECKED]`.
 
 ## Target 1 — Table 7: CSE-CIC-IDS2018 (14 models × 7 metrics)
 

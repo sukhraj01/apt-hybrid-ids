@@ -176,8 +176,11 @@ Logistic Regression F1 against Table 10 does not assume we made the error.
 
 ### DEV-08 · FIX · `Dst Port`/`Destination Port` as a likely shortcut feature
 **Paper:** `Dst Port` (CSE-CIC-IDS2018) and `Destination Port` (CIC-IDS2017) rank first by
-mutual information (§3.2, Figures 8–9) and first by SHAP (§5.2, Figures 25–26) in every
-feature-importance analysis the paper performs.
+mutual information (§3.2, Figures 8–9); by SHAP (§5.2, Figures 25–26) `Destination Port` is
+first on CIC-IDS2017 but `Dst Port` is **second** on CSE-CIC-IDS2018, behind `Fwd Pkt Len Max`
+`[PDF-CHECKED p24]` `[FIGURE]`. It is in the top two of every ranking the paper produces.
+*(Session 3 replaced the original wording "first by SHAP in every feature-importance analysis",
+which the PDF does not support.)*
 **Problem:** In the CIC-family testbeds, destination port is a documented artifact of how attack
 tools were launched (fixed target ports per attack script), not necessarily attacker behaviour a
 real adversary cannot trivially vary. A model leaning on it may be partly fitting the testbed,
@@ -214,7 +217,9 @@ in its rationale and its choice; it is kept visible on purpose)*
   confusion matrix to 6 digits in all six cases tested (hybrid ×4, RF and KNN on CSE-CIC-IDS2018;
   Figs 11–24). So the paper's AUC is **balanced accuracy on hard predictions**, not ranking
   quality; this also matches the ROC figures being single-vertex polylines (Figs 12, 14, 18, 20,
-  22, 24; user-observed from the figures, not re-derived here). See DEV-15.
+  22, 24). `[FIGURE]` confirmed in session 3 by inspecting each figure (pp. 15, 19, 20, 22, 23):
+  every curve is (0,0) -> one interior point -> (1,1). Legend digits and matrices `[PDF-CHECKED]`.
+  See DEV-15.
 - Consequence: the original rationale ("an AUC needs a continuous score") is **false**, and soft
   voting is **not** what combo's `predict()` does.
 - `[PAPER-ARITHMETIC]`, weaker support only: hybrid recall exceeds both standalone RF and
@@ -318,7 +323,9 @@ existing one.
 **Paper:** §4 describes AUC-ROC as threshold-swept TPR vs FPR; §5.1 and Figures 12/14/18/20/22/24
 quote AUC values (e.g. 98.91% for the CSE-CIC-IDS2018 hybrid).
 **Problem:** Every one of the six legends equals `(TPR+TNR)/2` of the hard-label confusion matrix
-to 6 digits `[PAPER-ARITHMETIC]` — balanced accuracy on 0/1 predictions, not a ranking metric
+to 6 digits `[PAPER-ARITHMETIC]` (legend digits and matrices `[PDF-CHECKED]`; all six curves are
+single-vertex polylines `[FIGURE]`, pp. 15, 19, 20, 22, 23) — balanced accuracy on 0/1 predictions,
+not a ranking metric
 (see DEV-09's amendment). It cannot be compared with a score-based ROC-AUC.
 **Ours:** `paper_mode` reports it exactly that way, labelled **"AUC (paper definition)"**, computed
 in `eval.metrics` from the hard-label confusion matrix. `honest_mode` additionally reports
