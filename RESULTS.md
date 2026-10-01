@@ -1,0 +1,118 @@
+# Results Log
+
+Append-only. **One line per benchmark run. Never edit or delete a line.** A superseded result
+stays; the newer line below it is the current one.
+
+This file exists so `PROJECT_STATE.md` never has to carry numbers. It is read *selectively* —
+`tail`, or `grep` for a component — never in full.
+
+---
+
+## Format
+
+```
+YYYY-MM-DD | <component> | <config> | <metric>=<value> ... | <mode> | run_id | note
+```
+
+- `<mode>` is `measured` or `paper_reported`. There is no third value.
+- `run_id` matches a file in `results/logs/<run_id>.json` for `measured` rows. `—` for
+  `paper_reported`.
+- `<note>` is at most one short clause. Reasoning belongs in `docs/PAPER_NOTES.md` /
+  `docs/DEVIATIONS.md`, not here.
+- Metrics are fractions (0–1), not percentages, matching `eval.metrics`'s return type.
+
+**Rule:** if a number appears anywhere — a report, a figure, a chat message — it must have a line
+here first. A number without a line in this file does not exist.
+
+All `paper_reported` rows below are transcribed from Saini et al. (2023), Tables 7–10 and §5.1
+prose, dated to the paper's acceptance date (2023-06-26) since no other date applies. See
+`docs/EXPERIMENTS.md` for the full tables with paper-figure cross-references, and
+`docs/DEVIATIONS.md` for DEV-06/DEV-07's annotations on the flagged rows below.
+
+---
+
+## Detection — CSE-CIC-IDS2018 (Table 7)
+
+```
+2023-06-26 | detection/cse-cic-ids2018 | knn                  | acc=0.9840 prec=0.9856 rec=0.9822 f1=0.9839 tnr=0.9858 fpr=0.0142 fnr=0.0178 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | decision-tree        | acc=0.9831 prec=0.9856 rec=0.9804 f1=0.9830 tnr=0.9858 fpr=0.0142 fnr=0.0196 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | svm                  | acc=0.8870 prec=0.8396 rec=0.9555 f1=0.8938 tnr=0.8191 fpr=0.1809 fnr=0.0445 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | random-forest        | acc=0.9866 prec=0.9958 rec=0.9772 f1=0.9864 tnr=0.9960 fpr=0.0040 fnr=0.0228 | paper_reported | — | Table 7; AUC 0.9865 (Fig. 12)
+2023-06-26 | detection/cse-cic-ids2018 | xgboost              | acc=0.9829 prec=0.9942 rec=0.9714 f1=0.9827 tnr=0.9944 fpr=0.0056 fnr=0.0286 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | gradient-boosting    | acc=0.9738 prec=0.9856 rec=0.9615 f1=0.9734 tnr=0.9861 fpr=0.0139 fnr=0.0385 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | kernel-svm           | acc=0.9716 prec=0.9866 rec=0.9559 f1=0.9710 tnr=0.9871 fpr=0.0129 fnr=0.0441 | paper_reported | — | Table 7; AUC 0.9840 (Fig. 14)
+2023-06-26 | detection/cse-cic-ids2018 | adaboost             | acc=0.9698 prec=0.9793 rec=0.9595 f1=0.9693 tnr=0.9800 fpr=0.0200 fnr=0.0405 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | naive-bayes          | acc=0.8677 prec=0.8145 rec=0.9508 f1=0.8774 tnr=0.7853 fpr=0.2147 fnr=0.0492 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | logistic-regression  | acc=0.8504 prec=0.8248 rec=0.8883 f1=0.8554 tnr=0.8129 fpr=0.1871 fnr=0.1117 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | hybrid-rf-xgb        | acc=0.9892 prec=0.9947 rec=0.9835 f1=0.9890 tnr=0.9948 fpr=0.0052 fnr=0.0165 auc=0.9891 tp=7631 tn=7783 fp=41 fn=128 | paper_reported | — | Table 7, Alg. 1, Fig. 16/18
+2023-06-26 | detection/cse-cic-ids2018 | cnn                  | acc=0.9822 prec=0.9825 rec=0.9821 f1=0.9822 tnr=0.9951 fpr=0.0049 fnr=0.0179 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | ann                  | acc=0.9773 prec=0.9779 rec=0.9772 f1=0.9773 tnr=0.9949 fpr=0.0051 fnr=0.0228 | paper_reported | — | Table 7
+2023-06-26 | detection/cse-cic-ids2018 | mlp                  | acc=0.9798 prec=0.9803 rec=0.9798 f1=0.9798 tnr=0.9942 fpr=0.0058 fnr=0.0202 | paper_reported | — | Table 7
+```
+
+## Detection — CIC-IDS2017 (Table 8)
+
+```
+2023-06-26 | detection/cic-ids2017 | knn                  | acc=0.9954 prec=0.9927 rec=0.9982 f1=0.9954 tnr=0.9926 fpr=0.0074 fnr=0.0018 | paper_reported | — | Table 8; DEV-03, subsampling undocumented
+2023-06-26 | detection/cic-ids2017 | decision-tree        | acc=0.9979 prec=0.9977 rec=0.9981 f1=0.9979 tnr=0.9977 fpr=0.0023 fnr=0.0019 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | svm                  | acc=0.9323 prec=0.9128 rec=0.9565 f1=0.9341 tnr=0.9078 fpr=0.0922 fnr=0.0435 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | random-forest        | acc=0.9988 prec=0.9992 rec=0.9984 f1=0.9988 tnr=0.9992 fpr=0.0008 fnr=0.0016 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | xgboost              | acc=0.9986 prec=0.9986 rec=0.9986 f1=0.9986 tnr=0.9986 fpr=0.0014 fnr=0.0014 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | gradient-boosting    | acc=0.9910 prec=0.9896 rec=0.9925 f1=0.9910 tnr=0.9895 fpr=0.0105 fnr=0.0075 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | kernel-svm           | acc=0.9542 prec=0.9344 rec=0.9773 f1=0.9554 tnr=0.9308 fpr=0.0692 fnr=0.0227 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | adaboost             | acc=0.9927 prec=0.9912 rec=0.9943 f1=0.9927 tnr=0.9911 fpr=0.0089 fnr=0.0057 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | naive-bayes          | acc=0.8506 prec=0.7907 rec=0.9554 f1=0.8653 tnr=0.7449 fpr=0.2551 fnr=0.0446 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | logistic-regression  | acc=0.9304 prec=0.9129 rec=0.9523 f1=0.9322 tnr=0.9083 fpr=0.0917 fnr=0.0477 | paper_reported | — | Table 8; DEV-03
+2023-06-26 | detection/cic-ids2017 | hybrid-rf-xgb        | acc=0.9991 prec=0.9988 rec=0.9995 f1=0.9991 tnr=0.9988 fpr=0.0012 fnr=0.0005 auc=0.9991 tp=13410 tn=13283 fp=16 fn=7 | paper_reported | — | Table 8, Alg. 1, Fig. 19/20; DEV-03
+2023-06-26 | detection/cic-ids2017 | cnn                  | acc=0.9822 prec=0.9825 rec=0.9821 f1=0.9822 tnr=0.9951 fpr=0.0049 fnr=0.0179 | paper_reported | — | Table 8; DEV-06, identical to Table 7/9/10's CNN row
+2023-06-26 | detection/cic-ids2017 | ann                  | acc=0.9773 prec=0.9779 rec=0.9772 f1=0.9773 tnr=0.9949 fpr=0.0051 fnr=0.0228 | paper_reported | — | Table 8; DEV-06, identical to Table 7/9/10's ANN row
+2023-06-26 | detection/cic-ids2017 | mlp                  | acc=0.9798 prec=0.9803 rec=0.9798 f1=0.9798 tnr=0.9942 fpr=0.0058 fnr=0.0202 | paper_reported | — | Table 8; DEV-06, identical to Table 7/9/10's MLP row
+2023-06-26 | detection/cic-ids2017 | cnn-prose            | acc=0.9971 | paper_reported | — | §5.1 prose, "200 epochs" — contradicts Table 8's own CNN row above; DEV-06
+2023-06-26 | detection/cic-ids2017 | ann-prose            | acc=0.9851 | paper_reported | — | §5.1 prose — contradicts Table 8's own ANN row above; DEV-06
+2023-06-26 | detection/cic-ids2017 | mlp-prose            | acc=0.9929 | paper_reported | — | §5.1 prose — contradicts Table 8's own MLP row above; DEV-06
+```
+
+## Detection — NSL-KDD (Table 9)
+
+```
+2023-06-26 | detection/nsl-kdd | knn                  | acc=0.9503 prec=0.9415 rec=0.9519 f1=0.9467 tnr=0.9489 fpr=0.0511 fnr=0.0481 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | decision-tree        | acc=0.9885 prec=0.9867 rec=0.9885 f1=0.9876 tnr=0.9885 fpr=0.0115 fnr=0.0115 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | svm                  | acc=0.8716 prec=0.8828 rec=0.8335 f1=0.8574 tnr=0.9044 fpr=0.0956 fnr=0.1665 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | random-forest        | acc=0.9915 prec=0.9914 rec=0.9903 f1=0.9908 tnr=0.9926 fpr=0.0074 fnr=0.0097 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | xgboost              | acc=0.9890 prec=0.9884 rec=0.9878 f1=0.9881 tnr=0.9900 fpr=0.0100 fnr=0.0122 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | gradient-boosting    | acc=0.9374 prec=0.9516 rec=0.9112 f1=0.9310 tnr=0.9600 fpr=0.0400 fnr=0.0888 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | kernel-svm           | acc=0.9000 prec=0.9354 rec=0.8424 f1=0.8865 tnr=0.9498 fpr=0.0502 fnr=0.1576 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | adaboost             | acc=0.9360 prec=0.9351 rec=0.9262 f1=0.9306 tnr=0.9445 fpr=0.0555 fnr=0.0738 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | naive-bayes          | acc=0.8566 prec=0.9052 rec=0.7713 f1=0.8329 tnr=0.9302 fpr=0.0698 fnr=0.2287 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | logistic-regression  | acc=0.8739 prec=0.8892 rec=0.8314 f1=0.8593 tnr=0.9106 fpr=0.0894 fnr=0.1686 | paper_reported | — | Table 9
+2023-06-26 | detection/nsl-kdd | hybrid-rf-xgb        | acc=0.9924 prec=0.9928 rec=0.9909 f1=0.9918 tnr=0.9938 fpr=0.0062 fnr=0.0091 auc=0.9923 tp=7958 tn=9243 fp=58 fn=73 | paper_reported | — | Table 9, Alg. 1, Fig. 21/22; no feature-selection/SHAP figures given, DEV-04
+2023-06-26 | detection/nsl-kdd | cnn                  | acc=0.9822 prec=0.9825 rec=0.9821 f1=0.9822 tnr=0.9951 fpr=0.0049 fnr=0.0179 | paper_reported | — | Table 9; DEV-06, identical to Table 7/8/10's CNN row
+2023-06-26 | detection/nsl-kdd | ann                  | acc=0.9773 prec=0.9779 rec=0.9772 f1=0.9773 tnr=0.9949 fpr=0.0051 fnr=0.0228 | paper_reported | — | Table 9; DEV-06, identical to Table 7/8/10's ANN row
+2023-06-26 | detection/nsl-kdd | mlp                  | acc=0.9798 prec=0.9803 rec=0.9798 f1=0.9798 tnr=0.9942 fpr=0.0058 fnr=0.0202 | paper_reported | — | Table 9; DEV-06, identical to Table 7/8/10's MLP row
+```
+
+## Detection — UNSW-NB15 (Table 10)
+
+```
+2023-06-26 | detection/unsw-nb15 | knn                  | acc=0.9550 prec=0.9630 rec=0.9556 f1=0.9553 tnr=0.9543 fpr=0.0457 fnr=0.0444 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | decision-tree        | acc=0.9624 prec=0.9672 rec=0.9649 f1=0.9660 tnr=0.9592 fpr=0.0408 fnr=0.0351 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | svm                  | acc=0.9624 prec=0.9386 rec=0.9975 f1=0.9671 tnr=0.9187 fpr=0.0813 fnr=0.0025 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | random-forest        | acc=0.9698 prec=0.9632 rec=0.9831 f1=0.9731 tnr=0.9533 fpr=0.0467 fnr=0.0169 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | xgboost              | acc=0.9696 prec=0.9632 rec=0.9828 f1=0.9729 tnr=0.9533 fpr=0.0467 fnr=0.0172 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | gradient-boosting    | acc=0.9684 prec=0.9552 rec=0.9894 f1=0.9720 tnr=0.9422 fpr=0.0578 fnr=0.0106 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | kernel-svm           | acc=0.9639 prec=0.9388 rec=1.0000 f1=0.9684 tnr=0.9188 fpr=0.0812 fnr=0.0000 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | adaboost             | acc=0.9653 prec=0.9494 rec=0.9903 f1=0.9694 tnr=0.9343 fpr=0.0657 fnr=0.0097 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | naive-bayes          | acc=0.9504 prec=0.9320 rec=0.9822 f1=0.9565 tnr=0.9107 fpr=0.0893 fnr=0.0178 | paper_reported | — | Table 10
+2023-06-26 | detection/unsw-nb15 | logistic-regression  | acc=0.9618 prec=0.9384 rec=0.9966 f1=0.9966 tnr=0.9185 fpr=0.0815 fnr=0.0034 | paper_reported | — | Table 10; DEV-07, F1 equals Recall, arithmetic error — Eq. 4 gives F1≈0.9666
+2023-06-26 | detection/unsw-nb15 | hybrid-rf-xgb        | acc=0.9711 prec=0.9589 rec=0.9904 f1=0.9744 tnr=0.9471 fpr=0.0529 fnr=0.0096 auc=0.9687 tp=7022 tn=5390 fp=301 fn=68 | paper_reported | — | Table 10, Alg. 1, Fig. 23/24; no feature-selection/SHAP figures given, DEV-04
+2023-06-26 | detection/unsw-nb15 | cnn                  | acc=0.9822 prec=0.9825 rec=0.9821 f1=0.9822 tnr=0.9951 fpr=0.0049 fnr=0.0179 | paper_reported | — | Table 10; DEV-06, identical to Table 7/8/9's CNN row
+2023-06-26 | detection/unsw-nb15 | ann                  | acc=0.9773 prec=0.9779 rec=0.9772 f1=0.9773 tnr=0.9949 fpr=0.0051 fnr=0.0228 | paper_reported | — | Table 10; DEV-06, identical to Table 7/8/9's ANN row
+2023-06-26 | detection/unsw-nb15 | mlp                  | acc=0.9798 prec=0.9803 rec=0.9798 f1=0.9798 tnr=0.9942 fpr=0.0058 fnr=0.0202 | paper_reported | — | Table 10; DEV-06, identical to Table 7/8/9's MLP row
+```
+
+---
+
+## Measured (ours)
+
+None yet. First `measured` line lands with M2 (`docs/ROADMAP.md`) once a dataset loader actually
+runs against downloaded data.

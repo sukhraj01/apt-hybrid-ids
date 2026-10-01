@@ -1,0 +1,155 @@
+# Roadmap
+
+Status legend: `[ ]` not started · `[~]` in progress · `[x]` done
+
+**Current milestone: M0 — scaffold (this task). Nothing downstream started.**
+
+---
+
+## M0 — Scaffold `[x]`
+
+- [x] Directory tree
+- [x] `CLAUDE.md`
+- [x] `docs/PAPER_NOTES.md`, `NOTATION.md`, `ALGORITHMS.md`, `ARCHITECTURE.md`,
+      `DEVIATIONS.md`, `EXPERIMENTS.md`, `ROADMAP.md`
+- [x] `README.md`, `.gitignore`
+- [x] `PROJECT_STATE.md`, `RESULTS.md` pre-populated with every `paper_reported` number
+- [x] `sessions/_TEMPLATE.md`
+- [x] Empty package tree (`src/apt_ids/{util,data,preprocess,balance,features,models,eval,bench}`)
+      with `__init__.py`; `tests/{unit,integration}`, `configs/`, `scripts/`,
+      `data/{raw,processed}`, `results/{tables,figures,logs}` with `.gitkeep`
+- [ ] `pyproject.toml`, `Makefile` — deferred to M1 (CLAUDE.md §5 documents the contract they
+      must satisfy; no implementation code lands in M0)
+
+**Exit:** clone → every doc cross-references cleanly (symbols in NOTATION.md match references in
+ALGORITHMS.md match module names in ARCHITECTURE.md; every DEVIATIONS.md ID is cited from
+PAPER_NOTES.md; every EXPERIMENTS.md number has a RESULTS.md line). **Met.**
+
+---
+
+## M1 — Project skeleton `[ ]`
+
+- [ ] `pyproject.toml` — `scikit-learn`, `xgboost`, `imbalanced-learn`, `shap`, `pandas`, `numpy`,
+      `pyyaml`, `pytest`, `ruff`, `mypy`
+- [ ] `Makefile` — `setup`, `test`, `lint` targets only (the rest land with the modules they run)
+- [ ] `src/apt_ids/util/` — `config.py`, `logging.py`, `seeding.py`, `serialization.py`
+- [ ] Tests for `util/`
+- [ ] `make setup` works, `make test` green (util tests only, not an empty suite)
+
+**Exit:** clone → `make setup` → `make test` passes.
+
+---
+
+## M2 — Data layer `[ ]`
+
+- [ ] `data/cic_ids2018.py` — Table 2's 10-file load, `frac=0.002` chunked stratified sampling,
+      the `02-20-2018.csv`-only column drop (§3.2)
+- [ ] `data/cic_ids2017.py` — DEV-03's best-effort subsampling, achieved-vs-Table-4 counts logged
+- [ ] `data/nsl_kdd.py`, `data/unsw_nb15.py`
+- [ ] All four loaders share one return contract (`docs/ARCHITECTURE.md` §data)
+- [ ] Tests: schema per dataset, achieved sample counts vs. Tables 2–6, natural positive rate
+      computed and logged for every dataset (feeds DEV-14 later)
+
+**Exit:** every loader runs against real downloaded data (`make data`, manual + checksum) and
+produces the row/column counts documented in `docs/EXPERIMENTS.md` or an explicit, logged
+divergence.
+
+---
+
+## M3 — Preprocessing + balancing `[ ]`
+
+- [ ] `preprocess/cleaning.py`, `preprocess/labels.py`, `preprocess/scaling.py`
+- [ ] `balance/smote_tomek.py` — both `paper_mode` and `honest_mode` (DEV-01)
+- [ ] `eval/cv.py` — `paper_mode_split` (DEV-02), `honest_mode_folds` (DEV-13)
+- [ ] Tests: binary-label aggregation correctness, `paper_mode` balance-before-split order is
+      verifiably different data from `honest_mode`'s balance-after-split, CSE-CIC-IDS2018's
+      balanced count lands near 25,971/25,971 (Figure 7)
+
+**Exit:** for CSE-CIC-IDS2018, `paper_mode`'s balanced-then-split pipeline produces a test set
+within a few rows of the paper's reported 15,583 (DEV-02's empirical check).
+
+---
+
+## M4 — Feature selection `[ ]`
+
+- [ ] `features/correlation.py` — Pearson >90% drop, documented scan-order convention
+- [ ] `features/mutual_info.py` — top-30 (CSE-CIC-IDS2018/CIC-IDS2017), extended per DEV-04 to
+      NSL-KDD/UNSW-NB15
+- [ ] Tests: CSE-CIC-IDS2018 lands near "40 features after correlation, top 30 by MI" (§3.2);
+      CIC-IDS2017 near "36 features, top 30"
+
+**Exit:** `features/mutual_info.py`'s top-3 for CSE-CIC-IDS2018 and CIC-IDS2017 roughly match the
+paper's own (Target 5, `docs/EXPERIMENTS.md`), with any divergence explained, not hidden.
+
+---
+
+## M5 — Baseline models + hybrid `[ ]`
+
+- [ ] `models/base.py` — the `Classifier` protocol
+- [ ] `models/baselines.py` — all 10 non-hybrid, non-DL models (DEV-05's pinned defaults)
+- [ ] `models/hybrid.py` — `HybridRFXGB`, Algorithm 1 (DEV-09's soft-voting reading)
+- [ ] `eval/metrics.py`, `eval/roc.py`, `eval/run_classifier.py`
+- [ ] Tests: `eval.metrics` against Eq. 1–6 on hand-constructed confusion matrices (including a
+      regression test that would have caught DEV-07 — Eq. 4 applied to P=93.84/R=99.66 must not
+      equal R)
+
+**Exit:** `paper_mode` run on CSE-CIC-IDS2018 produces 11 of Table 7's 14 model rows (everything
+except CNN/ANN/MLP, which wait for M6) with accuracy within a documented tolerance of the paper's
+values, or a logged, understood divergence per model.
+
+---
+
+## M6 — Deep-learning baselines `[ ]`
+
+- [ ] `models/deep.py` — CNN, ANN, MLP (DEV-05's from-scratch architecture, 200 epochs)
+- [ ] Kept as an optional dependency group — `make setup` does not require a DL backend unless
+      this milestone's tests are run (CLAUDE.md §6)
+- [ ] Tests: CNN/ANN/MLP produce *different* metrics per dataset (the direct test of DEV-06's
+      finding — if ours come out identical across datasets too, something in M2–M4 is broken,
+      not confirmation of the paper)
+
+**Exit:** all 14 rows of one table (Table 7, CSE-CIC-IDS2018) reproducible end-to-end in
+`paper_mode`.
+
+---
+
+## M7 — Full reproduction + honest re-evaluation `[ ]`
+
+- [ ] `bench/harness.py`, `bench/emit.py`
+- [ ] `make repro` — all four datasets, `paper_mode`, emits Tables 7–10 reproductions +
+      Figures 3–27 content (confusion matrices, ROC curves, MI/SHAP bar charts)
+- [ ] `make honest` — DEV-01/02/13/14 combined: leakage-safe split, stratified k-fold with
+      multiple seeds, PR-AUC at natural prior, `Dst Port`/`Destination Port` ablation (DEV-08)
+- [ ] `docs/EXPERIMENTS.md` fully populated with measured-vs-paper_reported for all four datasets
+- [ ] `RESULTS.md` has a `measured` line for every `paper_reported` line already present
+
+**Exit:** `make repro && make honest` runs clean on all four datasets; every Target in
+`docs/EXPERIMENTS.md` has both a `paper_reported` and a `measured` row in `RESULTS.md`.
+
+---
+
+## M8 — Report `[ ]`
+
+- [ ] Write-up assembling `docs/PAPER_NOTES.md`'s GAP/FLAW inventory, `docs/DEVIATIONS.md`'s
+      resolutions, and `RESULTS.md`'s measured-vs-reported tables into the course deliverable
+- [ ] Explicit side-by-side section for DEV-01/02/06/07/08 (the five most consequential findings)
+
+**Exit:** report compiles clean, every claimed number traces to a `RESULTS.md` line.
+
+---
+
+## Stretch milestones (ADD, not required for M0–M8)
+
+### M9 — Dst-Port / shortcut-feature audit, generalized `[ ]`
+Extend DEV-08's single-feature ablation to a systematic leave-one-feature-out sweep over the
+top-10 MI/SHAP features per dataset, to see whether the shortcut-learning pattern is specific to
+port numbers or broader.
+
+### M10 — Offline adversarial robustness `[ ]`
+Feature-space perturbation analysis only, per DEV-11's policy boundary (CLAUDE.md §2) — no
+traffic generation, no live target, ever.
+
+### M11 — Multiclass attack-family breakdown `[ ]`
+`preprocess/labels.py` already preserves the pre-aggregation multiclass label (DEV-04's design
+note, `docs/ARCHITECTURE.md`); this milestone trains the hybrid model on it directly, to recover
+the per-attack-type performance the paper's binary aggregation discards.

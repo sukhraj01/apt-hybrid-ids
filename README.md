@@ -1,0 +1,128 @@
+# APT Hybrid Ensemble Detection
+
+A from-scratch Python implementation and independent evaluation of the hybrid ensemble
+(Random Forest + XGBoost) APT-detection model described in:
+
+> N. Saini, V. Bhat Kasaragod, K. Prakasha, A. K. Das, "A hybrid ensemble machine learning
+> model for detecting APT attacks based on network behavior anomaly detection,"
+> *Concurrency and Computation: Practice and Experience*, vol. 35, no. 28, e7865, 2023.
+> DOI: 10.1002/cpe.7865
+
+M.Tech course project. Built as an extendable research base rather than a one-shot reproduction.
+
+---
+
+## What it does
+
+Trains and evaluates a soft-voting hybrid of `RandomForestClassifier` + `XGBClassifier`
+(Algorithm 1 of the paper) against 10 classical-ML baselines (KNN, Decision Tree, SVM, standalone
+Random Forest, standalone XGBoost, Gradient Boosting, Kernel SVM, AdaBoost, Naive Bayes, Logistic
+Regression) and 3 deep-learning baselines (CNN, ANN, MLP), across four public network-intrusion
+benchmark datasets:
+
+- **CSE-CIC-IDS2018** — 10-day AWS testbed capture, CIC FlowMeter features
+- **CIC-IDS2017** — 5-day testbed capture, CIC FlowMeter features
+- **NSL-KDD** — improved KDD'99
+- **UNSW-NB15** — UNSW Canberra Cyber Range Lab hybrid synthetic/real traffic
+
+All four attack classes per dataset are aggregated into one binary `anomalous` label, matching
+the paper's framing: this is an APT/anomaly detector, not an attack classifier.
+
+---
+
+## Three things this repo does that the paper does not
+
+**Reproduces honestly.** The paper balances classes with SMOTETomek *before* splitting into
+train/test — synthetic minority samples and under-sampled boundary pairs are computed using
+information from what becomes the test set, a standard leakage pattern. We reproduce this exactly
+(`paper_mode`) *and* rerun with the split done first and balancing applied only to the training
+fold (`honest_mode`), reporting stratified k-fold cross-validation and PR-AUC at each dataset's
+true (unbalanced) class prior rather than the paper's artificially rebalanced 50/50 test set. Both
+sets appear side by side in every report. See `docs/DEVIATIONS.md` DEV-01/02/13/14.
+
+**Flags what the paper's own numbers don't add up to.** The CNN/ANN/MLP rows in all four of the
+paper's result tables are byte-identical to two decimal places — not plausible for independently
+trained models on four structurally different datasets, and almost certainly one results block
+reused across tables. One table's Logistic Regression F1-score is numerically impossible given
+its own stated precision and recall (it exactly equals recall, not the harmonic mean Eq. 4
+defines). We train our own CNN/ANN/MLP per dataset and compute F1 from one shared metrics module,
+so neither error can recur in our own numbers — and we report the paper's inconsistencies
+alongside ours rather than silently correcting them. See `docs/DEVIATIONS.md` DEV-06/DEV-07.
+
+**Audits the top feature for shortcut learning.** `Dst Port`/`Destination Port` ranks first or
+second by both mutual information and SHAP in every feature-importance figure the paper produces
+— a well-documented artifact of how the CIC testbeds generated attack traffic (fixed target
+ports per attack script) rather than necessarily real attacker behaviour. `honest_mode` reports
+every dataset's metrics with and without this feature, to quantify how much of the reported
+accuracy depends on it. See `docs/DEVIATIONS.md` DEV-08.
+
+---
+
+## Safety statement
+
+This project consumes only pre-captured, pre-labeled public benchmark CSVs. It never constructs,
+sends, or replays network traffic, and never acquires or synthesizes new malicious
+samples/traffic. Any adversarial-robustness work is restricted to offline, in-memory feature-vector
+perturbation for research reporting — never a tool that could be pointed at a real target. See
+`CLAUDE.md` §2 and `docs/DEVIATIONS.md` DEV-11/DEV-12.
+
+---
+
+## Layout
+
+```
+docs/       reading notes, notation, algorithm mapping, deviations, experiments, roadmap
+src/        apt_ids: util, data, preprocess, balance, features, models, eval, bench
+configs/    YAML run configurations (per dataset, paper_mode / honest_mode)
+tests/      unit + integration
+results/    tables, figures, run logs
+```
+
+Start with `CLAUDE.md`. Then `docs/PAPER_NOTES.md` for what the paper says and where it breaks,
+`docs/DEVIATIONS.md` for exactly how this implementation departs from it, and
+`docs/EXPERIMENTS.md` for every number we're trying to reproduce.
+
+---
+
+## Quick start
+
+```
+make setup        # not yet implemented — lands in M1, see docs/ROADMAP.md
+make test
+make repro         # paper_mode reproduction of Tables 7-11 and Figures 3-27
+make honest         # honest_mode: leakage-safe split, stratified k-fold, PR-AUC, Dst-Port ablation
+```
+
+**Current status: scaffold only (M0). No code exists yet.** See `PROJECT_STATE.md` for exactly
+what's built and what's next.
+
+---
+
+## Datasets
+
+None are bundled or auto-downloaded (`data/raw/` is gitignored; all four carry their own usage
+terms that cannot be auto-accepted):
+
+| Dataset | Source |
+|---|---|
+| CSE-CIC-IDS2018 | Canadian Institute for Cybersecurity, hosted on AWS — https://www.unb.ca/cic/datasets/ids-2018.html |
+| CIC-IDS2017 | Canadian Institute for Cybersecurity — https://www.unb.ac.ca/cic/datasets/ids-2017.html |
+| NSL-KDD | Canadian Institute for Cybersecurity — https://www.unb.ca/cic/datasets/nsl.html |
+| UNSW-NB15 | UNSW Canberra Cyber Range Lab — https://research.unsw.edu.au/projects/unsw-nb15-dataset |
+
+Download manually into `data/raw/<dataset>/`; `make data` (once implemented) only verifies
+checksums and layout, it does not fetch anything requiring a license click-through.
+
+---
+
+## Reproduction targets (hybrid model, `paper_mode`, all `paper_reported` until M7 lands)
+
+| Dataset | Accuracy | F1 | AUC | Status |
+|---|---|---|---|---|
+| CSE-CIC-IDS2018 | 98.92% | 98.90% | 98.91% | not started |
+| CIC-IDS2017 | 99.91% | 99.91% | 99.91% | not started — DEV-03, subsampling undocumented |
+| NSL-KDD | 99.24% | 99.18% | 99.23% | not started |
+| UNSW-NB15 | 97.11% | 97.44% | 96.87% | not started |
+
+Full 14-model × 7-metric tables: `docs/EXPERIMENTS.md`. Every number above traces to a line in
+`RESULTS.md`.
