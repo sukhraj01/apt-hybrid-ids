@@ -7,16 +7,19 @@ and SHA-256 against the record. For every KDD*.txt it checks structure (no heade
 and the min/max of field 43 (informational). Line counts are compared with the RECALLED counts
 (DEV-16); class distributions are NOT computed here -- that belongs to the M2a checks.
 
-Writes results/logs/nsl_kdd_integrity_<first 16 hex of sha256 of the sorted "relpath:sha256"
-manifest>.json. Tag: [VERIFIED-DATA].
+Read-only by default: a plain run only checks, prints the verdict and sets the exit code; it
+writes nothing. With --write-sidecar it also writes
+results/logs/nsl_kdd_integrity_<first 16 hex of sha256 of the sorted "relpath:sha256" manifest>.json.
+Tag: [VERIFIED-DATA].
 
 Exit codes: 0 = all gates pass; 1 = a hash/structure gate failed (bad copy or bug);
 2 = hashes and structure pass but a recalled line count differs (a FINDING: the recall is the
 suspect, not the data -- see recalled_mismatch in the sidecar).
-Run: python docs/evidence/nsl_kdd_integrity.py
+Run: python docs/evidence/nsl_kdd_integrity.py [--write-sidecar]
 """
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import sys
@@ -99,6 +102,11 @@ def structure(path: Path) -> dict[str, Any]:
 
 
 def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--write-sidecar", action="store_true",
+                    help="also write results/logs/nsl_kdd_integrity_<manifest>.json (default: read-only)")
+    args = ap.parse_args()
+
     prov = json.loads(PROVENANCE.read_text())
     accepted: list[dict[str, Any]] = prov["accepted_set"]["files"]
     base = ROOT / prov["accepted_set"]["directory"]
@@ -161,10 +169,13 @@ def main() -> int:
         "failures": failures,
         "exit_code": exit_code,
     }
-    LOGS.mkdir(parents=True, exist_ok=True)
-    out = LOGS / f"nsl_kdd_integrity_{manifest_sha[:16]}.json"
-    out.write_text(json.dumps(sidecar, indent=2, sort_keys=True) + "\n")
-    print(f"sidecar: {out.relative_to(ROOT)}")
+    if args.write_sidecar:
+        LOGS.mkdir(parents=True, exist_ok=True)
+        out = LOGS / f"nsl_kdd_integrity_{manifest_sha[:16]}.json"
+        out.write_text(json.dumps(sidecar, indent=2, sort_keys=True) + "\n")
+        print(f"sidecar: {out.relative_to(ROOT)}")
+    else:
+        print("sidecar: not written (read-only run; pass --write-sidecar)")
     print(f"exit {exit_code} ({'all gates pass' if exit_code == 0 else 'see above'})")
     return exit_code
 

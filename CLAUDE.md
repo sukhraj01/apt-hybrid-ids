@@ -298,6 +298,7 @@ Use `make test` for iteration.
 - Type hints everywhere. `mypy --strict` on `src/`.
 - Dataclasses for protocol/config structures (`DatasetConfig`, `MetricsRow`, `SplitResult`, ...).
 - No bare `except`. No `print` — use `util.logging`.
+- Evidence scripts are read-only by default; sidecars are written only with --write-sidecar.
 - Metrics are always computed via `eval.metrics` (Eq. 1–6, `docs/NOTATION.md`). Never call
   `sklearn.metrics` functions directly outside that module — two call sites computing F1
   differently is exactly how DEV-07 (the paper's own F1 arithmetic error) happened to them.

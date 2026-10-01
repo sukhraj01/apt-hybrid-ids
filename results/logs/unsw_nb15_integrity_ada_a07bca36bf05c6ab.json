@@ -201,7 +201,7 @@
     "UNSW-NB15_3.csv last line == UNSW-NB15_4.csv first line": true
   },
   "recalled_mismatch": {},
-  "run_at_utc": "2026-10-01T11:40:31Z",
+  "run_at_utc": "2026-10-01T13:25:25Z",
   "script": "docs/evidence/unsw_nb15_integrity.py",
   "table6_total": 80960,
   "tag": "[VERIFIED-DATA]",

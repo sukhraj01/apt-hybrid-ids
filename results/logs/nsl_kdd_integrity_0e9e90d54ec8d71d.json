@@ -71,7 +71,7 @@
   "origin_status": "MIXED, per file. KDDTest+.txt, KDDTest-21.txt, KDDTrain+_20Percent.txt: official-archived (Wayback captures of the official host nsl.cs.unb.ca are byte-identical to the accepted files; captures 2010-2015) AND corroborated by 4-5 independent GitHub copies. KDDTrain+.txt: mirror-corroborated (5 independent identical GitHub copies; the official full Train+ .txt was never archived with HTTP 200, so no official-archived copy exists to compare). NOT verified: that these bytes equal the official 2019 NSL-KDD.zip (never archived; only its name/date/size 6.3M are known); independence of the five GitHub owners is judged from repository metadata (no forks, different owners, creation dates 2015-2019), not provable.",
   "provenance_file": "docs/evidence/provenance/nsl_kdd.json",
   "recalled_mismatch": {},
-  "run_at_utc": "2026-10-01T08:04:32Z",
+  "run_at_utc": "2026-10-01T13:24:58Z",
   "script": "docs/evidence/nsl_kdd_integrity.py",
   "tag": "[VERIFIED-DATA]"
 }

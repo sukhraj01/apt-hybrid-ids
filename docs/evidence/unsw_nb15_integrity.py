@@ -20,7 +20,8 @@ Table 6 total (80,960). This is a total-count comparison and nothing more.
 
 Hosts: the four raw CSVs (about 586 MB) live only on ada (the Mac has 6 GB free). Run
 ``--host mac`` (default; checks the files kept under data/raw/unsw_nb15/) and ``--host ada
---base <dir>`` (checks all 11 files). Each run writes
+--base <dir>`` (checks all 11 files). Read-only by default: a plain run only checks, prints the
+verdict and sets the exit code; it writes nothing. With --write-sidecar it also writes
 results/logs/unsw_nb15_integrity_<host>_<first 16 hex of the manifest sha256>.json. Tag:
 [VERIFIED-DATA].
 
@@ -29,7 +30,7 @@ structure pass but a gating RECALLED/page count differs (a FINDING: see recalled
 official page's own total (2,540,044) is not gating: it is the data owner's statement about the
 files, compared and reported under official_page_claims (a measured difference is a finding about
 the page, not about our recall).
-Run: python docs/evidence/unsw_nb15_integrity.py [--host mac|ada] [--base DIR]
+Run: python docs/evidence/unsw_nb15_integrity.py [--host mac|ada] [--base DIR] [--write-sidecar]
 """
 from __future__ import annotations
 
@@ -129,6 +130,8 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--host", choices=["mac", "ada"], default="mac")
     ap.add_argument("--base", default=None, help="directory holding the files on this host")
+    ap.add_argument("--write-sidecar", action="store_true",
+                    help="also write the sidecar under results/logs/ (default: read-only)")
     args = ap.parse_args()
 
     prov = json.loads(PROVENANCE.read_text())
@@ -275,10 +278,13 @@ def main() -> int:
         "failures": failures,
         "exit_code": exit_code,
     }
-    LOGS.mkdir(parents=True, exist_ok=True)
-    out = LOGS / f"unsw_nb15_integrity_{args.host}_{manifest_sha[:16]}.json"
-    out.write_text(json.dumps(sidecar, indent=2, sort_keys=True) + "\n")
-    print(f"sidecar: {out.relative_to(ROOT)}")
+    if args.write_sidecar:
+        LOGS.mkdir(parents=True, exist_ok=True)
+        out = LOGS / f"unsw_nb15_integrity_{args.host}_{manifest_sha[:16]}.json"
+        out.write_text(json.dumps(sidecar, indent=2, sort_keys=True) + "\n")
+        print(f"sidecar: {out.relative_to(ROOT)}")
+    else:
+        print("sidecar: not written (read-only run; pass --write-sidecar)")
     print(f"exit {exit_code} ({'all gates pass' if exit_code == 0 else 'see above'})")
     return exit_code
 
