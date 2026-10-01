@@ -1,0 +1,77 @@
+{
+  "exit_code": 0,
+  "failures": [],
+  "files": {
+    "KDDTest+.txt": {
+      "recorded_sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+      "recorded_size": 3441513,
+      "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+      "size": 3441513,
+      "structure": {
+        "crlf_lines": 0,
+        "empty_field_42": 0,
+        "field_43_max": 21,
+        "field_43_min": 0,
+        "header_free": true,
+        "lines": 22544,
+        "lines_not_43_fields": 0,
+        "non_integer_field_43": 0
+      }
+    },
+    "KDDTest-21.txt": {
+      "recorded_sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+      "recorded_size": 1814092,
+      "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+      "size": 1814092,
+      "structure": {
+        "crlf_lines": 0,
+        "empty_field_42": 0,
+        "field_43_max": 20,
+        "field_43_min": 0,
+        "header_free": true,
+        "lines": 11850,
+        "lines_not_43_fields": 0,
+        "non_integer_field_43": 0
+      }
+    },
+    "KDDTrain+.txt": {
+      "recorded_sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+      "recorded_size": 19109424,
+      "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+      "size": 19109424,
+      "structure": {
+        "crlf_lines": 0,
+        "empty_field_42": 0,
+        "field_43_max": 21,
+        "field_43_min": 0,
+        "header_free": true,
+        "lines": 125973,
+        "lines_not_43_fields": 0,
+        "non_integer_field_43": 0
+      }
+    },
+    "KDDTrain+_20Percent.txt": {
+      "recorded_sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+      "recorded_size": 3822033,
+      "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+      "size": 3822033,
+      "structure": {
+        "crlf_lines": 0,
+        "empty_field_42": 0,
+        "field_43_max": 21,
+        "field_43_min": 0,
+        "header_free": true,
+        "lines": 25192,
+        "lines_not_43_fields": 0,
+        "non_integer_field_43": 0
+      }
+    }
+  },
+  "manifest_sha256": "0e9e90d54ec8d71d61ec925ee7ee06a87e8e21b2fb1a2a991976231cdc2511d0",
+  "origin_status": "MIXED, per file. KDDTest+.txt, KDDTest-21.txt, KDDTrain+_20Percent.txt: official-archived (Wayback captures of the official host nsl.cs.unb.ca are byte-identical to the accepted files; captures 2010-2015) AND corroborated by 4-5 independent GitHub copies. KDDTrain+.txt: mirror-corroborated (5 independent identical GitHub copies; the official full Train+ .txt was never archived with HTTP 200, so no official-archived copy exists to compare). NOT verified: that these bytes equal the official 2019 NSL-KDD.zip (never archived; only its name/date/size 6.3M are known); independence of the five GitHub owners is judged from repository metadata (no forks, different owners, creation dates 2015-2019), not provable.",
+  "provenance_file": "docs/evidence/provenance/nsl_kdd.json",
+  "recalled_mismatch": {},
+  "run_at_utc": "2026-10-01T08:04:32Z",
+  "script": "docs/evidence/nsl_kdd_integrity.py",
+  "tag": "[VERIFIED-DATA]"
+}

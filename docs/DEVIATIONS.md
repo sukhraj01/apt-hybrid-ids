@@ -385,6 +385,11 @@ counts. **Confirm against the real files at M2.**
 **Impact on reproduction:** NSL-KDD `paper_mode` counts are a best-effort reconstruction (cf. DEV-04,
 DEV-10); see also Q4 (NSL-KDD's test prevalence .463 is not what imblearn's default balancing
 produces).
+**Amendment (session 08, `[VERIFIED-DATA]`):** the files were obtained from a byte-identical mirror
+set, not from the withdrawn official download (provenance and `origin_status` in
+`docs/evidence/provenance/nsl_kdd.json`, `CLAUDE.md` §2b rule 6). Measured line counts equal the
+recalled totals: KDDTrain+ 125,973 and KDDTest+ 22,544 (sum 148,517); class counts are still
+unmeasured (M2a).
 
 ---
 

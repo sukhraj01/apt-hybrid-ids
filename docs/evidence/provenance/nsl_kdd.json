@@ -1,0 +1,388 @@
+{
+  "dataset": "NSL-KDD",
+  "acquired_by_session": "sessions/2026-10-01-08-nsl-kdd-provenance-acquisition.md",
+  "official_page": {
+    "url": "https://www.unb.ca/cic/datasets/nsl.html",
+    "status": "withdrawn",
+    "checked_utc": "2026-10-01T08:01:55Z",
+    "live_page_text": "We apologize, this dataset is no longer available.",
+    "live_http_status": 200,
+    "note": "The live page lists the data files as plain text (no links) and keeps the licence and reference text."
+  },
+  "licence_quote": "You may redistribute, republish, and mirror the ISCX NSL-KDD dataset in any form. However, any use or redistribution of the data must include a citation to the NSL-KDD dataset and the paper referenced below.",
+  "licence_quote_source": "live page https://www.unb.ca/cic/datasets/nsl.html fetched 2026-10-01 (HTML saved as data/raw/nsl_kdd/_candidates/wayback/live_nsl_20261001.html); the Wayback capture 20221202132403 carries the same sentence with 'the NSL-KDD dataset' in place of 'the ISCX NSL-KDD dataset'.",
+  "required_citation": "M. Tavallaee, E. Bagheri, W. Lu, and A. Ghorbani, \"A Detailed Analysis of the KDD CUP 99 Data Set,\" Submitted to Second IEEE Symposium on Computational Intelligence for Security and Defense Applications (CISDA), 2009.",
+  "official_download_history": {
+    "wayback_captures_read": [
+      "20130921144355 (iscx.ca/NSL-KDD/: direct links to http://nsl.cs.unb.ca/NSL-KDD/KDD*.txt|arff)",
+      "20180909093017 and earlier unb.ca captures: file list without links",
+      "20200503003818 .. 20221202132403 (unb.ca page): 'Download this dataset' -> http://205.174.165.80/CICDataset/NSL-KDD/",
+      "20220606180415 (205.174.165.80/CICDataset/NSL-KDD/Dataset/): directory listing shows 'NSL-KDD.zip 2019-09-05 10:55 6.3M'"
+    ],
+    "official_zip_archived": false,
+    "official_individual_txt_archived": {
+      "KDDTest+.txt": true,
+      "KDDTest-21.txt": true,
+      "KDDTrain+_20Percent.txt": true,
+      "KDDTrain+.txt": false
+    },
+    "live_download_hosts": "205.174.165.80 -> 301 to cicresearch.ca/CICDataset/NSL-KDD/ -> 302 to https://www.unb.ca/cic/datasets/index.html (no file served); nsl.cs.unb.ca/NSL-KDD/ files -> 302/404 in Wayback captures 2020-2025"
+  },
+  "wayback_official_files": [
+    {
+      "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+      "size": 3441513,
+      "lines": 22544,
+      "capture_timestamp": "20100224055243",
+      "name": "KDDTest+.txt",
+      "url": "https://web.archive.org/web/20100224055243id_/http://nsl.cs.unb.ca:80/NSL-KDD/KDDTest+.txt",
+      "original_url": "http://nsl.cs.unb.ca:80/NSL-KDD/KDDTest+.txt"
+    },
+    {
+      "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+      "size": 3822033,
+      "lines": 25192,
+      "capture_timestamp": "20130530113504",
+      "name": "KDDTrain+_20Percent.txt",
+      "url": "https://web.archive.org/web/20130530113504id_/http://nsl.cs.unb.ca:80/NSL-KDD/KDDTrain+_20Percent.txt",
+      "original_url": "http://nsl.cs.unb.ca:80/NSL-KDD/KDDTrain+_20Percent.txt"
+    },
+    {
+      "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+      "size": 3441513,
+      "lines": 22544,
+      "capture_timestamp": "20150406000710",
+      "name": "KDDTest+.txt",
+      "url": "https://web.archive.org/web/20150406000710id_/http://nsl.cs.unb.ca:80/NSL-KDD/KDDTest+.txt",
+      "original_url": "http://nsl.cs.unb.ca:80/NSL-KDD/KDDTest+.txt"
+    },
+    {
+      "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+      "size": 1814092,
+      "lines": 11850,
+      "capture_timestamp": "20150406000720",
+      "name": "KDDTest-21.txt",
+      "url": "https://web.archive.org/web/20150406000720id_/http://nsl.cs.unb.ca:80/NSL-KDD/KDDTest-21.txt",
+      "original_url": "http://nsl.cs.unb.ca:80/NSL-KDD/KDDTest-21.txt"
+    },
+    {
+      "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+      "size": 3822033,
+      "lines": 25192,
+      "capture_timestamp": "20150406000933",
+      "name": "KDDTrain+_20Percent.txt",
+      "url": "https://web.archive.org/web/20150406000933id_/http://nsl.cs.unb.ca:80/NSL-KDD/KDDTrain+_20Percent.txt",
+      "original_url": "http://nsl.cs.unb.ca:80/NSL-KDD/KDDTrain+_20Percent.txt"
+    }
+  ],
+  "github_sources": [
+    {
+      "id": "github:Jehuty4949/NSL_KDD",
+      "kind": "github-repository",
+      "repo": "https://github.com/Jehuty4949/NSL_KDD",
+      "pinned_commit": "27bbbdf5c5cccf9970b8b6037a0f19dc09c5a0a9",
+      "retrieved_at_utc": "2026-10-01T07:48:00Z",
+      "retrieved_via": "curl on ada-gw1, copied to this Mac with scp, re-hashed locally",
+      "owner_type": "User",
+      "fork": false,
+      "parent": null,
+      "created_at": "2015-07-30T23:05:02Z",
+      "pushed_at": "2015-07-30T23:10:52Z",
+      "repo_licence_spdx": null,
+      "files": {
+        "KDDTrain+.txt": {
+          "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+          "size": 19109424,
+          "lines": 125973,
+          "url": "https://raw.githubusercontent.com/Jehuty4949/NSL_KDD/27bbbdf5c5cccf9970b8b6037a0f19dc09c5a0a9/KDDTrain%2B.txt"
+        },
+        "KDDTest+.txt": {
+          "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+          "size": 3441513,
+          "lines": 22544,
+          "url": "https://raw.githubusercontent.com/Jehuty4949/NSL_KDD/27bbbdf5c5cccf9970b8b6037a0f19dc09c5a0a9/KDDTest%2B.txt"
+        },
+        "KDDTrain+_20Percent.txt": {
+          "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+          "size": 3822033,
+          "lines": 25192,
+          "url": "https://raw.githubusercontent.com/Jehuty4949/NSL_KDD/27bbbdf5c5cccf9970b8b6037a0f19dc09c5a0a9/KDDTrain%2B_20Percent.txt"
+        },
+        "KDDTest-21.txt": {
+          "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+          "size": 1814092,
+          "lines": 11850,
+          "url": "https://raw.githubusercontent.com/Jehuty4949/NSL_KDD/27bbbdf5c5cccf9970b8b6037a0f19dc09c5a0a9/KDDTest-21.txt"
+        }
+      },
+      "extra_file_original_zip": {
+        "path_in_repo": "Original NSL KDD Zip.zip",
+        "sha256": "bfae9d0b76a745e566e8fcb55d37e1e9d730e9463a16c179cf5d6ef04aa4123b",
+        "size": 6587584,
+        "lines": 25484,
+        "note": "6,587,584 bytes = 6.28 MiB, consistent with the official download directory listing 'NSL-KDD.zip 6.3M' (Wayback, 20220606180415); hash of the official zip is NOT known, so identity is NOT claimed. Its inner KDD*.txt files hash identically to the accepted files (checked with python zipfile on ada); inner *.arff.txt files and __MACOSX/ entries were ignored."
+      }
+    },
+    {
+      "id": "github:thinline72/nsl-kdd",
+      "kind": "github-repository",
+      "repo": "https://github.com/thinline72/nsl-kdd",
+      "pinned_commit": "89837fced7be562620f48a283d9576d1adeb8875",
+      "retrieved_at_utc": "2026-10-01T07:48:08Z",
+      "retrieved_via": "curl on ada-gw1, copied to this Mac with scp, re-hashed locally",
+      "owner_type": "User",
+      "fork": false,
+      "parent": null,
+      "created_at": "2016-10-07T16:28:48Z",
+      "pushed_at": "2020-09-08T21:28:22Z",
+      "repo_licence_spdx": "Apache-2.0",
+      "files": {
+        "KDDTrain+.txt": {
+          "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+          "size": 19109424,
+          "lines": 125973,
+          "url": "https://raw.githubusercontent.com/thinline72/nsl-kdd/89837fced7be562620f48a283d9576d1adeb8875/NSL_KDD_Dataset/KDDTrain%2B.txt"
+        },
+        "KDDTest+.txt": {
+          "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+          "size": 3441513,
+          "lines": 22544,
+          "url": "https://raw.githubusercontent.com/thinline72/nsl-kdd/89837fced7be562620f48a283d9576d1adeb8875/NSL_KDD_Dataset/KDDTest%2B.txt"
+        },
+        "KDDTrain+_20Percent.txt": {
+          "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+          "size": 3822033,
+          "lines": 25192,
+          "url": "https://raw.githubusercontent.com/thinline72/nsl-kdd/89837fced7be562620f48a283d9576d1adeb8875/NSL_KDD_Dataset/KDDTrain%2B_20Percent.txt"
+        },
+        "KDDTest-21.txt": {
+          "absent": "HTTP 404 at the pinned commit (file not in that repository)"
+        }
+      }
+    },
+    {
+      "id": "github:jmnwong/NSL-KDD-Dataset",
+      "kind": "github-repository",
+      "repo": "https://github.com/jmnwong/NSL-KDD-Dataset",
+      "pinned_commit": "9d544d0eb9b87d7e2f43ff65733bdb644631d12f",
+      "retrieved_at_utc": "2026-10-01T07:50:22Z",
+      "retrieved_via": "curl on ada-gw1, copied to this Mac with scp, re-hashed locally",
+      "owner_type": "User",
+      "fork": false,
+      "parent": null,
+      "created_at": "2016-05-03T18:58:25Z",
+      "pushed_at": "2016-05-03T19:25:35Z",
+      "repo_licence_spdx": null,
+      "files": {
+        "KDDTrain+.txt": {
+          "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+          "size": 19109424,
+          "lines": 125973,
+          "url": "https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/9d544d0eb9b87d7e2f43ff65733bdb644631d12f/KDDTrain%2B.txt"
+        },
+        "KDDTest+.txt": {
+          "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+          "size": 3441513,
+          "lines": 22544,
+          "url": "https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/9d544d0eb9b87d7e2f43ff65733bdb644631d12f/KDDTest%2B.txt"
+        },
+        "KDDTrain+_20Percent.txt": {
+          "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+          "size": 3822033,
+          "lines": 25192,
+          "url": "https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/9d544d0eb9b87d7e2f43ff65733bdb644631d12f/KDDTrain%2B_20Percent.txt"
+        },
+        "KDDTest-21.txt": {
+          "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+          "size": 1814092,
+          "lines": 11850,
+          "url": "https://raw.githubusercontent.com/jmnwong/NSL-KDD-Dataset/9d544d0eb9b87d7e2f43ff65733bdb644631d12f/KDDTest-21.txt"
+        }
+      }
+    },
+    {
+      "id": "github:HoaNP/NSL-KDD-DataSet",
+      "kind": "github-repository",
+      "repo": "https://github.com/HoaNP/NSL-KDD-DataSet",
+      "pinned_commit": "5d61d4a211279b2eeb6272c678e0d3935e0cd58c",
+      "retrieved_at_utc": "2026-10-01T07:50:49Z",
+      "retrieved_via": "curl on ada-gw1, copied to this Mac with scp, re-hashed locally",
+      "owner_type": "User",
+      "fork": false,
+      "parent": null,
+      "created_at": "2019-12-11T00:35:38Z",
+      "pushed_at": "2019-12-11T00:54:21Z",
+      "repo_licence_spdx": null,
+      "files": {
+        "KDDTrain+.txt": {
+          "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+          "size": 19109424,
+          "lines": 125973,
+          "url": "https://raw.githubusercontent.com/HoaNP/NSL-KDD-DataSet/5d61d4a211279b2eeb6272c678e0d3935e0cd58c/KDDTrain%2B.txt"
+        },
+        "KDDTest+.txt": {
+          "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+          "size": 3441513,
+          "lines": 22544,
+          "url": "https://raw.githubusercontent.com/HoaNP/NSL-KDD-DataSet/5d61d4a211279b2eeb6272c678e0d3935e0cd58c/KDDTest%2B.txt"
+        },
+        "KDDTrain+_20Percent.txt": {
+          "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+          "size": 3822033,
+          "lines": 25192,
+          "url": "https://raw.githubusercontent.com/HoaNP/NSL-KDD-DataSet/5d61d4a211279b2eeb6272c678e0d3935e0cd58c/KDDTrain%2B_20Percent.txt"
+        },
+        "KDDTest-21.txt": {
+          "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+          "size": 1814092,
+          "lines": 11850,
+          "url": "https://raw.githubusercontent.com/HoaNP/NSL-KDD-DataSet/5d61d4a211279b2eeb6272c678e0d3935e0cd58c/KDDTest-21.txt"
+        }
+      }
+    },
+    {
+      "id": "github:arjbah/nsl-kdd",
+      "kind": "github-repository",
+      "repo": "https://github.com/arjbah/nsl-kdd",
+      "pinned_commit": "08727433f2890bfe42e5ebf253751621db293a36",
+      "retrieved_at_utc": "2026-10-01T07:53:10Z",
+      "retrieved_via": "curl on ada-gw1, copied to this Mac with scp, re-hashed locally",
+      "owner_type": "User",
+      "fork": false,
+      "parent": null,
+      "created_at": "2019-01-29T10:27:36Z",
+      "pushed_at": "2019-11-03T21:16:14Z",
+      "repo_licence_spdx": null,
+      "files": {
+        "KDDTrain+.txt": {
+          "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+          "size": 19109424,
+          "lines": 125973,
+          "url": "https://raw.githubusercontent.com/arjbah/nsl-kdd/08727433f2890bfe42e5ebf253751621db293a36/nsl-kdd/KDDTrain%2B.txt"
+        },
+        "KDDTest+.txt": {
+          "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+          "size": 3441513,
+          "lines": 22544,
+          "url": "https://raw.githubusercontent.com/arjbah/nsl-kdd/08727433f2890bfe42e5ebf253751621db293a36/nsl-kdd/KDDTest%2B.txt"
+        },
+        "KDDTrain+_20Percent.txt": {
+          "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+          "size": 3822033,
+          "lines": 25192,
+          "url": "https://raw.githubusercontent.com/arjbah/nsl-kdd/08727433f2890bfe42e5ebf253751621db293a36/nsl-kdd/KDDTrain%2B_20Percent.txt"
+        },
+        "KDDTest-21.txt": {
+          "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+          "size": 1814092,
+          "lines": 11850,
+          "url": "https://raw.githubusercontent.com/arjbah/nsl-kdd/08727433f2890bfe42e5ebf253751621db293a36/nsl-kdd/KDDTest-21.txt"
+        }
+      }
+    }
+  ],
+  "rejected_variants": [
+    {
+      "file": "cynthia_train.csv",
+      "sha256": "98050b47411efd67df778f39cef834a261464bbbed70b9528e8b4064165c7e3b",
+      "size": 14361833,
+      "lines": 125973
+    },
+    {
+      "file": "initroot_train.csv",
+      "sha256": "8080127b7e9f712d92c47596c0fd695cd23c97b3917c40a8512c0b8523f881b2",
+      "size": 12836701,
+      "lines": 125974
+    },
+    {
+      "file": "jehuty_train.csv",
+      "sha256": "caa90200059db99c8101f4dd79585b2c39edd868105b78ac64b30d163291837c",
+      "size": 14612857,
+      "lines": 1
+    },
+    {
+      "file": "jeremy_train.csv",
+      "sha256": "205e56380d9fe248a31ea0320caf167f7962aab83e4faae5ca5c3bff41349276",
+      "size": 14738829,
+      "lines": 125973
+    },
+    {
+      "file": "mamcose_train.csv",
+      "sha256": "98050b47411efd67df778f39cef834a261464bbbed70b9528e8b4064165c7e3b",
+      "size": 14361833,
+      "lines": 125973
+    }
+  ],
+  "rejected_variants_notes": {
+    "mamcose_train.csv / cynthia_train.csv": "identical to each other (Mamcose/NSL-KDD-Network-Intrusion-Detection NSL_KDD_Train.csv; CynthiaKoopman/Network-Intrusion-Detection KDDTrain+_2.csv, repo HEAD at retrieval): 42 fields, difficulty column removed, 125,973 lines -> derived, rejected",
+    "jeremy_train.csv": "jeremy191/clustering-based-anomaly-detection Dataset/KDDTrain+.csv: 125,973 rows (last line has no newline, so wc -l says 125,972), 43 fields but the difficulty value precedes the label (fields 42/43 swapped), different sha256 -> modified, rejected",
+    "initroot_train.csv": "InitRoot/NSLKDD-Dataset 'Misc data (Train+ & Test+)/KDDTrain+.csv': header line, 125,974 lines -> derived, rejected",
+    "jehuty_train.csv": "Jehuty4949/NSL_KDD KDDTrain+.csv: carriage-return line endings (0 newline-terminated lines), derived format -> rejected"
+  },
+  "origin_status": "MIXED, per file. KDDTest+.txt, KDDTest-21.txt, KDDTrain+_20Percent.txt: official-archived (Wayback captures of the official host nsl.cs.unb.ca are byte-identical to the accepted files; captures 2010-2015) AND corroborated by 4-5 independent GitHub copies. KDDTrain+.txt: mirror-corroborated (5 independent identical GitHub copies; the official full Train+ .txt was never archived with HTTP 200, so no official-archived copy exists to compare). NOT verified: that these bytes equal the official 2019 NSL-KDD.zip (never archived; only its name/date/size 6.3M are known); independence of the five GitHub owners is judged from repository metadata (no forks, different owners, creation dates 2015-2019), not provable.",
+  "agreement": {
+    "KDDTrain+.txt": {
+      "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+      "independent_identical_copies": 5,
+      "wayback_official": 0
+    },
+    "KDDTest+.txt": {
+      "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+      "independent_identical_copies": 5,
+      "wayback_official_captures": [
+        "20100224055243",
+        "20150406000710"
+      ]
+    },
+    "KDDTrain+_20Percent.txt": {
+      "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+      "independent_identical_copies": 5,
+      "wayback_official_captures": [
+        "20130530113504",
+        "20150406000933"
+      ]
+    },
+    "KDDTest-21.txt": {
+      "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+      "independent_identical_copies": 4,
+      "wayback_official_captures": [
+        "20150406000720"
+      ],
+      "note": "thinline72/nsl-kdd does not carry this file"
+    }
+  },
+  "accepted_set": {
+    "directory": "data/raw/nsl_kdd",
+    "source_copied_from": "data/raw/nsl_kdd/_candidates/gh_Jehuty4949 (oldest repository; bytes identical to every other agreeing copy)",
+    "files": [
+      {
+        "name": "KDDTrain+.txt",
+        "relpath": "data/raw/nsl_kdd/KDDTrain+.txt",
+        "sha256": "1b86d2f957b33082081bba410fe129b475efebcc13c9014c3f447c8271aadf95",
+        "size": 19109424,
+        "lines": 125973
+      },
+      {
+        "name": "KDDTest+.txt",
+        "relpath": "data/raw/nsl_kdd/KDDTest+.txt",
+        "sha256": "fa46b0935342616aa83b7c2578db355b6a7aaabbc492248172c7a1e8b7ab8f84",
+        "size": 3441513,
+        "lines": 22544
+      },
+      {
+        "name": "KDDTrain+_20Percent.txt",
+        "relpath": "data/raw/nsl_kdd/KDDTrain+_20Percent.txt",
+        "sha256": "7ea86479faab5ca2190b7f18b4982fb058ce5bf2b46e0e1017d0d9ef90f9c16e",
+        "size": 3822033,
+        "lines": 25192
+      },
+      {
+        "name": "KDDTest-21.txt",
+        "relpath": "data/raw/nsl_kdd/KDDTest-21.txt",
+        "sha256": "746993ac9e25868827cacf09eab450050a2a1056e1ce48a1ad39f5dc801d531d",
+        "size": 1814092,
+        "lines": 11850
+      }
+    ]
+  }
+}

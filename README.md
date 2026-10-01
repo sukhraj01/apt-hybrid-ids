@@ -100,18 +100,27 @@ what's built and what's next.
 
 ## Datasets
 
-None are bundled or auto-downloaded (`data/raw/` is gitignored; all four carry their own usage
-terms that cannot be auto-accepted):
+None are bundled (`data/raw/` is gitignored; every dataset carries its own usage terms). Acquisition
+is done by a Claude Code session on the owner's behalf: official sources are preferred; when an
+official host has withdrawn a dataset, the data provenance rule (`CLAUDE.md` §2b rule 6) applies;
+licence click-throughs and registrations are never automated. `make data` (once implemented) only
+verifies checksums and layout.
 
-| Dataset | Source |
-|---|---|
-| CSE-CIC-IDS2018 | Canadian Institute for Cybersecurity, hosted on AWS — https://www.unb.ca/cic/datasets/ids-2018.html |
-| CIC-IDS2017 | Canadian Institute for Cybersecurity — https://www.unb.ca/cic/datasets/ids-2017.html |
-| NSL-KDD | Canadian Institute for Cybersecurity — https://www.unb.ca/cic/datasets/nsl.html |
-| UNSW-NB15 | UNSW Canberra Cyber Range Lab — https://research.unsw.edu.au/projects/unsw-nb15-dataset |
+| Dataset | Official source | State |
+|---|---|---|
+| CSE-CIC-IDS2018 | https://www.unb.ca/cic/datasets/ids-2018.html | not yet acquired |
+| CIC-IDS2017 | https://www.unb.ca/cic/datasets/ids-2017.html | not yet acquired |
+| NSL-KDD | https://www.unb.ca/cic/datasets/nsl.html (download withdrawn) | acquired 2026-10-01, `[VERIFIED-DATA]`; provenance in `docs/evidence/provenance/nsl_kdd.json` |
+| UNSW-NB15 | https://research.unsw.edu.au/projects/unsw-nb15-dataset | not yet acquired |
 
-Download manually into `data/raw/<dataset>/`; `make data` (once implemented) only verifies
-checksums and layout, it does not fetch anything requiring a license click-through.
+The official pages of the other three datasets have NOT been checked yet.
+
+NSL-KDD citation, as the official page gives it: M. Tavallaee, E. Bagheri, W. Lu, and A. Ghorbani,
+"A Detailed Analysis of the KDD CUP 99 Data Set," Submitted to Second IEEE Symposium on Computational
+Intelligence for Security and Defense Applications (CISDA), 2009. Licence (official page): "You may
+redistribute, republish, and mirror the ISCX NSL-KDD dataset in any form. However, any use or
+redistribution of the data must include a citation to the NSL-KDD dataset and the paper referenced
+below."
 
 ---
 

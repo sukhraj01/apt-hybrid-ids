@@ -82,7 +82,8 @@ that nothing in this repository is ever done out-of-band or "close enough".
    that merely resembles the step. Forbidden workarounds include, without being limited to:
    - editing or weakening a check so that it passes;
    - silently dropping a dependency or a test;
-   - using a third-party mirror or look-alike in place of the official source of a dataset;
+   - using a third-party mirror or look-alike in place of the official source of a dataset while
+     the official source is available (once it is withdrawn, rule 6 governs);
    - fabricating or placeholder-filling a number, a prompt or a log;
    - renaming or hiding a problem instead of recording and fixing it;
    - skipping a verification because it is slow.
@@ -90,6 +91,25 @@ that nothing in this repository is ever done out-of-band or "close enough".
    at the start of a session (an unclean tree, a stray lock, a file nobody can account for) is
    recorded in the session file before work begins, and is fixed in a session whose brief says so.
    It is never papered over.
+5. **Decision rights.** A session decides on its own, and notes in its session file: which sources,
+   hosts, tools and flags to try and in what order; retries and alternative hostnames; fixing paths,
+   quoting and flags; installing missing dev tooling into the project venv; choosing between
+   equivalent implementations; fixing small doc inconsistencies in files it is already touching
+   (listed). It stops and asks ONLY for: (a) anything that would breach §2; (b) an irreversible
+   action, or one that leaves this machine / ada beyond the task (deleting the user's files,
+   pushing, sending messages); (c) a licence acceptance, registration or credential the user has
+   not supplied; (d) a choice that changes scientific results or experimental design (which data
+   subset, which hypothesis, which paper number to trust); (e) a blocker that survives at least
+   three genuinely different approaches, each logged with its exact error. A stop report lists the
+   options and names a recommended default, so the user can answer in one word.
+6. **Data provenance rule.** When a dataset is not available from its official host, it may be
+   taken from other public sources only if: (i) its licence permits it, and the licence text and
+   required citation are recorded; (ii) at least two independent copies are byte-identical by
+   SHA-256 (independent = different owner/host, and not a fork or re-upload of each other; check
+   repository metadata); (iii) structural checks pass; (iv) the archived official page or file is
+   in the agreeing set when the Internet Archive has it; (v) the `origin_status` in the provenance
+   JSON (`docs/evidence/provenance/`) says what was and was not verified. Never fabricate a hash
+   or a source.
 
 ---
 

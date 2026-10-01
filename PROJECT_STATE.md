@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 — project skeleton done (session 5 housekeeping; sessions 6-7 stopped data-acquisition attempts) · **Sessions completed:** 7
+**Last updated:** 2026-10-01 · **Milestone:** M1 done; NSL-KDD acquired (session 8) · **Sessions completed:** 8
 
 ---
 
@@ -14,9 +14,9 @@ M0 docs are done and the M1 skeleton exists: `make setup`, `make test`, `make li
 `src/apt_ids/util/` (config, logging, seeding, serialization) is implemented and tested; versions
 are pinned in `constraints.txt` (resolved versions: see the session-04 file). Two library
 behaviours the docs only recalled are now `[VERIFIED]` by `tests/unit/test_library_assumptions.py`.
-No dataset code, no data, nothing benchmarked. `.git` is verified intact (fsck clean, no lock
+No dataset code, nothing benchmarked; NSL-KDD raw files are acquired and `[VERIFIED-DATA]` (session 8). `.git` is verified intact (fsck clean, no lock
 files); `CLAUDE.md` §2b now holds the owner's working agreement (scoped prompts, read-only planning
-chats, no workarounds, record anomalies first) and §4 step 4 requires a tree/lock check recorded
+chats, no workarounds, record anomalies first, decision rights, data provenance rule) and §4 step 4 requires a tree/lock check recorded
 at every session start.
 
 ## What the docs say that is easy to miss (read `docs/DEVIATIONS.md` amendments)
@@ -48,30 +48,21 @@ at every session start.
 | `src/apt_ids/util/` | done (M1) | `ConfigError`, `RunConfig`/`DatasetConfig` (no field without a docs source), idempotent logging, `set_seed`, `canonical_json`/`config_hash` with a golden-hash test |
 | `tests/unit/` | done (M1) | util tests, ML-stack smoke, library-assumption pins |
 | Every other `src/apt_ids/*` package | **not started** | empty packages; M2-M7 per `docs/ROADMAP.md` |
-| Dataset download (`data/raw/`) | **blocked** | NSL-KDD: official page withdrawn, no copy on ada; nothing downloaded |
+| `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). Other 3 datasets: unacquired, official pages unchecked |
 
 ## Next task
 
 M2a — NSL-KDD only: `data/nsl_kdd.py` with the shared loader return contract (ARCHITECTURE
 §data), unit tests on a tiny synthetic fixture, and a verification script that checks DEV-16
 (about 40% of Train+ union Test+) and the Q4 H-nobalance cleaning test against the real files in
-`data/raw/nsl_kdd/`.
+`data/raw/nsl_kdd/`. Session file: `sessions/2026-10-01-09-m2a-nsl-kdd.md` (or next free number).
 
-Session numbering: sessions 6 and 7 (files `-06-` and `-07-data-acquisition-*`) both STOPPED without
-acquiring data. After the blocker below is resolved, run an acquisition session first; the M2a session
-file is then `sessions/2026-10-01-08-m2a-nsl-kdd.md` (or next free number).
+Working ada host (acquisition is fast there, slow from the Mac): `ssh -o BatchMode=yes
+-o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`. Ada files quota is 3000 files.
 
 ## Blockers
 
-**NSL-KDD has no official download (session 7, STOPPED at CLAUDE.md §2b rule 3).** Ada access is fine
-(`ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`; `ada.iiit.ac.in` is the
-retired node). But https://www.unb.ca/cic/datasets/nsl.html now says "We apologize, this dataset is no
-longer available." and lists the files without links. No copy exists on ada (`$HOME`, `/share7`).
-Nothing was downloaded; nothing remains on ada. Owner must choose and name a source: another
-documented-origin source (the session prompt forbade mirrors, so the owner must amend it), files the
-owner already holds, files from the paper's authors/institution, or dropping NSL-KDD (then say how
-DEV-16/Q4 are handled). The page's licence permits mirroring with citation; that does not pick a source.
-The other three datasets are unacquired and their official pages are unchecked.
+None. (Before acquiring the other three datasets, check their official pages first; not yet done.)
 
 ## Open questions
 
