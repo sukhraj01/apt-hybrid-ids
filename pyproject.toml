@@ -36,6 +36,7 @@ testpaths = ["tests/unit"]
 addopts = "-q"
 markers = [
     "integration: full per-dataset pipeline tests on a small sample (make test-all)",
+    "data: needs the real raw datasets under data/raw/ (skips with a reason when absent)",
 ]
 
 [tool.ruff]
