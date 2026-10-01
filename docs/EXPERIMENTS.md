@@ -58,7 +58,9 @@ AUC (narrative, Figures 12/14/18): Hybrid 98.91%, Random Forest 98.65%, KNN 98.4
 **Paper AUC = (TPR+TNR)/2 on hard labels** (0.9891314 / 0.9865489 / 0.9840135 to 6 digits) `[PAPER-ARITHMETIC]`, not a score-based ROC-AUC (DEV-15).
 Confusion matrix, Hybrid (Figure 16): TP=7631, TN=7783, FP=41, FN=128 (15,583 test rows). Test prevalence .498; implied balanced n ∈ [51,941, 51,943] under `n_test = ceil(0.3n)` (paper states 51,942) `[PAPER-ARITHMETIC]`.
 
-**M2 acceptance test: Table 3 must be reproduced EXACTLY** — 26,969 / 1,372 / 1,152 / 924 / 572 / 387 / 375 / 324 / 280 / 83 / 22 / 3 / 1 (sum 32,464; Web-Attack XSS and SQL-Injection absent). `round(0.002 × per-class total over the 10 files)` reproduces every row `[PAPER-ARITHMETIC]` (`floor()` does not); the loader must drop the stray `Label` header rows in 02-16, 02-28, 03-01. Then SMOTETomek should land near 25,971 / 25,971 (Q2). Not "close" — a mismatch in Table 3 is a loader bug, not a paper gap.
+**M2 acceptance test: Table 3 must be reproduced EXACTLY at stage S1** (after stratified sampling, before cleaning; `docs/ARCHITECTURE.md` D5) — 26,969 / 1,372 / 1,152 / 924 / 572 / 387 / 375 / 324 / 280 / 83 / 22 / 3 / 1 (sum 32,464; Web-Attack XSS and SQL-Injection absent). `round(0.002 × per-class total over the 10 files)` reproduces every row `[PAPER-ARITHMETIC]` (`floor()` does not); the loader must drop the stray `Label` header rows in 02-16, 02-28, 03-01. Not "close" — a mismatch in Table 3 at S1 is a loader bug, not a paper gap.
+
+**Later stages are matched within tolerance, not exactly.** Cleaning (duplicates, NaN, inf) runs between S1 and balancing and its outcome is unknown, so the final balanced `n` (S3, paper 51,942) and the test size (S4, 15,583) are compared with a tolerance, plus the check that the two balanced classes are equal and near 25,971 (Q2). Fig 7's pre-balancing bars (≈ 26.4k / ≈ 4.6k, read from the figure) are the S2 reference. Never compare an S2/S3 count with a Table 3 number.
 
 ---
 

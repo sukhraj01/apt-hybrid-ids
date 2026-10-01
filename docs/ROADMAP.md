@@ -60,13 +60,19 @@ divergence.
 
 - [ ] `preprocess/cleaning.py`, `preprocess/labels.py`, `preprocess/scaling.py`
 - [ ] `balance/smote_tomek.py` — both `paper_mode` and `honest_mode` (DEV-01)
-- [ ] `eval/cv.py` — `paper_mode_split` (DEV-02), `honest_mode_folds` (DEV-13)
+- [ ] `split/splitters.py` — `paper_mode_split` (DEV-02), `honest_mode_folds` (DEV-13)
 - [ ] Tests: binary-label aggregation correctness, `paper_mode` balance-before-split order is
       verifiably different data from `honest_mode`'s balance-after-split, CSE-CIC-IDS2018's
       balanced count lands near 25,971/25,971 (Figure 7)
+- [ ] Tests, leakage invariants (`docs/ARCHITECTURE.md` D6): (i) every fitted step's learned
+      state is unchanged when held-out rows are perturbed; (ii) in `honest_mode` no held-out row
+      index reaches the resampler; (iii) after row cleaning zero duplicate rows remain; (iv) for
+      the same seed `paper_mode` and `honest_mode` yield different train/test row sets
 
-**Exit:** for CSE-CIC-IDS2018, `paper_mode`'s balanced-then-split pipeline produces a test set
-within a few rows of the paper's reported 15,583 (DEV-02's empirical check).
+**Exit:** for CSE-CIC-IDS2018, `paper_mode`'s balanced-then-split pipeline produces equal class
+counts after SMOTETomek (S3), a balanced `n` near 51,942 and a test set near 15,583 (S4), each
+within a tolerance recorded in `docs/EXPERIMENTS.md` — not exact, because the cleaning outcome is
+unknown (`docs/ARCHITECTURE.md` D5; DEV-02's empirical check).
 
 ---
 
@@ -139,6 +145,9 @@ values, or a logged, understood divergence per model.
 ---
 
 ## Stretch milestones (ADD, not required for M0–M8)
+
+### ADD candidate (unscheduled) — SMOTE after scaling
+Run `honest_mode` with the resampler after the scaler (not the paper's relative order, `docs/ARCHITECTURE.md` D4); not implemented.
 
 ### M9 — Dst-Port / shortcut-feature audit, generalized `[ ]`
 Extend DEV-08's single-feature ablation to a systematic leave-one-feature-out sweep over the

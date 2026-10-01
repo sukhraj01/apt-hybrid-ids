@@ -52,7 +52,7 @@ do not repeat it here.
 | `100 ← Number of Trees` | `n_estimators` for both base learners | `models.hybrid.HYBRID_N_ESTIMATORS = 100` |
 | `1.0 ← Learning rate` | `learning_rate`, meaningful for `XGBClassifier` only | `models.hybrid.HYBRID_XGB_LEARNING_RATE = 1.0` |
 | `4 ← Max depth` | `max_depth` for both base learners | `models.hybrid.HYBRID_MAX_DEPTH = 4` |
-| `splitdata(traindata, testdata)` | train/test split — **ratio contradicted between prose (70:30) and this pseudocode (80:20)**, see DEV-02 | `eval.cv.paper_mode_split()`, default `train_frac=0.70` |
+| `splitdata(traindata, testdata)` | train/test split — **ratio contradicted between prose (70:30) and this pseudocode (80:20)**, see DEV-02 | `split.splitters.paper_mode_split()`, default `train_frac=0.70` |
 | `BaggingBoosting(traindata)` | not a distinct procedure — reads as shorthand for "fit RF (bagging) and XGBoost (boosting) on traindata" (`docs/PAPER_NOTES.md` §3.3) | no separate code identifier; `HybridRFXGB.fit()` does both |
 | `Hyb_model.fit(traindata)` | train the hybrid model | `HybridRFXGB.fit(X_train, y_train)` |
 | `test_predicted ← Hyb_model.predict(testdata)` | inference | `HybridRFXGB.predict(X_test)` |
@@ -67,7 +67,7 @@ do not repeat it here.
 | "CSE-CIC-IDS2018, CIC-IDS2017, NSL-KDD, and UNSW-NB15" → "Different CSV files" | `data.{cic_ids2018,cic_ids2017,nsl_kdd,unsw_nb15}` |
 | "Data Preprocessing" | `preprocess.cleaning`, `preprocess.labels` |
 | "Data Sampling Using SMOTETomek" | `balance.smote_tomek` |
-| "Data Splitting (Train and Test)" | `eval.cv` |
+| "Data Splitting (Train and Test)" | `split.splitters` |
 | "Feature Extraction and Data Standardization" | `features.correlation`, `features.mutual_info`, `preprocess.scaling` |
 | "Build Classifier" (RF/KNN/DT/XGB/GB/Kernel SVM/AdaBoost/SVM/NB/LR/CNN/ANN/MLP/Hybrid) | `models.baselines`, `models.hybrid`, `models.deep` |
 | "Evaluation" | `eval.metrics`, `eval.roc` |

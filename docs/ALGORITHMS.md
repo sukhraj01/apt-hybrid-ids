@@ -47,8 +47,8 @@ stage is duplicated per-dataset.
 | 2. Stratified sampling | `frac=0.002` per CSV, CSE-CIC-IDS2018 only (§3.2) | `data.cic_ids2018.load(frac=0.002)`, chunked read (CLAUDE.md §4b memory discipline) |
 | 3. Concatenate + drop extra columns | drop `Dst IP, Src Port, Src IP, Flow ID` from `02-20-2018.csv` only (§3.2) | `data.cic_ids2018._drop_extra_columns()` |
 | 4. Preprocessing / cleaning | drop `Timestamp`; remove NaN/inf/constant/duplicate; **one-hot (dummy variables) for `Protocol`; binary 0/1 target** (normal=0, anomaly=1); aggregate all attack classes into one `anomalous` class (§3.2). `[PDF-CHECKED]` Fig 8 (p11) names `Protocol_6` and `Protocol_0`. Fig 8 lists **40** features and the 40 **includes** those two dummies; Fig 9 (CIC-IDS2017, 36 features) has no `Protocol` dummy | `preprocess.cleaning.clean()`, `preprocess.labels.aggregate_to_binary()` |
-| 5. SMOTETomek balancing | `imbalanced-learn`'s `SMOTETomek`, applied **before** the split in `paper_mode`, **after** the split (train fold only) in `honest_mode` | `balance.smote_tomek.balance(X, y, mode)` — single function, mode is a parameter, not two pipelines (CLAUDE.md §7) |
-| 6. Train/test split | 70:30 (`paper_mode`, DEV-02); stratified k-fold (`honest_mode`, DEV-13) | `eval.cv.paper_mode_split()`, `eval.cv.honest_mode_folds()` |
+| 5. SMOTETomek balancing | `imbalanced-learn`'s `SMOTETomek`, applied **before** the split in `paper_mode`, **after** the split (train fold only) in `honest_mode` | `balance.smote_tomek.SMOTETomekBalancer.fit_resample(X, y)` — no `mode` parameter; the paper/honest order lives in `bench.harness` (ARCHITECTURE D3/D4), one pipeline, not two (CLAUDE.md §7) |
+| 6. Train/test split | 70:30 (`paper_mode`, DEV-02); stratified k-fold (`honest_mode`, DEV-13) | `split.splitters.paper_mode_split()`, `split.splitters.honest_mode_folds()` |
 | 7. Feature extraction + standardization | Pearson correlation >90% drop, then mutual-information top-30 (CSE-CIC-IDS2018, CIC-IDS2017 only per paper; extended to all four per DEV-04); standard scaling | `features.correlation.drop_correlated()`, `features.mutual_info.select_top_n()`, `preprocess.scaling.standardize()` |
 | 8. Build classifiers | 10 sklearn baselines + hybrid + 3 DL baselines | `models.baselines.ALL`, `models.hybrid.HybridRFXGB`, `models.deep.{CNN,ANN,MLP}` |
 | 9. Evaluation | Eq. 1–6, confusion matrix, ROC/AUC; SHAP post-hoc (§5.2) | `eval.metrics.evaluate()`, `eval.roc.roc_curve_and_auc()`, `features.shap_importance.explain()` |
@@ -87,4 +87,4 @@ per dataset after stage 8/9 above, never inside `models/`.
 |---|---|
 | `run_cse_cic_ids2018_pipeline()`, `run_cic_ids2017_pipeline()`, ... × 4 | `bench.harness.run(dataset_config: DatasetConfig, mode: Literal["paper","honest"])` |
 | `evaluate_knn()`, `evaluate_random_forest()`, ... × 14 | `eval.run_classifier(clf, ...)` called in a loop over `models.ALL` |
-| per-dataset SMOTE-before-split vs. SMOTE-after-split as separate files | `balance.smote_tomek.balance(X, y, mode="paper" | "honest")` |
+| per-dataset SMOTE-before-split vs. SMOTE-after-split as separate files | `bench.harness.run(..., mode)` fixes the order; `balance.smote_tomek` only resamples what it is handed |

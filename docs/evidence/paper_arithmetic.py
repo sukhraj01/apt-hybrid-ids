@@ -130,7 +130,11 @@ def f3a_cse_sampling() -> None:
           16_233_002 - cls == 1 + 33 + 25, f"class_sum={cls:,} diff={16_233_002 - cls}")
     check("0.002 x 16,233,002 ~ 32,466 (not the 16,228,322 figure)",
           round(0.002 * 16_233_002) == 32_466 and round(0.002 * 16_228_322) == 32_457)
-    check("26,969 - 25,971 = 998 Tomek pairs", 26_969 - 25_971 == 998)
+    # Tables 2-6 are PRE-cleaning counts, so the Tomek-pair count is N_b - 25,971 with N_b the
+    # post-cleaning benign count: unknown here, bounded only by Fig 7 (~26.4k, read from bars).
+    check("both balanced classes equal (25,971 each): 2 x 25,971 == 51,942", 2 * 25_971 == 51_942)
+    check("N_b - 25,971 is unknown; Table 3's 26,969 is only an upper bound on N_b",
+          26_969 - 25_971 > 0)
 
 
 # ---------------------------------------------------------------- F3b / F3c  (arithmetic only)
@@ -178,7 +182,7 @@ def f4_prevalence_and_n() -> None:
           -(-3 * 51_942 // 10) == 15_583)
     check("UNSW: 61,472 + 19,488 = 80,960 (Table 6)", 61_472 + 19_488 == 80_960)
     pos = CM["unsw hybrid"][0][3] + CM["unsw hybrid"][0][2]
-    check("UNSW test positives 7,090 -> ~23.6k positives overall (< 61,472)",
+    check("UNSW test positives 7,090 -> ~23.6k positives overall (arithmetic only; Table 6 is pre-cleaning)",
           pos == 7_090 and round(pos / 0.3) == 23_633 and round(pos / 0.3) < 61_472)
 
 

@@ -52,9 +52,16 @@ since it is the paper grading itself on criteria it does not fully meet either.
   16,232,943; the 59-row gap equals the `Label: 1 / 33 / 25` stray header rows embedded in
   02-16, 02-28 and 03-01, which the loader must drop `[PAPER-ARITHMETIC]` (the identification of
   those 59 rows as header rows is inferred from the match, not read from the files — confirm at M2).
-  Also 26,969 − 25,971 = 998 Tomek pairs removed per class, symmetric, consistent with
-  imbalanced-learn's default `TomekLinks(sampling_strategy='all')` `[RECALLED]`. **M2 acceptance
-  test: reproduce Table 3 exactly** (`docs/EXPERIMENTS.md` Target 1).
+  Tables 2–6 are **pre-cleaning** counts (stage S1, `docs/ARCHITECTURE.md` D5); the paper removes
+  duplicates, NaN and infinities before balancing, and Fig 7's pre-balancing bars read ≈ 26.4k
+  benign / ≈ 4.6k attack, not Table 3's 26,969 / 5,495. *(Amended 2026-10-01, session 4: the
+  earlier per-class Tomek-pair derivation from Table 3's benign count is withdrawn — SMOTE
+  equalises to the post-cleaning benign count `N_b`, so the pair count is `N_b − 25,971`, unknown
+  until cleaning is run, and bounded only by Fig 7's ≈ 26.4k.)* What survives: both balanced
+  classes are equal (25,971 each), which fits imbalanced-learn's default
+  `TomekLinks(sampling_strategy='all')` removing one sample of each class per pair `[RECALLED]`,
+  verify at M1. **M2 acceptance test: reproduce Table 3 exactly at stage S1**
+  (`docs/EXPERIMENTS.md` Target 1).
   Evidence: `docs/evidence/paper_arithmetic.py`.
 - **[GAP]** CIC-IDS2017's raw size is commonly cited at ~2.83M rows (not restated in this paper).
   Table 4's post-processing total is 56,614 rows. **No subsampling method or fraction is given
@@ -83,9 +90,11 @@ since it is the paper grading itself on criteria it does not fully meet either.
   ourselves (DEV-10).
   *Amended 2026-10-01:* NSL-KDD's Table 5 ≈ 40% of `KDDTrain+ ∪ KDDTest+` is a `[RECALLED]`
   hypothesis (DEV-16). UNSW-NB15's Table 6 (61,472 attack + 19,488 normal) is **inconsistent with
-  the hybrid test matrix**: ≈ 23.6k positives are implied post-balancing, which SMOTETomek cannot
-  produce from a 61,472-row majority `[PAPER-ARITHMETIC]`. Open question, no explanation offered
-  (Q4, DEV-10).
+  the hybrid test matrix**: ≈ 23.6k positives are implied post-balancing `[PAPER-ARITHMETIC]`.
+  *(Amended 2026-10-01, session 4: the earlier clause saying SMOTETomek cannot produce that from
+  a 61,472-row majority is withdrawn — Table 6 is a pre-cleaning count, and deduplication could
+  shrink 80,960 rows to ≈ 42.6k.)* What stands is the prevalence anomaly (test positives .463 NSL,
+  .555 UNSW vs ≈ .50) and `[HYPOTHESIS]` H-nobalance, with its M2/M3 test (DEV-10 Amendment 2, Q4).
 
 ## §3.1 Network Behavior Anomaly Detection (NBAD)
 

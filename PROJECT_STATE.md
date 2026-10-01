@@ -4,17 +4,17 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M0 — scaffold, audited against the PDF in session 3 ·
-**Sessions completed:** 3
+**Last updated:** 2026-10-01 · **Milestone:** M0 — scaffold; architecture made implementable in session 4 ·
+**Sessions completed:** 4
 
 ---
 
 ## One-line status
 
-M0 docs are done. Session 3 independently re-read the paper PDF (now `docs/paper/`): **0 of 422
-checked numbers disagreed** with the repo (392 table cells, 30 matrix/AUC values), 81/81
-`paper_arithmetic.py` checks still pass, and three wording errors were fixed (DEV-08/PAPER_NOTES
-SHAP rank, ALGORITHMS stage 4 one-hot, PAPER_NOTES tag tally). **No implementation code exists.**
+M0 docs are done. Session 3 re-read the paper PDF (`docs/paper/`): 0 of 422 checked numbers disagreed
+with the repo. Session 4 (docs only) fixed `docs/ARCHITECTURE.md`: splitting moved upstream into
+`split/`, every fitted step is fitted on the training fold only, and the paper's counts are tied to
+named stages S0–S4. `paper_arithmetic.py`: 82/82 checks pass. **No implementation code exists.**
 Nothing downloaded, run, or measured.
 
 ## What the docs now say that the M0 text did not (read `docs/DEVIATIONS.md` amendments)
@@ -27,12 +27,20 @@ Nothing downloaded, run, or measured.
 - **DEV-02/03/10/16:** CSE Table 3 is exactly `round(0.002 × class total)` (M2 acceptance test);
   CIC-IDS2017 is probably `frac 0.02` and NSL-KDD ≈ 40% of Train+∪Test+ (both partly `[RECALLED]`).
 - **DEV-14:** test sets are not all ~50/50 (NSL .463, UNSW .555).
+- **Architecture (D1–D6, `docs/ARCHITECTURE.md`):** `split/splitters.py` is upstream of everything
+  fitted and depends only on `util`; `eval/cv.py` is gone; `balance` has no `mode` (only
+  `fit_resample`); the run order lives in `bench/harness.py`. Row filters are stateless and run
+  before the split in both modes. `honest_mode` order per fold: encoder/const-drop -> SMOTETomek ->
+  corr filter -> MI selector -> scaler -> model (DEV-01 amendment). `paper_mode` fits selection and
+  scaling on the train split (DEV-17, FILL).
+- **Counts:** Tables 2–6 are **pre-cleaning** (stage S1); Fig 7 is post-cleaning (S2). Only CSE
+  Table 3 at S1 is an exact target; S3/S4 are tolerance targets.
 
 ## What is built
 
 | Layer | State | Notes |
 |---|---|---|
-| Documentation scaffold (`CLAUDE.md`, `docs/*`, `README.md`) | done, amended | `docs/ARCHITECTURE.md` has a known issue (below) |
+| Documentation scaffold (`CLAUDE.md`, `docs/*`, `README.md`) | done, amended | `docs/ARCHITECTURE.md` fold-fitting design fixed in session 4 |
 | `docs/evidence/paper_arithmetic.py` | done | stdlib; reads `RESULTS.md` `paper_reported` rows; constants `[PDF-CHECKED]` |
 | `docs/paper/saini2023-hybrid-ensemble-apt.pdf` | filed, unmodified | CC BY-NC-ND (its p.1); verify claims against it |
 | `PROJECT_STATE.md`, `RESULTS.md`, `sessions/` | done | `RESULTS.md`: 56 table rows + DL/F1 flag rows + UNSW-KNN F1 flag |
@@ -43,14 +51,11 @@ Nothing downloaded, run, or measured.
 
 ## Next task
 
-Fix docs/ARCHITECTURE.md so honest_mode is implementable without violating the dependency
-direction (move splitting upstream of balance; scaler, correlation filter and MI selector
-fit on the training fold only), and clear the remaining housekeeping: M0 session stub
-(sessions/2026-10-01-00-m0-scaffold.md; prompts not captured, leave a marked placeholder
-for the user); README CIC-IDS2017 URL typo (unb.ac.ca -> unb.ca) and 'All four attack
-classes' wording.
-
-(After that: M1 — `pyproject.toml`, `Makefile` with `setup`/`test`/`lint`, `src/apt_ids/util/`.)
+M1 — project skeleton: `pyproject.toml`, `Makefile` with `setup`/`test`/`lint`,
+`src/apt_ids/util/` (as written in `docs/ROADMAP.md`). After installing deps, add one test that
+verifies sklearn `train_test_split` gives `n_test = ceil(0.3 n)` and imblearn `SMOTETomek`'s
+default `sampling_strategy` / `TomekLinks` behaviour; on pass, promote those `[RECALLED]` tags to
+`[VERIFIED]`.
 
 ## Blockers
 
@@ -62,17 +67,17 @@ exist; the user must source CSE-CIC-IDS2018, CIC-IDS2017, NSL-KDD, UNSW-NB15 man
 | # | Question | Blocks | Resolve by |
 |---|---|---|---|
 | Q1 | CIC-IDS2017 `frac`: leading hypothesis **0.02** (6 classes match via `[EXTERNAL]` counts, 9 `[RECALLED]`); NSL-KDD ≈ 40% of Train+∪Test+ (DEV-16, `[RECALLED]`) | M2 exit | confirm against the real files at M2 |
-| Q2 | Does imblearn's default `SMOTETomek` reproduce CSE's 25,971/25,971 from Table 3's 32,464 rows? | M3 exit | measured once `balance/smote_tomek.py` exists |
+| Q2 | Does imblearn's default `SMOTETomek`, run on the **cleaned** CSE counts (S2, not Table 3), give two equal classes near 25,971? Expect equal, not exact | M3 exit | measured once `balance/smote_tomek.py` exists |
 | Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
-| Q4 | NSL-KDD (prevalence .463) and UNSW-NB15 (.555) test sets are ≥ 9σ off 0.5, so they were not balanced as described; UNSW Table 6 (61,472 + 19,488) cannot yield ≈ 23.6k positives. Why? | M2/M3 for those two datasets | open; no explanation offered, do not invent one |
+| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is ≥ 9σ off 0.5. `[HYPOTHESIS]` **H-nobalance**: their final `n` is just the deduplicated size, no balancing. **M2 test:** apply the paper's cleaning to the real data, no resampling; NSL `n ∈ [57,771, 57,773]` and UNSW `n ∈ [42,601, 42,603]` supports it, otherwise rejected (DEV-10 Amendment 2) | M2/M3 for those two datasets | open; do not invent another explanation |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics against the pinned version at M5 |
-| Q6 | Fig 7 (p11, session 3, visual read ±~100 rows) shows the pre-balancing bars at ≈26.4k (class 0) and ≈4.6k (class 1), not Table 3's 26,969 / 5,495. If the benign count entering SMOTETomek is ≈26.4k, the "998 Tomek pairs per class" derivation (26,969 − 25,971) in PAPER_NOTES §3 and `paper_arithmetic.py` does not hold. Unresolved; no doc changed | M3 exit (Q2) | measure at M2/M3 after cleaning + dedup; do not assume |
 
 ## Carried debt
 
-- `docs/ARCHITECTURE.md` honest_mode/dependency-direction issue and the housekeeping list in
-  "Next task" (PAPER_NOTES tally and DEV-08 / ALGORITHMS stage 4 wording are now done).
-- Unrelated to numbers, the `docs/ROADMAP.md` boxes were not touched in session 3 (out of scope).
+- `docs/ROADMAP.md` M3 line "`balance/smote_tomek.py` — both `paper_mode` and `honest_mode`" is
+  slightly stale after D3 (balance has no mode); session 4 was barred from touching it. Fix when
+  M3 starts.
+- `docs/ROADMAP.md` boxes otherwise unticked (nothing implemented).
 
 ## Risks
 

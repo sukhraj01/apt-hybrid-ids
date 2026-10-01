@@ -25,7 +25,7 @@ benchmark datasets:
 - **NSL-KDD** — improved KDD'99
 - **UNSW-NB15** — UNSW Canberra Cyber Range Lab hybrid synthetic/real traffic
 
-All four attack classes per dataset are aggregated into one binary `anomalous` label, matching
+All attack classes in each dataset are aggregated into one binary `anomalous` label, matching
 the paper's framing: this is an APT/anomaly detector, not an attack classifier.
 
 ---
@@ -106,7 +106,7 @@ terms that cannot be auto-accepted):
 | Dataset | Source |
 |---|---|
 | CSE-CIC-IDS2018 | Canadian Institute for Cybersecurity, hosted on AWS — https://www.unb.ca/cic/datasets/ids-2018.html |
-| CIC-IDS2017 | Canadian Institute for Cybersecurity — https://www.unb.ac.ca/cic/datasets/ids-2017.html |
+| CIC-IDS2017 | Canadian Institute for Cybersecurity — https://www.unb.ca/cic/datasets/ids-2017.html |
 | NSL-KDD | Canadian Institute for Cybersecurity — https://www.unb.ca/cic/datasets/nsl.html |
 | UNSW-NB15 | UNSW Canberra Cyber Range Lab — https://research.unsw.edu.au/projects/unsw-nb15-dataset |
 

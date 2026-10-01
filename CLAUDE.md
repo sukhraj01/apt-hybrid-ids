@@ -96,11 +96,12 @@ apt-hybrid-ids/
 ├── src/apt_ids/
 │   ├── util/                <- config, logging, seeding, serialization
 │   ├── data/                <- per-dataset loaders (cic_ids2018, cic_ids2017, nsl_kdd, unsw_nb15)
-│   ├── preprocess/          <- cleaning, label aggregation (multi-class -> binary anomaly)
-│   ├── balance/              <- SMOTETomek, paper_mode (pre-split) + honest_mode (fold-safe)
+│   ├── split/               <- paper_mode_split, honest_mode_folds (indices only; depends on util)
+│   ├── preprocess/          <- stateless cleaning, label aggregation; fitted encoder + scaler
+│   ├── balance/              <- SMOTETomek fit_resample only; run order lives in bench/harness
 │   ├── features/             <- Pearson correlation filter, mutual information ranking, SHAP
 │   ├── models/                <- 10 baseline classifiers, hybrid RF+XGBoost aggregator, CNN/ANN/MLP
-│   ├── eval/                   <- metrics (Eq. 1-6), confusion matrix, ROC/AUC, honest_mode CV harness
+│   ├── eval/                   <- metrics (Eq. 1-6), confusion matrix, ROC/AUC, run_classifier
 │   └── bench/                  <- per-dataset pipeline orchestrator, Table/Figure emitters
 └── tests/{unit,integration}/
 ```

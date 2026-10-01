@@ -22,12 +22,28 @@ result sets: `paper_mode` and `honest_mode`.
 removal) on the full dataset before splitting lets information about what will become the test
 set influence what training data looks like. The test set stops being independent of the
 training process — a textbook leakage pattern (`docs/PAPER_NOTES.md` §3.2 [FLAW]).
-**Ours:** `balance.smote_tomek.balance(X, y, mode)`. `mode="paper"` reproduces the leaky order
-exactly, on purpose, so Tables 7–10's numbers can be matched. `mode="honest"` splits first
-(DEV-02's `eval.cv`), then fits `SMOTETomek` on the training fold only; the test fold is never
-resampled.
+**Ours:** `balance.smote_tomek.SMOTETomekBalancer.fit_resample(X, y)`, with no `mode` parameter.
+`paper_mode` (run by `bench/harness.py`) reproduces the leaky order exactly, on purpose, so
+Tables 7–10's numbers can be matched. `honest_mode` splits first (DEV-02's `split.splitters`), then
+fits `SMOTETomek` on the training fold only; the test fold is never resampled.
 **Impact on reproduction:** `paper_mode` is unaffected — this entry exists precisely so the leaky
 number and the leakage-free number can sit side by side, never so one replaces the other.
+
+**Amendment 2026-10-01 (session 4)** *(original text above stays as written; its
+`balance(X, y, mode)` signature is superseded by `fit_resample` only, `docs/ARCHITECTURE.md` D3)*
+- Leakage is not only the resampler. A Pearson drop list, an MI ranking and a scaler's mean/std
+  each learn from whatever rows they are fitted on; fitted on the full data they leak the
+  held-out rows into the training features even when the resampler is clean. `honest_mode` fits
+  **every** fitted step on the training fold only (`docs/ARCHITECTURE.md` D2).
+- **`honest_mode` order, per fold, training fold only:** encoder / constant-column drop ->
+  SMOTETomek -> correlation filter -> MI selector -> scaler -> model; then evaluate on the
+  untouched validation fold at its natural prior. Stateless row filters (duplicates, NaN/inf,
+  `Timestamp`) run once before the split in both modes (a duplicate straddling a split is itself
+  leakage).
+- **The paper's relative order is kept on purpose** (SMOTETomek on unscaled features, before
+  selection and scaling), so the leakage fix is the *only* change between `paper_mode` and
+  `honest_mode` and any gap between them is attributable to it. "SMOTE after scaling" is a
+  candidate extension (ROADMAP stretch), not implemented.
 
 ---
 
@@ -39,7 +55,7 @@ produced them.
 **Ours:** We independently confirm the split empirically: CSE-CIC-IDS2018's balanced dataset is
 25,971+25,971=51,942 rows (Figure 7); the hybrid model's confusion matrix (Figure 16) sums to
 15,583 test rows; `51,942 × 0.30 = 15,582.6 ≈ 15,583`. The actual split is 70:30. `paper_mode`
-uses 70:30 (`eval.cv.paper_mode_split(train_frac=0.70)`); Algorithm 1's "80:20" is documented
+uses 70:30 (`split.splitters.paper_mode_split(train_frac=0.70)`); Algorithm 1's "80:20" is documented
 here as a transcription error, not implemented. `honest_mode` does not use a single split at all
 — see DEV-13.
 **Impact on reproduction:** none — 70:30 is the number that actually reproduces the paper's own
@@ -258,10 +274,27 @@ reconstruction, not a paper-stated target — treated as such everywhere they're
   | UNSW-NB15 | 12,781 | 42,601 – 42,603 |
 
   This tightens "cannot derive exactly" to a 3-row window per dataset *if A holds*.
-- **UNSW-NB15 does not reconcile (OPEN QUESTION, Q4)** `[PAPER-ARITHMETIC]`: Table 6 lists
+- **[Superseded by Amendment 2 below: the size argument rests on a false premise; the
+  prevalence anomaly stands.]** **UNSW-NB15 does not reconcile (OPEN QUESTION, Q4)** `[PAPER-ARITHMETIC]`: Table 6 lists
   61,472 attack + 19,488 normal = 80,960. The hybrid test matrix has 7,090 positives, implying
   ≈ 23.6k positives after balancing (7,090 / 0.3). SMOTETomek cannot shrink the 61,472 majority
   to ≈ 23.6k, so Table 6 is probably not the data that was split. No explanation is offered here.
+
+**Amendment 2 2026-10-01 (session 4)** *(supersedes the UNSW bullet above; it stays visible)*
+- **The false premise.** That bullet treated Table 6 as the input to SMOTETomek. Tables 2–6 are
+  **pre-cleaning** counts (stage S1, `docs/ARCHITECTURE.md` D5): the paper removes duplicates, NaN
+  and infinities *before* balancing (§3.2). Deduplication alone could shrink UNSW's 80,960 rows to
+  about 42.6k, so no "SMOTETomek cannot shrink 61,472" conclusion follows, and nothing is implied
+  about "the data that was split".
+- **What survives untouched:** the **prevalence anomaly** (DEV-14 amendment): test positives .463
+  (NSL-KDD) and .555 (UNSW-NB15) against ≈ .50 expected after a default `SMOTETomek`.
+- **`[HYPOTHESIS]` H-nobalance:** for NSL-KDD and UNSW-NB15 the paper's final `n` is just the
+  **deduplicated** size, with no class-balancing effect.
+- **Test (M2/M3), falsifiable:** apply the paper's cleaning to the real data and **do not
+  resample**. If the row count lands in NSL-KDD `n ∈ [57,771, 57,773]` and UNSW-NB15
+  `n ∈ [42,601, 42,603]` (the Amendment-1 windows, assumption A), H-nobalance is **supported**. If
+  not, it is **rejected**. A hit is supporting evidence only for the size; it does not by itself
+  explain why the prevalence is off. Tracked as `PROJECT_STATE.md` Q4.
 
 ---
 
@@ -288,7 +321,7 @@ from; this entry only forecloses one direction of future work the paper itself f
 ### DEV-13 · ADD · Stratified k-fold cross-validation with multiple seeds
 **Paper:** Every number in Tables 7–10 comes from a single train/test split, no repeated runs, no
 reported variance (`docs/PAPER_NOTES.md` §5 [FLAW]).
-**Ours:** `honest_mode` runs stratified k-fold CV (`eval.cv.honest_mode_folds()`, default k=5)
+**Ours:** `honest_mode` runs stratified k-fold CV (`split.splitters.honest_mode_folds()`, default k=5)
 across multiple seeds, reporting mean ± std per metric.
 **Impact on reproduction:** `paper_mode`'s single-split numbers are unaffected and remain the
 primary reproduction target; `honest_mode`'s CV numbers are reported alongside, never merged into
@@ -351,3 +384,20 @@ counts. **Confirm against the real files at M2.**
 **Impact on reproduction:** NSL-KDD `paper_mode` counts are a best-effort reconstruction (cf. DEV-04,
 DEV-10); see also Q4 (NSL-KDD's test prevalence .463 is not what imblearn's default balancing
 produces).
+
+---
+
+### DEV-17 · FILL · Where `paper_mode` fits selection and scaling
+**Paper:** Figure 1 orders the stages: preprocessing -> SMOTETomek -> train/test split -> feature
+extraction and standardization -> classifier. §3.2's bullet order agrees. The paper never states
+*on which rows* the correlation filter, the MI ranking and the scaler are fitted (also
+`docs/PAPER_NOTES.md` §3 [GAP]: no code, no seeds).
+**Ours:** `paper_mode` follows the stage order literally and fits the constant-column dropper,
+`Protocol` encoder, correlation filter, MI selector and scaler on the **train split** (post
+SMOTETomek, post 70:30 split), then applies them unchanged to the test split. The leak in
+`paper_mode` is therefore exactly the pre-split SMOTETomek (DEV-01) and nothing more. The stage
+order is in `docs/ARCHITECTURE.md` D4.
+**Impact on reproduction:** if the paper actually fitted selection or scaling on the full data,
+our `paper_mode` is slightly *less* leaky than the original, and feature rankings (Target 5) may
+shift a little; this is unknowable from the paper and is stated as such wherever those rankings
+are compared.
