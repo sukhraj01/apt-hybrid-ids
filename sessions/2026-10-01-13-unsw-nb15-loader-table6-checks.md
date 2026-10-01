@@ -1,6 +1,6 @@
 # Session 2026-10-01-13 — M2b: UNSW-NB15 loader and pre-registered Table 6 / H-nobalance checks
 
-**Milestone:** M2b · **Files read at start:** CLAUDE.md, PROJECT_STATE.md, session 12 file, template, `data/contract.py`, `data/nsl_kdd.py`, `data/sampling.py`, `tests/unit/test_nsl_kdd.py`, `tests/integration/test_nsl_kdd_real.py`, `docs/evidence/unsw_nb15_integrity.py` (head), provenance JSON (head), DEV-16, `NUSW-NB15_features.csv`, ReadMe.pdf · **Duration:** _
+**Milestone:** M2b · **Files read at start:** CLAUDE.md, PROJECT_STATE.md, session 12 file, template, `data/contract.py`, `data/nsl_kdd.py`, `data/sampling.py`, `tests/unit/test_nsl_kdd.py`, `tests/integration/test_nsl_kdd_real.py`, `docs/evidence/unsw_nb15_integrity.py` (head), provenance JSON (head), DEV-16, `NUSW-NB15_features.csv`, ReadMe.pdf · **Duration:** one session
 
 ---
 
@@ -258,26 +258,90 @@ Run: .venv/bin/python docs/evidence/data_unsw_nb15.py [--base DIR] [--write-side
 
 ## What was done
 
-*(filled in at the end)*
+All AI-generated (Claude Code), no human edits yet.
+
+- `src/apt_ids/data/unsw_nb15.py` (new): `load(config, seed)` (source `partition` | `raw`, required), `read_partition`, `read_raw`
+  (boundary rule, count returned), `load_raw`, `read_features_names` (cp1252), `normalise_category`; chunked, dtype-aware reading
+  (numeric text -> float64 chunk-wise, string columns -> category via `union_categoricals`, no 2.5M x 49 object frame).
+- `src/apt_ids/util/config.py`: `DatasetConfig.source` (optional, default None) + YAML key; tests updated; golden config hash migrated
+  (see decisions).
+- `tests/unit/test_unsw_nb15.py` (27 tests), `tests/unit/test_data_unsw_nb15_script.py` (7 tests, synthetic data only),
+  `tests/unit/test_config.py` (+1), `tests/unit/test_serialization.py` (golden + dict form + source field), 
+  `tests/integration/test_unsw_nb15_real.py` (2 `data` tests, structure only).
+- `docs/evidence/data_unsw_nb15.py` (new): D0-D2, pre-registered in commit a5369c9, run once afterwards.
+- Docs: DEV-19 (new), DEV-10 Amendment 3, ARCHITECTURE (`unsw_nb15.py` row, `DatasetConfig.source`), ROADMAP (M2b ticked),
+  RESULTS.md (+3 lines), PROJECT_STATE (rewritten, 157 lines).
+- Sidecar `results/logs/data_unsw_nb15_87aca3c544ef6aad.json` (committed in commit 2).
+
+## Decisions made on my own (CLAUDE.md §2b rule 5)
+
+1. **Raw files copied to the Mac** (not an ada run). Free disk before the copy: 4.4 GiB (the prompt said ~6.4), so 3.8 GiB were expected to
+   remain; after the copy `df` showed 2.9 GiB (about 0.9 GiB went to something else during the session; not investigated). SHA-256 of all
+   four files equal to the provenance record. Machine for the run: Sukhraj.local (macOS 15.7.1 arm64), Python 3.14.0, pandas 3.0.6,
+   numpy 2.5.3. Transfer: plain scp ran at ~170 KB/s and was killed; `ssh ada 'gzip -1 -c file' | gunzip` ran at ~350 KB/s (about 30 min total).
+2. **`DatasetConfig.source: str | None = None`** (not a required positional) so existing call sites (`DatasetConfig(name, dir, frac)`) keep
+   working; the UNSW loader itself treats None as an error. Consequence: every `config_hash` changed. `test_serialization.py`'s golden
+   literal was updated as "migration 1" with the old literal kept in a comment; no RESULTS row or log carries a config hash (checked), so
+   nothing became incomparable. This is the only test expectation changed this session and the reason is recorded in the test file.
+3. **Canonical names = the partition's spelling**; the five raw aliases (`smeansz`, `dmeansz`, `res_bdy_len`, `sintpkt`, `dintpkt`) are cited
+   from the two sources' own headers (DEV-19). The raw loader hard-checks the mapped names against a 49-name tuple.
+4. **`sport`/`dsport` kept as strings** (hex and `-` in the data); blank numeric cells become NaN; `attack_type` keeps the raw string
+   including leading/trailing spaces ("exactly as in the file").
+5. **Boundary comparison ignores line terminator and the file-1 BOM** (all real files are CRLF, so this only matters for hand-made input).
+6. **Pre-registration additions (operational definitions, in the committed docstring):** D2's share is the mean of the file's binary label;
+   target share 7,090/12,781 = .554729 (the docs record ".555" and the matrix counts); Pi* with sampling is a hit only if all 20 seeds are in
+   range; D1 hits are reported grouped by (candidate, base pipeline, key, rounding, scope) with f as k-intervals, because all f values of one
+   group give identical cell counts (the first draft listed every f and produced 113,864 entries on a synthetic planted rule); duplicates are
+   found by exact tuple ids (factorisation), not hashes.
+7. Before commit 1 I looked at the *distinct* `attack_cat` strings per raw file (no counts) to know which spellings occur; no per-class
+   count was computed or printed before commit 1. The structure-only `data` tests ran before commit 1 (row totals, column lists, category
+   subset; they print nothing about classes).
+8. Synthetic performance check of the script (2.8M-row random frame, 4 keys): Cand build 32 s, D1 1 s, D2 0.4 s, peak RSS 1.4 GB; not a
+   measurement of the data.
 
 ## Findings
 
-*(filled in at the end)*
+- **D0: the recalled counts were all right** (30/30 cells; partition and raw). Label and category agree on every row.
+- **D1 NOT-FOUND, D2 REFUTED.** Table 6 is not a deduplicated, category-filtered or uniformly sampled view of any of the four candidate sets;
+  closest misses are 15k-39k rows off in a category. Nothing further was tried (pre-registered rule).
+- **Unexpected: the raw files are 57% sparse in three columns.** `ct_flw_http_mthd` (1,348,143 blanks), `ct_ftp_cmd` and `is_ftp_login`
+  (1,429,877 blanks each): the pre-registered "drop NaN rows" rule removes 1,452,842 of 2,540,044 rows (the surviving attack share is .02).
+  This does not affect the verdicts (C4 was far off in every pipeline) but it matters for any `paper_mode` design on the raw source: Q8/Q9.
+- Boundary repeats: exactly 3, as the integrity script and the official page total predicted.
+- Dead ends / traps: (1) zsh has no `timeout` command and `==` in `echo` breaks; use `perl -e 'alarm N; exec @ARGV'`. (2) BSD `sed -i` needs a
+  suffix argument; edit files with Python instead. (3) A synthetic planted-rule test exposed the hit-explosion (see decision 6). (4) pandas 3
+  `Categorical.from_codes` needs an `Index` for mypy. (5) The first partition fixture made every row an exact duplicate (identical features),
+  so dedupe tests need a distinguishing `dur`.
+- `make lint` still does not cover `docs/evidence/` (carried debt); the new script was formatted with ruff but has docstring lines > 100.
 
 ## Numbers
 
-*(filled in at the end)*
+All appended to RESULTS.md (3 lines): D0 30/30, boundary 3; D1 NOT-FOUND (0 hits); D2 REFUTED (0 of 24 pipelines). Test counts: 142 unit tests
+(was 107 + new files), 4 `data`-marked tests. Sidecar `data_unsw_nb15_87aca3c544ef6aad.json`; commit 1 `a5369c9`.
 
 ## Deviations opened or changed
 
-*(filled in at the end)*
+DEV-19 (new: UNSW-NB15 schema and loading). DEV-10 Amendment 3 (Table 6 reconciliation, H-nobalance REFUTED for UNSW).
 
 ---
 
 ## Handover
 
-*(filled in at the end)*
+**State after:** `unsw_nb15.load()` works on the real files (both sources); recalled class counts are `[VERIFIED-DATA]`; Table 6 is unexplained;
+H-nobalance is refuted for both NSL-KDD and UNSW-NB15; all 11 UNSW files are on the Mac and on ada.
+
+**Next task:** planner chooses between M2d (CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test; ada-side run or freed Mac disk)
+and M2c (CIC-IDS2017; blocked on the owner's registration decision), and answers Q7 (identifier columns) and Q8 (UNSW source for `paper_mode`).
+
+**New blockers:** none beyond the existing CIC-IDS2017 registration (before M2c).
+
+**Questions opened / closed:** Q4 UNSW part closed (REFUTED); Q7, Q8, Q9 opened; Q4 keeps H-ST (M3).
 
 ## Checklist
 
-*(filled in at the end)*
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines (157)
+- [x] `RESULTS.md` appended, one line per run (3 lines)
+- [x] `docs/ROADMAP.md` boxes ticked (M2b and the loaders line; the source choice is not ticked: it is open)
+- [x] `docs/DEVIATIONS.md` updated (DEV-19, DEV-10 Amendment 3)
+- [x] Committed, message explains *why* (commit 2 hash in the final report)

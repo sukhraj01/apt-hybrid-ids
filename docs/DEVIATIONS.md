@@ -545,3 +545,81 @@ pre-cleaning counts unobservable.
 Verification: with `within="source_file"`, `half_up`, f = 0.4, `load()` output reproduces Table 5
 (30,821 / 21,354 / 5,630 / 1,500 / 101) in a `data`-marked test; the frozen scripts' numerical
 content is unchanged (session 12 file).
+
+---
+
+### DEV-19 · FILL · UNSW-NB15 schema, sources, boundary rule, category normalisation
+**Paper:** names the dataset and Table 6 (seven categories, no source files, no loading detail).
+**Ours (session 13; `[VERIFIED-DATA]` where marked; code `src/apt_ids/data/unsw_nb15.py`):**
+- **Two sources, chosen by the required `DatasetConfig.source`.** `"partition"`: `UNSW_NB15_training-set.csv`
+  then `UNSW_NB15_testing-set.csv` (175,341 + 82,332 = 257,673 rows). `"raw"`: `UNSW-NB15_1..4.csv`
+  (2,540,047 lines, **2,540,044 rows** after the boundary rule). A missing or unknown `source` raises
+  `LoaderError`; there is no default. Which source `paper_mode` uses is **open** (planner decision, see
+  PROJECT_STATE). Adding the config field changed every config hash (golden-hash migration 1 in
+  `tests/unit/test_serialization.py`; no RESULTS row or log carried a config hash).
+- **Encodings** `[VERIFIED-DATA]` (integrity sidecars): partition files have a UTF-8 BOM, a header, CRLF
+  and 45 fields; raw file 1 has a BOM, files 2-4 do not, all CRLF, no header, 49 fields, no double quote
+  anywhere. The loader reads with `utf-8-sig`. `NUSW-NB15_features.csv` is cp1252 (not valid UTF-8; its
+  descriptions contain right single quotes and `?` in place of "fl"), read with the `csv` module.
+- **Boundary rule.** The first data line of file k+1 is dropped when it equals the last data line of file k
+  (compared without the line terminator and, for file 1, without the BOM). Measured: **3 rows dropped**
+  (1->2, 2->3, 3->4), 2,540,047 -> 2,540,044, which equals the official page's total. The count is returned
+  by `read_raw()` / `load_raw()` and logged.
+- **Raw column names** come from the features file's `Name` column, lower-cased and whitespace-removed
+  (that fixes `ct_src_ ltm` -> `ct_src_ltm`, `Sload` -> `sload`, `Stime` -> `stime`, `Label` -> `label`),
+  then five aliases to the partition spelling because the same features are named differently in the two
+  sources: `smeansz` -> `smean`, `dmeansz` -> `dmean`, `res_bdy_len` -> `response_body_len`, `sintpkt` ->
+  `sinpkt`, `dintpkt` -> `dinpkt`. The result must equal the hard-coded 49 canonical names or the loader
+  raises. The partition has `id` and `rate`, which the raw files lack; the raw files have the six
+  identifier columns the partition lacks (`srcip, sport, dstip, dsport, stime, ltime`). Every partition
+  feature other than `id` and `rate` exists in the raw files under the same canonical name
+  (unit-tested).
+- **Column types.** Numeric columns are parsed from text chunk-wise to float64 (declared-integer columns
+  without a blank become int64); whitespace-only numeric cells become NaN (the raw files have blank
+  `ct_flw_http_mthd`, `ct_ftp_cmd`, `is_ftp_login` cells). `sport` and `dsport` stay **strings**: the raw
+  files hold hex values (`0x000b`, `0x20205321`) and `-`. Converting them would be a modelling decision
+  (Q7), not a loading one.
+- **Category normalisation** (`attack_type` keeps the file's string untouched; `attack_category` is
+  the normalised name, one of Normal, Generic, Exploits, Fuzzers, DoS, Reconnaissance, Analysis,
+  Backdoor, Shellcode, Worms): (1) strip whitespace: the raw files write `" Fuzzers"`, `" Fuzzers "`,
+  `" Reconnaissance "`, `" Shellcode "` `[VERIFIED-DATA]`; (2) blank -> `Normal` only where `label == 0`,
+  else `LoaderError` (blank is the raw files' spelling of normal; the partition writes `Normal`);
+  (3) `Backdoors` -> `Backdoor`: raw file 1 writes `Backdoors`, raw files 2-4 and both partition files
+  write `Backdoor` `[VERIFIED-DATA]`, and the dataset description PDF and the features file text say
+  "Backdoors"; (4) any other value raises. These three are the only mappings needed; no other spelling
+  variant occurs in the six data files.
+- **Metadata.** `source_file` (file stems) is in `metadata_columns` for both sources; for the partition
+  `id` is too (it is a row number, not a feature). `raw_label_column = "attack_type"`.
+- **Identifier columns are left in S0** (raw source only): `srcip, sport, dstip, dsport, stime, ltime` may
+  act as shortcut features (cf. DEV-08). Whether to drop them is **open question Q7** (planner,
+  decision before `preprocess/`). The partition source has none of them.
+**Impact on reproduction:** none until the planner picks a source for `paper_mode`; the choice changes the
+class mix completely (see the DEV-10 Amendment 3 numbers).
+
+### Amendment to DEV-10 (Amendment 3, session 13; `[VERIFIED-DATA]`; sidecar `results/logs/data_unsw_nb15_87aca3c544ef6aad.json`; criteria D0-D2 pre-registered in commit a5369c9 before the script was run; `[PDF-CHECKED]` Table 6 re-read: 39,496 / 19,488 / 16,187 / 1,791 / 1,731 / 1,703 / 564, sum 80,960)
+Table 6 reconciliation and H-nobalance for UNSW-NB15 (the UNSW part of Q4). Machine: Sukhraj.local
+(macOS 15.7.1 arm64), Python 3.14.0, pandas 3.0.6, numpy 2.5.3.
+- **D0, `[RECALLED]` counts confirmed.** All 30 cells (10 categories x training, testing, raw) equal the
+  data, so the recalled partition and raw class counts are now `[VERIFIED-DATA]`: e.g. training Generic
+  40,000, testing Normal 37,000, raw Normal 2,218,761 (full list in the script docstring and sidecar). The
+  label and the category agree on every row of every candidate (0 rows with label 0 and a non-Normal
+  category, 0 rows with label 1 and Normal). Attack share of S0: training .6806, testing .5506, raw .1265.
+- **D1, NOT-FOUND.** No pipeline in the pre-registered family (candidates C1-C4 x A0/A1(K)/A2(K) x B with
+  f in [0.0100, 0.9900], half-up/half-even, global/per-file scope) reproduces Table 6: 0 hits. The
+  integer rounding used for B was checked against `round_count` 1,646,568 times. Closest misses are
+  **not evidence** (information only): C1 `B on A0` f = 0.6144 half-up global, max|diff| 14,920; C3
+  per-file `B on A0` f = 0.3884, 16,633; C2 `A0` 20,625; C4 `B on A0` f = 0.0549 per-file, 39,083.
+  Arithmetic note (not a test): the ratios Table 6 / S0 count per category differ by a factor of 7 to 20
+  within every candidate (e.g. training: Normal .35, Generic .99, Fuzzers .10), which is why no uniform
+  fraction fits. **Table 6 remains unexplained**; any further hypothesis needs its own pre-registered
+  session.
+- **D2, H-nobalance REFUTED for UNSW-NB15.** Target n in [42,601, 42,603], share .5547 +- .01; all 24
+  pipelines miss (no Pi*, because D1 found none). Partition candidates after cleaning: C1 n = 172,332
+  (A0), 99,317-99,663 (dedupe variants, share .478-.479); C2 n = 81,327 (A0, share .545), 53,456-53,475
+  (dedupe variants, share .360); C3 n = 253,659 (A0), 151,484-152,141 (dedupe, share .436). Raw C4: the
+  pre-registered NaN/inf rule drops **1,452,842 of 2,540,044 rows** (blank `ct_flw_http_mthd` 1,348,143,
+  `ct_ftp_cmd` and `is_ftp_login` 1,429,877 each), leaving 1,087,202; its pipelines give n = 1.01-1.09M with
+  attack share .011-.020. Like NSL-KDD (DEV-16 Amendment 2/3), the .555 prevalence is **not** explained
+  by deduplication of any of these sets, and the n window is not hit. The C4 NaN rule is the planner's
+  pre-registered rule, run as written; whether dropping rows for those three sparse columns is a sensible
+  reading of the paper's cleaning is an open question (not tested here).

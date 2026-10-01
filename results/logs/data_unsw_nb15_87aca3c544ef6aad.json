@@ -1,0 +1,1073 @@
+{
+  "D0": {
+    "boundary_dropped": 3,
+    "boundary_expected": 3,
+    "candidates": {
+      "C1": {
+        "clean_rows": 175341,
+        "files": [
+          "UNSW_NB15_training-set"
+        ],
+        "naninf_by_column": {},
+        "naninf_dropped": 0,
+        "s0": {
+          "attack_share_s0": 0.6806223302022916,
+          "attack_type_counts": {
+            "'Analysis'": 2000,
+            "'Backdoor'": 1746,
+            "'DoS'": 12264,
+            "'Exploits'": 33393,
+            "'Fuzzers'": 18184,
+            "'Generic'": 40000,
+            "'Normal'": 56000,
+            "'Reconnaissance'": 10491,
+            "'Shellcode'": 1133,
+            "'Worms'": 130
+          },
+          "by_file": {
+            "UNSW_NB15_training-set": {
+              "attack_type_counts": {
+                "'Analysis'": 2000,
+                "'Backdoor'": 1746,
+                "'DoS'": 12264,
+                "'Exploits'": 33393,
+                "'Fuzzers'": 18184,
+                "'Generic'": 40000,
+                "'Normal'": 56000,
+                "'Reconnaissance'": 10491,
+                "'Shellcode'": 1133,
+                "'Worms'": 130
+              },
+              "category_counts": {
+                "Analysis": 2000,
+                "Backdoor": 1746,
+                "DoS": 12264,
+                "Exploits": 33393,
+                "Fuzzers": 18184,
+                "Generic": 40000,
+                "Normal": 56000,
+                "Reconnaissance": 10491,
+                "Shellcode": 1133,
+                "Worms": 130
+              },
+              "rows": 175341
+            }
+          },
+          "category_counts": {
+            "Analysis": 2000,
+            "Backdoor": 1746,
+            "DoS": 12264,
+            "Exploits": 33393,
+            "Fuzzers": 18184,
+            "Generic": 40000,
+            "Normal": 56000,
+            "Reconnaissance": 10491,
+            "Shellcode": 1133,
+            "Worms": 130
+          },
+          "label0_category_not_normal": 0,
+          "label1_category_normal": 0,
+          "rows": 175341
+        },
+        "s0_rows": 175341
+      },
+      "C2": {
+        "clean_rows": 82332,
+        "files": [
+          "UNSW_NB15_testing-set"
+        ],
+        "naninf_by_column": {},
+        "naninf_dropped": 0,
+        "s0": {
+          "attack_share_s0": 0.5506000097167566,
+          "attack_type_counts": {
+            "'Analysis'": 677,
+            "'Backdoor'": 583,
+            "'DoS'": 4089,
+            "'Exploits'": 11132,
+            "'Fuzzers'": 6062,
+            "'Generic'": 18871,
+            "'Normal'": 37000,
+            "'Reconnaissance'": 3496,
+            "'Shellcode'": 378,
+            "'Worms'": 44
+          },
+          "by_file": {
+            "UNSW_NB15_testing-set": {
+              "attack_type_counts": {
+                "'Analysis'": 677,
+                "'Backdoor'": 583,
+                "'DoS'": 4089,
+                "'Exploits'": 11132,
+                "'Fuzzers'": 6062,
+                "'Generic'": 18871,
+                "'Normal'": 37000,
+                "'Reconnaissance'": 3496,
+                "'Shellcode'": 378,
+                "'Worms'": 44
+              },
+              "category_counts": {
+                "Analysis": 677,
+                "Backdoor": 583,
+                "DoS": 4089,
+                "Exploits": 11132,
+                "Fuzzers": 6062,
+                "Generic": 18871,
+                "Normal": 37000,
+                "Reconnaissance": 3496,
+                "Shellcode": 378,
+                "Worms": 44
+              },
+              "rows": 82332
+            }
+          },
+          "category_counts": {
+            "Analysis": 677,
+            "Backdoor": 583,
+            "DoS": 4089,
+            "Exploits": 11132,
+            "Fuzzers": 6062,
+            "Generic": 18871,
+            "Normal": 37000,
+            "Reconnaissance": 3496,
+            "Shellcode": 378,
+            "Worms": 44
+          },
+          "label0_category_not_normal": 0,
+          "label1_category_normal": 0,
+          "rows": 82332
+        },
+        "s0_rows": 82332
+      },
+      "C3": {
+        "clean_rows": 257673,
+        "files": [
+          "UNSW_NB15_training-set",
+          "UNSW_NB15_testing-set"
+        ],
+        "naninf_by_column": {},
+        "naninf_dropped": 0,
+        "s0": {
+          "attack_share_s0": 0.6390774353541117,
+          "attack_type_counts": {
+            "'Analysis'": 2677,
+            "'Backdoor'": 2329,
+            "'DoS'": 16353,
+            "'Exploits'": 44525,
+            "'Fuzzers'": 24246,
+            "'Generic'": 58871,
+            "'Normal'": 93000,
+            "'Reconnaissance'": 13987,
+            "'Shellcode'": 1511,
+            "'Worms'": 174
+          },
+          "by_file": {
+            "UNSW_NB15_testing-set": {
+              "attack_type_counts": {
+                "'Analysis'": 677,
+                "'Backdoor'": 583,
+                "'DoS'": 4089,
+                "'Exploits'": 11132,
+                "'Fuzzers'": 6062,
+                "'Generic'": 18871,
+                "'Normal'": 37000,
+                "'Reconnaissance'": 3496,
+                "'Shellcode'": 378,
+                "'Worms'": 44
+              },
+              "category_counts": {
+                "Analysis": 677,
+                "Backdoor": 583,
+                "DoS": 4089,
+                "Exploits": 11132,
+                "Fuzzers": 6062,
+                "Generic": 18871,
+                "Normal": 37000,
+                "Reconnaissance": 3496,
+                "Shellcode": 378,
+                "Worms": 44
+              },
+              "rows": 82332
+            },
+            "UNSW_NB15_training-set": {
+              "attack_type_counts": {
+                "'Analysis'": 2000,
+                "'Backdoor'": 1746,
+                "'DoS'": 12264,
+                "'Exploits'": 33393,
+                "'Fuzzers'": 18184,
+                "'Generic'": 40000,
+                "'Normal'": 56000,
+                "'Reconnaissance'": 10491,
+                "'Shellcode'": 1133,
+                "'Worms'": 130
+              },
+              "category_counts": {
+                "Analysis": 2000,
+                "Backdoor": 1746,
+                "DoS": 12264,
+                "Exploits": 33393,
+                "Fuzzers": 18184,
+                "Generic": 40000,
+                "Normal": 56000,
+                "Reconnaissance": 10491,
+                "Shellcode": 1133,
+                "Worms": 130
+              },
+              "rows": 175341
+            }
+          },
+          "category_counts": {
+            "Analysis": 2677,
+            "Backdoor": 2329,
+            "DoS": 16353,
+            "Exploits": 44525,
+            "Fuzzers": 24246,
+            "Generic": 58871,
+            "Normal": 93000,
+            "Reconnaissance": 13987,
+            "Shellcode": 1511,
+            "Worms": 174
+          },
+          "label0_category_not_normal": 0,
+          "label1_category_normal": 0,
+          "rows": 257673
+        },
+        "s0_rows": 257673
+      },
+      "C4": {
+        "clean_rows": 1087202,
+        "files": [
+          "UNSW-NB15_1",
+          "UNSW-NB15_2",
+          "UNSW-NB15_3",
+          "UNSW-NB15_4"
+        ],
+        "naninf_by_column": {
+          "ct_flw_http_mthd": {
+            "inf": 0,
+            "nan": 1348143
+          },
+          "ct_ftp_cmd": {
+            "inf": 0,
+            "nan": 1429877
+          },
+          "is_ftp_login": {
+            "inf": 0,
+            "nan": 1429877
+          }
+        },
+        "naninf_dropped": 1452842,
+        "s0": {
+          "attack_share_s0": 0.1264871789622542,
+          "attack_type_counts": {
+            "' Fuzzers '": 19195,
+            "' Fuzzers'": 5051,
+            "' Reconnaissance '": 12228,
+            "' Shellcode '": 1288,
+            "''": 2218761,
+            "'Analysis'": 2677,
+            "'Backdoor'": 1795,
+            "'Backdoors'": 534,
+            "'DoS'": 16353,
+            "'Exploits'": 44525,
+            "'Generic'": 215481,
+            "'Reconnaissance'": 1759,
+            "'Shellcode'": 223,
+            "'Worms'": 174
+          },
+          "by_file": {
+            "UNSW-NB15_1": {
+              "attack_type_counts": {
+                "' Fuzzers'": 5051,
+                "''": 677786,
+                "'Analysis'": 526,
+                "'Backdoors'": 534,
+                "'DoS'": 1167,
+                "'Exploits'": 5409,
+                "'Generic'": 7522,
+                "'Reconnaissance'": 1759,
+                "'Shellcode'": 223,
+                "'Worms'": 24
+              },
+              "category_counts": {
+                "Analysis": 526,
+                "Backdoor": 534,
+                "DoS": 1167,
+                "Exploits": 5409,
+                "Fuzzers": 5051,
+                "Generic": 7522,
+                "Normal": 677786,
+                "Reconnaissance": 1759,
+                "Shellcode": 223,
+                "Worms": 24
+              },
+              "rows": 700001
+            },
+            "UNSW-NB15_2": {
+              "attack_type_counts": {
+                "' Fuzzers '": 4668,
+                "' Reconnaissance '": 3116,
+                "' Shellcode '": 324,
+                "''": 647251,
+                "'Analysis'": 608,
+                "'Backdoor'": 370,
+                "'DoS'": 4637,
+                "'Exploits'": 11103,
+                "'Generic'": 27883,
+                "'Worms'": 40
+              },
+              "category_counts": {
+                "Analysis": 608,
+                "Backdoor": 370,
+                "DoS": 4637,
+                "Exploits": 11103,
+                "Fuzzers": 4668,
+                "Generic": 27883,
+                "Normal": 647251,
+                "Reconnaissance": 3116,
+                "Shellcode": 324,
+                "Worms": 40
+              },
+              "rows": 700000
+            },
+            "UNSW-NB15_3": {
+              "attack_type_counts": {
+                "' Fuzzers '": 9137,
+                "' Reconnaissance '": 5582,
+                "' Shellcode '": 593,
+                "''": 542575,
+                "'Analysis'": 873,
+                "'Backdoor'": 759,
+                "'DoS'": 5642,
+                "'Exploits'": 16574,
+                "'Generic'": 118198,
+                "'Worms'": 67
+              },
+              "category_counts": {
+                "Analysis": 873,
+                "Backdoor": 759,
+                "DoS": 5642,
+                "Exploits": 16574,
+                "Fuzzers": 9137,
+                "Generic": 118198,
+                "Normal": 542575,
+                "Reconnaissance": 5582,
+                "Shellcode": 593,
+                "Worms": 67
+              },
+              "rows": 700000
+            },
+            "UNSW-NB15_4": {
+              "attack_type_counts": {
+                "' Fuzzers '": 5390,
+                "' Reconnaissance '": 3530,
+                "' Shellcode '": 371,
+                "''": 351149,
+                "'Analysis'": 670,
+                "'Backdoor'": 666,
+                "'DoS'": 4907,
+                "'Exploits'": 11439,
+                "'Generic'": 61878,
+                "'Worms'": 43
+              },
+              "category_counts": {
+                "Analysis": 670,
+                "Backdoor": 666,
+                "DoS": 4907,
+                "Exploits": 11439,
+                "Fuzzers": 5390,
+                "Generic": 61878,
+                "Normal": 351149,
+                "Reconnaissance": 3530,
+                "Shellcode": 371,
+                "Worms": 43
+              },
+              "rows": 440043
+            }
+          },
+          "category_counts": {
+            "Analysis": 2677,
+            "Backdoor": 2329,
+            "DoS": 16353,
+            "Exploits": 44525,
+            "Fuzzers": 24246,
+            "Generic": 215481,
+            "Normal": 2218761,
+            "Reconnaissance": 13987,
+            "Shellcode": 1511,
+            "Worms": 174
+          },
+          "label0_category_not_normal": 0,
+          "label1_category_normal": 0,
+          "rows": 2540044
+        },
+        "s0_rows": 2540044
+      }
+    },
+    "cells_equal": 30,
+    "cells_total": 30,
+    "recalled_sums_ok": {
+      "raw": true,
+      "table6_total": true,
+      "testing": true,
+      "training": true
+    },
+    "recalled_vs_measured": {
+      "raw": {
+        "Analysis": {
+          "equal": true,
+          "measured": 2677,
+          "recalled": 2677
+        },
+        "Backdoor": {
+          "equal": true,
+          "measured": 2329,
+          "recalled": 2329
+        },
+        "DoS": {
+          "equal": true,
+          "measured": 16353,
+          "recalled": 16353
+        },
+        "Exploits": {
+          "equal": true,
+          "measured": 44525,
+          "recalled": 44525
+        },
+        "Fuzzers": {
+          "equal": true,
+          "measured": 24246,
+          "recalled": 24246
+        },
+        "Generic": {
+          "equal": true,
+          "measured": 215481,
+          "recalled": 215481
+        },
+        "Normal": {
+          "equal": true,
+          "measured": 2218761,
+          "recalled": 2218761
+        },
+        "Reconnaissance": {
+          "equal": true,
+          "measured": 13987,
+          "recalled": 13987
+        },
+        "Shellcode": {
+          "equal": true,
+          "measured": 1511,
+          "recalled": 1511
+        },
+        "Worms": {
+          "equal": true,
+          "measured": 174,
+          "recalled": 174
+        }
+      },
+      "testing": {
+        "Analysis": {
+          "equal": true,
+          "measured": 677,
+          "recalled": 677
+        },
+        "Backdoor": {
+          "equal": true,
+          "measured": 583,
+          "recalled": 583
+        },
+        "DoS": {
+          "equal": true,
+          "measured": 4089,
+          "recalled": 4089
+        },
+        "Exploits": {
+          "equal": true,
+          "measured": 11132,
+          "recalled": 11132
+        },
+        "Fuzzers": {
+          "equal": true,
+          "measured": 6062,
+          "recalled": 6062
+        },
+        "Generic": {
+          "equal": true,
+          "measured": 18871,
+          "recalled": 18871
+        },
+        "Normal": {
+          "equal": true,
+          "measured": 37000,
+          "recalled": 37000
+        },
+        "Reconnaissance": {
+          "equal": true,
+          "measured": 3496,
+          "recalled": 3496
+        },
+        "Shellcode": {
+          "equal": true,
+          "measured": 378,
+          "recalled": 378
+        },
+        "Worms": {
+          "equal": true,
+          "measured": 44,
+          "recalled": 44
+        }
+      },
+      "training": {
+        "Analysis": {
+          "equal": true,
+          "measured": 2000,
+          "recalled": 2000
+        },
+        "Backdoor": {
+          "equal": true,
+          "measured": 1746,
+          "recalled": 1746
+        },
+        "DoS": {
+          "equal": true,
+          "measured": 12264,
+          "recalled": 12264
+        },
+        "Exploits": {
+          "equal": true,
+          "measured": 33393,
+          "recalled": 33393
+        },
+        "Fuzzers": {
+          "equal": true,
+          "measured": 18184,
+          "recalled": 18184
+        },
+        "Generic": {
+          "equal": true,
+          "measured": 40000,
+          "recalled": 40000
+        },
+        "Normal": {
+          "equal": true,
+          "measured": 56000,
+          "recalled": 56000
+        },
+        "Reconnaissance": {
+          "equal": true,
+          "measured": 10491,
+          "recalled": 10491
+        },
+        "Shellcode": {
+          "equal": true,
+          "measured": 1133,
+          "recalled": 1133
+        },
+        "Worms": {
+          "equal": true,
+          "measured": 130,
+          "recalled": 130
+        }
+      }
+    }
+  },
+  "D1": {
+    "closest": {
+      "C1/A0": {
+        "candidate": "C1",
+        "diff": {
+          "Analysis": 1436,
+          "DoS": 10473,
+          "Exploits": 17206,
+          "Fuzzers": 16453,
+          "Generic": 504,
+          "Normal": 36512,
+          "Reconnaissance": 8788
+        },
+        "max_abs": 36512,
+        "pipeline": "A0",
+        "sum_abs": 91372
+      },
+      "C1/A1": {
+        "candidate": "C1",
+        "diff": {
+          "Analysis": -22,
+          "DoS": 1213,
+          "Exploits": 2534,
+          "Fuzzers": 13158,
+          "Generic": -35572,
+          "Normal": 32327,
+          "Reconnaissance": 4719
+        },
+        "max_abs": 35572,
+        "pipeline": "A1(K1)",
+        "sum_abs": 89545
+      },
+      "C1/A2": {
+        "candidate": "C1",
+        "diff": {
+          "Analysis": 18,
+          "DoS": 1233,
+          "Exploits": 2579,
+          "Fuzzers": 13167,
+          "Generic": -35571,
+          "Normal": 32328,
+          "Reconnaissance": 4721
+        },
+        "max_abs": 35571,
+        "pipeline": "A2(K1)",
+        "sum_abs": 89617
+      },
+      "C1/B": {
+        "candidate": "C1",
+        "diff": {
+          "Analysis": 665,
+          "DoS": 5744,
+          "Exploits": 4330,
+          "Fuzzers": 9441,
+          "Generic": -14920,
+          "Normal": 14918,
+          "Reconnaissance": 4743
+        },
+        "f": 0.6144,
+        "max_abs": 14920,
+        "pipeline": "B on A0",
+        "rounding": "half_up",
+        "scope": "global",
+        "sum_abs": 54761
+      },
+      "C2/A0": {
+        "candidate": "C2",
+        "diff": {
+          "Analysis": 113,
+          "DoS": 2298,
+          "Exploits": -5055,
+          "Fuzzers": 4331,
+          "Generic": -20625,
+          "Normal": 17512,
+          "Reconnaissance": 1793
+        },
+        "max_abs": 20625,
+        "pipeline": "A0",
+        "sum_abs": 51727
+      },
+      "C2/A1": {
+        "candidate": "C2",
+        "diff": {
+          "Analysis": -252,
+          "DoS": -476,
+          "Exploits": -9061,
+          "Fuzzers": 2663,
+          "Generic": -35856,
+          "Normal": 14712,
+          "Reconnaissance": 766
+        },
+        "max_abs": 35856,
+        "pipeline": "A1(K1)",
+        "sum_abs": 63786
+      },
+      "C2/A2": {
+        "candidate": "C2",
+        "diff": {
+          "Analysis": -252,
+          "DoS": -471,
+          "Exploits": -9053,
+          "Fuzzers": 2663,
+          "Generic": -35856,
+          "Normal": 14712,
+          "Reconnaissance": 766
+        },
+        "max_abs": 35856,
+        "pipeline": "A2(K1)",
+        "sum_abs": 63773
+      },
+      "C2/B": {
+        "candidate": "C2",
+        "diff": {
+          "Analysis": 106,
+          "DoS": 2257,
+          "Exploits": -5166,
+          "Fuzzers": 4270,
+          "Generic": -20814,
+          "Normal": 17142,
+          "Reconnaissance": 1758
+        },
+        "f": 0.99,
+        "max_abs": 20814,
+        "pipeline": "B on A0",
+        "rounding": "half_up",
+        "scope": "global",
+        "sum_abs": 51513
+      },
+      "C3/A0": {
+        "candidate": "C3",
+        "diff": {
+          "Analysis": 2113,
+          "DoS": 14562,
+          "Exploits": 28338,
+          "Fuzzers": 22515,
+          "Generic": 19375,
+          "Normal": 73512,
+          "Reconnaissance": 12284
+        },
+        "max_abs": 73512,
+        "pipeline": "A0",
+        "sum_abs": 172699
+      },
+      "C3/A1": {
+        "candidate": "C3",
+        "diff": {
+          "Analysis": 272,
+          "DoS": 2399,
+          "Exploits": 9619,
+          "Fuzzers": 17493,
+          "Generic": -32191,
+          "Normal": 65989,
+          "Reconnaissance": 6943
+        },
+        "max_abs": 65989,
+        "pipeline": "A1(K1)",
+        "sum_abs": 134906
+      },
+      "C3/A2": {
+        "candidate": "C3",
+        "diff": {
+          "Analysis": 329,
+          "DoS": 2472,
+          "Exploits": 9691,
+          "Fuzzers": 17515,
+          "Generic": -32190,
+          "Normal": 65991,
+          "Reconnaissance": 6961
+        },
+        "max_abs": 65991,
+        "pipeline": "A2(K1)",
+        "sum_abs": 135149
+      },
+      "C3/B": {
+        "candidate": "C3",
+        "diff": {
+          "Analysis": 476,
+          "DoS": 4560,
+          "Exploits": 1107,
+          "Fuzzers": 7686,
+          "Generic": -16631,
+          "Normal": 16633,
+          "Reconnaissance": 3730
+        },
+        "f": 0.3884,
+        "max_abs": 16633,
+        "pipeline": "B on A0",
+        "rounding": "half_up",
+        "scope": "per-file",
+        "sum_abs": 50823
+      },
+      "C4/A0": {
+        "candidate": "C4",
+        "diff": {
+          "Analysis": -38,
+          "DoS": -624,
+          "Exploits": -10778,
+          "Fuzzers": 3320,
+          "Generic": -31974,
+          "Normal": 1045499,
+          "Reconnaissance": 56
+        },
+        "max_abs": 1045499,
+        "pipeline": "A0",
+        "sum_abs": 1092289
+      },
+      "C4/A1": {
+        "candidate": "C4",
+        "diff": {
+          "Analysis": -294,
+          "DoS": -1228,
+          "Exploits": -12404,
+          "Fuzzers": 1921,
+          "Generic": -37611,
+          "Normal": 983555,
+          "Reconnaissance": -324
+        },
+        "max_abs": 983555,
+        "pipeline": "A1(K3)",
+        "sum_abs": 1037337
+      },
+      "C4/A2": {
+        "candidate": "C4",
+        "diff": {
+          "Analysis": -294,
+          "DoS": -1225,
+          "Exploits": -12392,
+          "Fuzzers": 1921,
+          "Generic": -37611,
+          "Normal": 983555,
+          "Reconnaissance": -324
+        },
+        "max_abs": 983555,
+        "pipeline": "A2(K3)",
+        "sum_abs": 1037322
+      },
+      "C4/B": {
+        "candidate": "C4",
+        "diff": {
+          "Analysis": -535,
+          "DoS": -1727,
+          "Exploits": -15890,
+          "Fuzzers": -1454,
+          "Generic": -39083,
+          "Normal": 38979,
+          "Reconnaissance": -1606
+        },
+        "f": 0.0549,
+        "max_abs": 39083,
+        "pipeline": "B on A0",
+        "rounding": "half_up",
+        "scope": "per-file",
+        "sum_abs": 99274
+      }
+    },
+    "hits": [],
+    "rounding_checks": 1646568,
+    "verdict": "NOT-FOUND"
+  },
+  "D2": {
+    "hits": [],
+    "pipelines": [
+      {
+        "candidate": "C1",
+        "hit": false,
+        "n": 172332,
+        "pipeline": "A0",
+        "share": 0.675045841747325
+      },
+      {
+        "candidate": "C1",
+        "hit": false,
+        "n": 99317,
+        "pipeline": "A1(K1)",
+        "share": 0.47828669814835323
+      },
+      {
+        "candidate": "C1",
+        "hit": false,
+        "n": 99546,
+        "pipeline": "A1(K2)",
+        "share": 0.4787334498623752
+      },
+      {
+        "candidate": "C1",
+        "hit": false,
+        "n": 99435,
+        "pipeline": "A2(K1)",
+        "share": 0.4788957610499321
+      },
+      {
+        "candidate": "C1",
+        "hit": false,
+        "n": 99663,
+        "pipeline": "A2(K2)",
+        "share": 0.47934539397770487
+      },
+      {
+        "candidate": "C2",
+        "hit": false,
+        "n": 81327,
+        "pipeline": "A0",
+        "share": 0.5450465405093019
+      },
+      {
+        "candidate": "C2",
+        "hit": false,
+        "n": 53456,
+        "pipeline": "A1(K1)",
+        "share": 0.3602214905716851
+      },
+      {
+        "candidate": "C2",
+        "hit": false,
+        "n": 53462,
+        "pipeline": "A1(K2)",
+        "share": 0.36018106318506604
+      },
+      {
+        "candidate": "C2",
+        "hit": false,
+        "n": 53469,
+        "pipeline": "A2(K1)",
+        "share": 0.360377040902205
+      },
+      {
+        "candidate": "C2",
+        "hit": false,
+        "n": 53475,
+        "pipeline": "A2(K2)",
+        "share": 0.36033660589060307
+      },
+      {
+        "candidate": "C3",
+        "hit": false,
+        "n": 253659,
+        "pipeline": "A0",
+        "share": 0.6333660544274006
+      },
+      {
+        "candidate": "C3",
+        "hit": false,
+        "n": 151484,
+        "pipeline": "A1(K1)",
+        "share": 0.43573578727786433
+      },
+      {
+        "candidate": "C3",
+        "hit": false,
+        "n": 151898,
+        "pipeline": "A1(K2)",
+        "share": 0.43566077236039974
+      },
+      {
+        "candidate": "C3",
+        "hit": false,
+        "n": 151729,
+        "pipeline": "A2(K1)",
+        "share": 0.4366337351462146
+      },
+      {
+        "candidate": "C3",
+        "hit": false,
+        "n": 152141,
+        "pipeline": "A2(K2)",
+        "share": 0.43656213643922415
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1086421,
+        "pipeline": "A0",
+        "share": 0.01972900008376127
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1021821,
+        "pipeline": "A1(K1)",
+        "share": 0.012627456276588562
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1021821,
+        "pipeline": "A1(K2)",
+        "share": 0.012627456276588562
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1014575,
+        "pipeline": "A1(K3)",
+        "share": 0.011366335657787744
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1014622,
+        "pipeline": "A1(K4)",
+        "share": 0.011375665025989974
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1021837,
+        "pipeline": "A2(K1)",
+        "share": 0.012642916629560292
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1021837,
+        "pipeline": "A2(K2)",
+        "share": 0.012642916629560292
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1014590,
+        "pipeline": "A2(K3)",
+        "share": 0.011380951911609616
+      },
+      {
+        "candidate": "C4",
+        "hit": false,
+        "n": 1014637,
+        "pipeline": "A2(K4)",
+        "share": 0.011390280464836193
+      }
+    ],
+    "share_tolerance": 0.01,
+    "target_n": [
+      42601,
+      42603
+    ],
+    "target_share": 0.5547296768640951,
+    "verdict": "REFUTED"
+  },
+  "data_sha256": {
+    "NUSW-NB15_features.csv": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+    "UNSW-NB15_1.csv": "7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511",
+    "UNSW-NB15_2.csv": "6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8",
+    "UNSW-NB15_3.csv": "ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640",
+    "UNSW-NB15_4.csv": "cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a",
+    "UNSW_NB15_testing-set.csv": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+    "UNSW_NB15_training-set.csv": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa"
+  },
+  "k_grid": [
+    100,
+    9900,
+    1
+  ],
+  "machine": {
+    "node": "Sukhraj.local",
+    "platform": "macOS-15.7.1-arm64-arm-64bit-Mach-O"
+  },
+  "manifest_sha256": "c5b465c2041abf65dcc93f0f09cc7ef078ec2ed3878dfa4fc7ef518ccba4ae60",
+  "run_at_utc": "2026-10-01T14:16:25+00:00",
+  "script": "docs/evidence/data_unsw_nb15.py",
+  "script_sha256": "234b53550973bda7c60d9b246924f45a2e08af70f7bb68906ab914125717737b",
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "table6": {
+    "Analysis": 564,
+    "DoS": 1791,
+    "Exploits": 16187,
+    "Fuzzers": 1731,
+    "Generic": 39496,
+    "Normal": 19488,
+    "Reconnaissance": 1703
+  },
+  "tag": "[VERIFIED-DATA]",
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "python": "3.14.0"
+  }
+}
