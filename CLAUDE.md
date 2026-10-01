@@ -63,6 +63,36 @@ gitignored; only code, configs, and derived summary statistics are committed.
 
 ---
 
+## 2b. Working agreement (project owner's directive, 2026-10-01)
+
+These four rules bind every Claude Code session and every planning or review chat. They exist so
+that nothing in this repository is ever done out-of-band or "close enough".
+
+1. **Work is specified as a scoped prompt and run as a session.** Every unit of work on this
+   repository is written as a scoped prompt — a one-sentence task, checkable exit conditions, and
+   an out-of-scope list — and is executed by a Claude Code session following §4. The prompt is
+   logged verbatim in `sessions/`.
+2. **Planning and review chats are read-only.** They may read files. They never modify the
+   repository, never run git commands that take locks or write (if they must use git at all, use
+   read-only forms such as `git --no-optional-locks status`), and never fetch, copy or generate
+   data into it. If something needs doing, they write a prompt for a session.
+3. **No workarounds.** A step is done the way it should be done, however heavy that is. If a step
+   cannot be completed to its stated exit condition (missing data, missing tool or permission, a
+   failing check), the session STOPS and reports what it found; it does not substitute something
+   that merely resembles the step. Forbidden workarounds include, without being limited to:
+   - editing or weakening a check so that it passes;
+   - silently dropping a dependency or a test;
+   - using a third-party mirror or look-alike in place of the official source of a dataset;
+   - fabricating or placeholder-filling a number, a prompt or a log;
+   - renaming or hiding a problem instead of recording and fixing it;
+   - skipping a verification because it is slow.
+4. **Anything out of place is recorded first, fixed deliberately.** Whatever is found out of place
+   at the start of a session (an unclean tree, a stray lock, a file nobody can account for) is
+   recorded in the session file before work begins, and is fixed in a session whose brief says so.
+   It is never papered over.
+
+---
+
 ## 3. Repository layout
 
 ```
@@ -123,6 +153,8 @@ written down, it did not happen.
 1. `CLAUDE.md` (this file) — auto-loaded
 2. `PROJECT_STATE.md` — current truth, next task, blockers, open questions
 3. **The context ladder below** — the docs for this task's layer, and nothing else
+4. Run `git status` and `ls -la .git | grep -i lock`; record the output in the session file
+   before any change (see §2b rule 4).
 
 Then **write the session brief** into a new `sessions/YYYY-MM-DD-NN-<slug>.md` from
 `sessions/_TEMPLATE.md`, *before* writing code. If the task does not fit in one sentence, it is

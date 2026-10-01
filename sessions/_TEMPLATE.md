@@ -61,6 +61,7 @@ DEV-NN entries added or amended in `docs/DEVIATIONS.md`, with one line each.
 
 ## Checklist
 
+- [ ] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
 - [ ] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines
 - [ ] `RESULTS.md` appended, one line per run
 - [ ] `docs/ROADMAP.md` boxes ticked

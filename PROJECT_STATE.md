@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 — project skeleton done · **Sessions completed:** 5
+**Last updated:** 2026-10-01 · **Milestone:** M1 — project skeleton done (session 5 was housekeeping only) · **Sessions completed:** 6
 
 ---
 
@@ -14,7 +14,10 @@ M0 docs are done and the M1 skeleton exists: `make setup`, `make test`, `make li
 `src/apt_ids/util/` (config, logging, seeding, serialization) is implemented and tested; versions
 are pinned in `constraints.txt` (resolved versions: see the session-04 file). Two library
 behaviours the docs only recalled are now `[VERIFIED]` by `tests/unit/test_library_assumptions.py`.
-No dataset code, no data, nothing benchmarked.
+No dataset code, no data, nothing benchmarked. `.git` is verified intact (fsck clean, no lock
+files); `CLAUDE.md` §2b now holds the owner's working agreement (scoped prompts, read-only planning
+chats, no workarounds, record anomalies first) and §4 step 4 requires a tree/lock check recorded
+at every session start.
 
 ## What the docs say that is easy to miss (read `docs/DEVIATIONS.md` amendments)
 
@@ -54,10 +57,14 @@ M2a — NSL-KDD only: `data/nsl_kdd.py` with the shared loader return contract (
 (about 40% of Train+ union Test+) and the Q4 H-nobalance cleaning test against the real files in
 `data/raw/nsl_kdd/`.
 
+Session numbering: this session is file -05-; the M2a session file must be named
+`sessions/2026-10-01-06-m2a-nsl-kdd.md` and brings Sessions completed to 7.
+
 ## Blockers
 
-M2a: the user must place the NSL-KDD files in `data/raw/nsl_kdd/` (no `make data` exists; usage
-terms require manual download). The other three datasets block M2b-d the same way.
+M2a: the user must place `data/raw/nsl_kdd/KDDTrain+.txt` and `KDDTest+.txt` (43 fields per line)
+themselves, from the official source (no `make data` exists; usage terms require manual download).
+The other three datasets block M2b-d the same way.
 
 ## Open questions
 
