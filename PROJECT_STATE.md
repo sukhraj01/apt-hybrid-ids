@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); loader contract Q6 closed (s12) · **Sessions completed:** 13
+**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); loader contract Q6 closed (s12) · **Sessions completed:** 14
 
 ---
 
@@ -81,7 +81,7 @@ scp targets. Mac to ada transfer is slow (~170 KB/s with scp, ~350 KB/s through 
 
 ## Blockers
 
-- **CIC-IDS2017 cannot be acquired by a session**: its official "Download this dataset" link is a
+- **CIC-IDS2017 acquisition attempt (session 14) failed**: the official LINK returns 403 `Registration required.` to a plain client (ada and Mac), and `~/Downloads/MachineLearningCSV.zip` does not exist. Owner must download the zip in the registered browser session and either leave it at that path or put it on ada; then re-run the session-14 prompt (see its Handover). Original note: its official "Download this dataset" link is a
   registration form (name, e-mail, organisation, job title, country); rule 5(c) applies. Owner decision
   needed before M2c (options: owner registers and supplies the files; or a rule 6 route from public
   mirrors; recommended default: owner registers once, downloads `MachineLearningCSV.zip`, puts it on ada).
