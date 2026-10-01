@@ -143,7 +143,7 @@ extension (`docs/ROADMAP.md`, stretch), not implemented.
 | `cic_ids2018.py` | loads the 10 CSE-CIC-IDS2018 CSVs (Table 2), `frac=0.002` chunked stratified sampling, drops `Dst IP/Src Port/Src IP/Flow ID` from `02-20-2018.csv` only (§3.2) |
 | `cic_ids2017.py` | loads CIC-IDS2017. **Subsampling method is undocumented in the paper** (`docs/PAPER_NOTES.md` §3 [GAP], DEV-03) — our design: stratified sampling at a fraction chosen so our per-class counts land close to Table 4's, documented achieved-vs-paper counts in `docs/EXPERIMENTS.md` |
 | `nsl_kdd.py` | loads NSL-KDD's standard `KDDTrain+`/`KDDTest+` CSVs (41 features + label; the paper's "42" is read as feature+label, `docs/PAPER_NOTES.md` §3 [GAP]) |
-| `unsw_nb15.py` | loads UNSW-NB15's standard `UNSW_NB15_training-set.csv`/`UNSW_NB15_testing-set.csv` (49 columns incl. `id`/`label`/`attack_cat`) |
+| `unsw_nb15.py` | loads UNSW-NB15 from `DatasetConfig.source` (**required**): `"partition"` = `UNSW_NB15_training-set.csv` then `UNSW_NB15_testing-set.csv` (header, 45 fields, `id` kept as metadata) or `"raw"` = `UNSW-NB15_1..4.csv` (headerless, 49 fields, names from `NUSW-NB15_features.csv`, boundary repeats dropped, identifier columns left as ordinary columns, Q7). `attack_category` is normalised to ten names (DEV-19). S0 only |
 
 **Design decision (fills `docs/PAPER_NOTES.md` §3 [GAP]s on dataset schema ambiguity; Q6 closed, DEV-18 Amendment 2).**
 Every loader returns the same contract, the frozen dataclass `data.contract.LoadedDataset(frame,
@@ -167,6 +167,10 @@ and raises `data.contract.LoaderError` on malformed input.
   {`half_up`, `half_even`}; with `within=col` the count is per `(group, class)` cell and the cells are
   concatenated in original row order. Counts never depend on the seed; zero-rounding cells are dropped
   and reported. For NSL-KDD, S1 = `within="source_file"` (Table 5, DEV-16 Amendment 3).
+- **`DatasetConfig.source`.** Optional string (default `None`) naming which file set a loader reads when a
+  dataset has several; UNSW-NB15 requires `"partition"` or `"raw"` and raises `LoaderError` otherwise
+  (DEV-19). Adding the field changed every config hash (golden-hash migration 1, recorded in
+  `tests/unit/test_serialization.py`; no RESULTS row carried a config hash).
 
 ---
 

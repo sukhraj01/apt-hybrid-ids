@@ -15,7 +15,7 @@ import yaml
 Mode = Literal["paper", "honest"]
 _MODES: tuple[str, ...] = get_args(Mode)
 
-_DATASET_KEYS = frozenset({"name", "raw_dir", "sample_frac"})
+_DATASET_KEYS = frozenset({"name", "raw_dir", "sample_frac", "source"})
 _RUN_KEYS = frozenset({"dataset", "mode", "seed", "train_frac", "n_folds"})
 
 
@@ -25,11 +25,17 @@ class ConfigError(ValueError):
 
 @dataclass(frozen=True)
 class DatasetConfig:
-    """Where a dataset lives and how much of it to ingest (``None`` = all rows)."""
+    """Where a dataset lives and how much of it to ingest (``None`` = all rows).
+
+    ``source`` names which file set a loader reads when a dataset has several (UNSW-NB15:
+    ``"partition"`` or ``"raw"``, DEV-19). It has no default meaning: a loader that needs it
+    raises ``LoaderError`` when it is ``None`` or unknown.
+    """
 
     name: str
     raw_dir: Path
     sample_frac: float | None
+    source: str | None = None
 
 
 @dataclass(frozen=True)
@@ -76,10 +82,14 @@ def _parse_dataset(data: object) -> DatasetConfig:
     frac = data.get("sample_frac")
     if frac is not None and not (_is_real(frac) and 0 < frac <= 1):
         raise ConfigError(f"dataset.sample_frac: must be null or in (0, 1], got {frac!r}")
+    source = data.get("source")
+    if source is not None and (not isinstance(source, str) or not source):
+        raise ConfigError(f"dataset.source: must be null or a non-empty string, got {source!r}")
     return DatasetConfig(
         name=name,
         raw_dir=Path(raw_dir).expanduser().resolve(),
         sample_frac=None if frac is None else float(frac),
+        source=source,
     )
 
 

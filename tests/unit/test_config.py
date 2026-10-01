@@ -87,3 +87,12 @@ def test_non_mapping_and_bad_yaml(tmp_path: Path) -> None:
         load_run_config(_write(tmp_path, "- a\n- b\n"))
     with pytest.raises(ConfigError):
         load_run_config(_write(tmp_path, "a: [unclosed"))
+
+
+def test_dataset_source_defaults_to_none_and_parses(tmp_path: Path) -> None:
+    assert load_run_config(_write(tmp_path, VALID)).dataset.source is None
+    text = VALID.replace("  sample_frac: 0.5\n", "  sample_frac: 0.5\n  source: raw\n")
+    assert load_run_config(_write(tmp_path, text)).dataset.source == "raw"
+    bad = VALID.replace("  sample_frac: 0.5\n", "  sample_frac: 0.5\n  source: 3\n")
+    with pytest.raises(ConfigError, match="source"):
+        load_run_config(_write(tmp_path, bad))

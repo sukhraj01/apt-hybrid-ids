@@ -11,7 +11,10 @@ from apt_ids.util.serialization import canonical_json, config_hash
 
 # GOLDEN: if canonicalisation ever changes, this fails and RESULTS.md run hashes stop being
 # comparable. Do not update the literal without a deliberate, documented migration.
-GOLDEN_HASH = "59946ddf54a1a4e2684fa9fabbffcaf5491644ac6c8abd29bf1c7fa2284d7d7a"
+# Migration 1 (session 13, DEV-19): DatasetConfig gained ``source``; every config hash changed.
+# No RESULTS.md row or log carried a config hash at that point, so nothing became incomparable.
+# Previous literal: 59946ddf54a1a4e2684fa9fabbffcaf5491644ac6c8abd29bf1c7fa2284d7d7a
+GOLDEN_HASH = "20d2308bbf97f4b3a054a53c2ef6ed9f000430bee83390be087d4133dfeaf22e"
 
 
 def _cfg() -> RunConfig:
@@ -36,7 +39,12 @@ def test_key_order_independent() -> None:
 def test_dataclass_equals_dict_form() -> None:
     cfg = _cfg()
     as_dict = {
-        "dataset": {"name": "nsl_kdd", "raw_dir": "data/raw/nsl_kdd", "sample_frac": 0.5},
+        "dataset": {
+            "name": "nsl_kdd",
+            "raw_dir": "data/raw/nsl_kdd",
+            "sample_frac": 0.5,
+            "source": None,
+        },
         "mode": "honest",
         "seed": 42,
         "train_frac": 0.70,
@@ -55,6 +63,7 @@ def test_any_single_field_change_changes_hash() -> None:
         dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, name="x")),
         dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, raw_dir=Path("y"))),
         dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, sample_frac=None)),
+        dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, source="raw")),
     ]
     hashes = {config_hash(v) for v in variants} | {config_hash(base)}
     assert len(hashes) == len(variants) + 1
