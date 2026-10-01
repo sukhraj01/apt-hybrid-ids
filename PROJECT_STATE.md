@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 — project skeleton done (session 5 was housekeeping only) · **Sessions completed:** 6
+**Last updated:** 2026-10-01 · **Milestone:** M1 — project skeleton done (sessions 5-6: housekeeping, then a stopped data-acquisition attempt) · **Sessions completed:** 7
 
 ---
 
@@ -48,7 +48,7 @@ at every session start.
 | `src/apt_ids/util/` | done (M1) | `ConfigError`, `RunConfig`/`DatasetConfig` (no field without a docs source), idempotent logging, `set_seed`, `canonical_json`/`config_hash` with a golden-hash test |
 | `tests/unit/` | done (M1) | util tests, ML-stack smoke, library-assumption pins |
 | Every other `src/apt_ids/*` package | **not started** | empty packages; M2-M7 per `docs/ROADMAP.md` |
-| Dataset download (`data/raw/`) | **not started** | |
+| Dataset download (`data/raw/`) | **blocked** | session 7 stopped at SSH to ada; nothing downloaded |
 
 ## Next task
 
@@ -57,14 +57,20 @@ M2a — NSL-KDD only: `data/nsl_kdd.py` with the shared loader return contract (
 (about 40% of Train+ union Test+) and the Q4 H-nobalance cleaning test against the real files in
 `data/raw/nsl_kdd/`.
 
-Session numbering: this session is file -05-; the M2a session file must be named
-`sessions/2026-10-01-06-m2a-nsl-kdd.md` and brings Sessions completed to 7.
+Session numbering: session 7 (file `-06-data-acquisition-nsl-kdd-ada.md`) STOPPED at its SSH gate, so
+NSL-KDD is not acquired and M2a cannot start. When the blocker below is resolved, first re-run the
+acquisition as its own session; the M2a session file is then `sessions/2026-10-01-07-m2a-nsl-kdd.md`
+(or the next free number) and brings the count up by one from whatever it is then.
 
 ## Blockers
 
-M2a: the user must place `data/raw/nsl_kdd/KDDTrain+.txt` and `KDDTest+.txt` (43 fields per line)
-themselves, from the official source (no `make data` exists; usage terms require manual download).
-The other three datasets block M2b-d the same way.
+**NSL-KDD acquisition (session 7, STOPPED):** `ssh -o BatchMode=yes -o ConnectTimeout=15
+sukhraj.singh@ada.iiit.ac.in` fails with `ssh: connect to host ada.iiit.ac.in port 22: Operation
+timed out`. Nothing was created on ada or in `data/raw/`. The owner's note says the old login node is
+retired and the login node is now `ada-gw1` (10.4.24.30); that host is not yet authorized for use, and
+its first-connect host-key prompt cannot be accepted under BatchMode without touching known_hosts
+(forbidden). Owner decides: correct host + host-trust handling, IIIT VPN, or user places the files.
+The other three datasets block M2b-d the same way (acquisition route not yet established).
 
 ## Open questions
 
