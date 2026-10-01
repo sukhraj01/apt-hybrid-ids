@@ -27,14 +27,14 @@ PAPER_NOTES.md; every EXPERIMENTS.md number has a RESULTS.md line). **Met.**
 
 ---
 
-## M1 — Project skeleton `[ ]`
+## M1 — Project skeleton `[x]`
 
-- [ ] `pyproject.toml` — `scikit-learn`, `xgboost`, `imbalanced-learn`, `shap`, `pandas`, `numpy`,
-      `pyyaml`, `pytest`, `ruff`, `mypy`
-- [ ] `Makefile` — `setup`, `test`, `lint` targets only (the rest land with the modules they run)
-- [ ] `src/apt_ids/util/` — `config.py`, `logging.py`, `seeding.py`, `serialization.py`
-- [ ] Tests for `util/`
-- [ ] `make setup` works, `make test` green (util tests only, not an empty suite)
+- [x] `pyproject.toml` — `scikit-learn`, `xgboost`, `imbalanced-learn`, `shap`, `pandas`, `numpy`,
+      `matplotlib`, `pyyaml`, `pytest`, `ruff`, `mypy`
+- [x] `Makefile` — `setup`, `test`, `lint` targets only (the rest land with the modules they run)
+- [x] `src/apt_ids/util/` — `config.py`, `logging.py`, `seeding.py`, `serialization.py`
+- [x] Tests for `util/`
+- [x] `make setup` works, `make test` green (util tests only, not an empty suite)
 
 **Exit:** clone → `make setup` → `make test` passes.
 

@@ -64,7 +64,8 @@ reported totals, not an alternative to them.
 **Amendment 2026-10-01** *(original text above stays as written)*
 - The "≈" in the check above can be made exact. Under the **assumption** that the split was
   `sklearn.model_selection.train_test_split(test_size=0.3)` — so `n_test = ceil(0.3·n)`
-  `[RECALLED: sklearn's rounding rule, confirm against the pinned version at M1/M2]` —
+  `[VERIFIED: tests/unit/test_library_assumptions.py, scikit-learn 1.9.1]` (the library rule is
+  `n_test = ceil(0.3n)`; that the paper used `train_test_split` remains an assumption) —
   `n = 51,942` gives `ceil(15,582.6) = 15,583`, exactly Figure 16's total
   `[PAPER-ARITHMETIC]`. (`round()` gives the same value for this one dataset, so CSE alone cannot
   discriminate ceil from round; the other three datasets' ranges are in DEV-10.)
@@ -345,7 +346,7 @@ existing one.
   CSE-CIC-IDS2018 .498 · CIC-IDS2017 .502 · **NSL-KDD .463 · UNSW-NB15 .555**. With
   σ ≈ √(0.25/n) ≈ 0.4%, NSL-KDD and UNSW-NB15 sit ≥ 9σ from 0.5 (|z| = 9.6 and 12.4); the other
   two are within 1σ.
-- `[RECALLED]` imbalanced-learn's default `SMOTETomek` ends exactly balanced (CSE shows
+- `[VERIFIED: tests/unit/test_library_assumptions.py, scikit-learn 1.9.1, imbalanced-learn 0.14.2]` imbalanced-learn's default `SMOTETomek` ends exactly balanced (CSE shows
   25,971/25,971, consistent). If so, NSL-KDD and UNSW-NB15 were **not processed as the paper
   describes** (Q4). Hence the paper's evaluation is "balanced" only for CSE-CIC-IDS2018 and
   CIC-IDS2017; for the other two it is a different, unstated class mix.

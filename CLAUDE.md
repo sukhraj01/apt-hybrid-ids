@@ -218,8 +218,8 @@ make figures          # emit Tables 7-11 reproduction + Figures 3-27 into result
 make lint              # ruff + mypy
 ```
 
-None of these exist yet — `make` targets land with M1 (`docs/ROADMAP.md`). Until then, this
-section documents the contract the Makefile must satisfy.
+`setup`, `test` and `lint` exist as of M1; the rest land with the modules they run
+(`docs/ROADMAP.md`). Until then, those entries document the contract the Makefile must satisfy.
 
 Never run `make repro` or `make honest` inside a normal dev loop — they run all four datasets.
 Use `make test` for iteration.

@@ -188,9 +188,9 @@ reproduction. `paper_mode`'s leaked numbers are reported, labelled, and sit next
 `honest_mode`'s numbers in every table (`docs/EXPERIMENTS.md`). `SMOTETomek`'s own hyperparameters
 (`sampling_strategy`, SMOTE's `k_neighbors`) are not given by the paper either — we use
 `imbalanced-learn`'s defaults (`sampling_strategy='auto'`, `k_neighbors=5`) and document this as a
-second, lower-impact FILL alongside DEV-01. `[RECALLED]` The default `TomekLinks` inside
-`SMOTETomek` removes both members of a link (`sampling_strategy='all'`), which fits both balanced
-classes ending equal (25,971 each for CSE-CIC-IDS2018); verify at M1 (`PROJECT_STATE.md` next task).
+second, lower-impact FILL alongside DEV-01. `[VERIFIED: tests/unit/test_library_assumptions.py, scikit-learn 1.9.1, imbalanced-learn 0.14.2]` The default `TomekLinks` inside
+`SMOTETomek` has `sampling_strategy='all'` (it can remove members of either class), and the
+resampled classes end exactly equal, which fits CSE-CIC-IDS2018's 25,971 each.
 The number of removed pairs is `N_b - 25,971`, where `N_b` is the **post-cleaning** benign count
 (S2), and is unknown until cleaning is run.
 

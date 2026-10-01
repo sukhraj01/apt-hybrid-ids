@@ -1,0 +1,115 @@
+"""Run configuration: frozen dataclasses and a strict YAML loader.
+
+Every field has a documented source in ``docs/``. Fields are added only when a module needs
+them (M3 adds the rest); an unknown YAML key is an error, never silently ignored.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Literal, get_args
+
+import yaml
+
+Mode = Literal["paper", "honest"]
+_MODES: tuple[str, ...] = get_args(Mode)
+
+_DATASET_KEYS = frozenset({"name", "raw_dir", "sample_frac"})
+_RUN_KEYS = frozenset({"dataset", "mode", "seed", "train_frac", "n_folds"})
+
+
+class ConfigError(ValueError):
+    """A run config is malformed; the message names the offending key."""
+
+
+@dataclass(frozen=True)
+class DatasetConfig:
+    """Where a dataset lives and how much of it to ingest (``None`` = all rows)."""
+
+    name: str
+    raw_dir: Path
+    sample_frac: float | None
+
+
+@dataclass(frozen=True)
+class RunConfig:
+    """One pipeline run. Defaults are the documented values: 70:30 split (DEV-02), k=5 (DEV-13)."""
+
+    dataset: DatasetConfig
+    mode: Mode
+    seed: int
+    train_frac: float = 0.70
+    n_folds: int = 5
+
+
+def _is_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
+def _is_real(value: object) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def _check_keys(section: str, data: dict[str, Any], allowed: frozenset[str]) -> None:
+    unknown = sorted(set(data) - allowed)
+    if unknown:
+        raise ConfigError(f"{section}: unknown key(s) {unknown}; allowed: {sorted(allowed)}")
+
+
+def _require(section: str, data: dict[str, Any], key: str) -> Any:
+    if key not in data:
+        raise ConfigError(f"{section}: missing required key '{key}'")
+    return data[key]
+
+
+def _parse_dataset(data: object) -> DatasetConfig:
+    if not isinstance(data, dict):
+        raise ConfigError("dataset: must be a mapping")
+    _check_keys("dataset", data, _DATASET_KEYS)
+    name = _require("dataset", data, "name")
+    if not isinstance(name, str) or not name:
+        raise ConfigError("dataset.name: must be a non-empty string")
+    raw_dir = _require("dataset", data, "raw_dir")
+    if not isinstance(raw_dir, str) or not raw_dir:
+        raise ConfigError("dataset.raw_dir: must be a non-empty string path")
+    frac = data.get("sample_frac")
+    if frac is not None and not (_is_real(frac) and 0 < frac <= 1):
+        raise ConfigError(f"dataset.sample_frac: must be null or in (0, 1], got {frac!r}")
+    return DatasetConfig(
+        name=name,
+        raw_dir=Path(raw_dir).expanduser().resolve(),
+        sample_frac=None if frac is None else float(frac),
+    )
+
+
+def load_run_config(path: Path) -> RunConfig:
+    """Load and validate a :class:`RunConfig` from YAML. Raises :class:`ConfigError`."""
+    try:
+        with open(path, encoding="utf-8") as fh:
+            data = yaml.safe_load(fh)
+    except yaml.YAMLError as exc:
+        raise ConfigError(f"{path}: invalid YAML: {exc}") from exc
+    if not isinstance(data, dict):
+        raise ConfigError(f"{path}: top level must be a mapping")
+    _check_keys("config", data, _RUN_KEYS)
+
+    dataset = _parse_dataset(_require("config", data, "dataset"))
+    mode = _require("config", data, "mode")
+    if mode not in _MODES:
+        raise ConfigError(f"mode: must be one of {list(_MODES)}, got {mode!r}")
+    seed = _require("config", data, "seed")
+    if not _is_int(seed) or seed < 0:
+        raise ConfigError(f"seed: must be an int >= 0, got {seed!r}")
+
+    defaults = RunConfig(dataset=dataset, mode=mode, seed=seed)
+    train_frac = data.get("train_frac", defaults.train_frac)
+    if not (_is_real(train_frac) and 0 < train_frac < 1):
+        raise ConfigError(f"train_frac: must be in (0, 1), got {train_frac!r}")
+    n_folds = data.get("n_folds", defaults.n_folds)
+    if not _is_int(n_folds) or n_folds < 2:
+        raise ConfigError(f"n_folds: must be an int >= 2, got {n_folds!r}")
+
+    return RunConfig(
+        dataset=dataset, mode=mode, seed=seed, train_frac=float(train_frac), n_folds=n_folds
+    )

@@ -59,8 +59,8 @@ since it is the paper grading itself on criteria it does not fully meet either.
   equalises to the post-cleaning benign count `N_b`, so the pair count is `N_b − 25,971`, unknown
   until cleaning is run, and bounded only by Fig 7's ≈ 26.4k.)* What survives: both balanced
   classes are equal (25,971 each), which fits imbalanced-learn's default
-  `TomekLinks(sampling_strategy='all')` removing one sample of each class per pair `[RECALLED]`,
-  verify at M1. **M2 acceptance test: reproduce Table 3 exactly at stage S1**
+  `TomekLinks(sampling_strategy='all')`
+  `[VERIFIED: tests/unit/test_library_assumptions.py, scikit-learn 1.9.1, imbalanced-learn 0.14.2]`. **M2 acceptance test: reproduce Table 3 exactly at stage S1**
   (`docs/EXPERIMENTS.md` Target 1).
   Evidence: `docs/evidence/paper_arithmetic.py`.
 - **[GAP]** CIC-IDS2017's raw size is commonly cited at ~2.83M rows (not restated in this paper).
@@ -139,7 +139,7 @@ No tags — background paragraph, no new technical claims to reproduce.
   3-row window per dataset (CSE 51,941–51,943; CIC-IDS2017 89,051–89,053; NSL-KDD
   57,771–57,773; UNSW-NB15 42,601–42,603) `[PAPER-ARITHMETIC]`. Test prevalence is .498 / .502 /
   **.463 / .555** — NSL-KDD and UNSW-NB15 are ≥ 9σ from 0.5, so default SMOTETomek (which ends
-  exactly balanced, `[RECALLED]`) was not what produced them (Q4, DEV-14).
+  exactly balanced, `[VERIFIED: tests/unit/test_library_assumptions.py, scikit-learn 1.9.1, imbalanced-learn 0.14.2]`) was not what produced them (Q4, DEV-14).
 - **[GAP]** Feature selection (Pearson correlation > 90% drop, then mutual-information top-30) is
   described and *illustrated with figures* (Figures 8–9) only for CSE-CIC-IDS2018 and
   CIC-IDS2017. **Section 3.2 never states what feature selection, if any, was applied to NSL-KDD

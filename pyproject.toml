@@ -1,0 +1,51 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "apt-ids"
+version = "0.1.0"
+description = "From-scratch reproduction and honest re-evaluation of the hybrid RF+XGBoost APT-detection model (Saini et al., 2023)."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "scikit-learn",
+    "xgboost",
+    "imbalanced-learn",
+    "shap",
+    "pandas",
+    "numpy",
+    "matplotlib",
+    "pyyaml",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest",
+    "ruff",
+    "mypy",
+    "pandas-stubs",
+    "types-PyYAML",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests/unit"]
+addopts = "-q"
+markers = [
+    "integration: full per-dataset pipeline tests on a small sample (make test-all)",
+]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+# T20 forbids print(), enforcing CLAUDE.md §7.
+select = ["E", "F", "I", "B", "UP", "T20"]
+
+[tool.mypy]
+strict = true
+files = ["src"]
