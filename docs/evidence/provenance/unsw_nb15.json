@@ -1,0 +1,263 @@
+{
+  "dataset": "UNSW-NB15",
+  "acquired_by_session": "sessions/2026-10-01-11-unsw-nb15-acquisition.md",
+  "official_page": {
+    "url": "https://research.unsw.edu.au/projects/unsw-nb15-dataset",
+    "status": "live",
+    "checked_utc": "2026-10-01T11:15:00Z (approx., first fetch of this session)",
+    "live_http_status": 200,
+    "saved_copy": "data/raw/unsw_nb15/_official_page/research.unsw.edu.au_unsw-nb15-dataset_2026-10-01.html (git-ignored)",
+    "saved_copy_sha256": "6a16c94bfd1ae6100e1f256b06cca3fd0b07786d0952e42ae1dc6c4a07c58aa9",
+    "download_link_text": "HERE (\"The UNSW-NB15 source files (pcap files, BRO files, Argus Files, CSV files and the reports) can be downloaded from HERE.\")",
+    "download_url": "https://unsw-my.sharepoint.com/:f:/g/personal/z5025758_ad_unsw_edu_au/EnuQZZn3XuNBjgfcUu4DIVMBLCHyoLHqOswirpOQifr1ag?e=gKWkLS",
+    "hosting_service": "Microsoft SharePoint (OneDrive for Business) anonymous share link in the personal site of z5025758@ad.unsw.edu.au (page author: Nour Moustafa)",
+    "gate": "none observed: the link answers 302 and sets an anonymous (tenant-anon) FedAuth cookie; no registration, login, e-mail form or licence click-through is shown. The folder listing is rendered by JavaScript; it was read with the same anonymous SharePoint RenderListDataAsStream REST call the browser page makes (no credentials), and files were fetched with the anonymous _layouts/15/download.aspx?UniqueId=... endpoint.",
+    "page_statements": {
+      "total_records": "The total number of records is two million and 540,044 which are stored in the four CSV files, namely, UNSW-NB15_1.csv, UNSW-NB15_2.csv, UNSW-NB15_3.csv and UNSW-NB15_4.csv.",
+      "ground_truth": "The ground truth table is named UNSW-NB15_GT.csv and the list of event file is called UNSW-NB15_LIST_EVENTS.csv. (the share actually carries NUSW-NB15_GT.csv)",
+      "partition": "A partition from this dataset was configured as a training set and testing set, namely, UNSW_NB15_training-set.csv and UNSW_NB15_testing-set.csv respectively. The number of records in the training set is 175,341 records and the testing set is 82,332 records from the different types, attack and normal.",
+      "features": "The Argus, Bro-IDS tools are used and twelve algorithms are developed to generate totally 49 features with the class label. These features are described in the UNSW-NB15_features.csv file. (the share carries NUSW-NB15_features.csv)"
+    }
+  },
+  "licence_quote": "Free use of the UNSW-NB15 dataset for academic research purposes is hereby granted in perpetuity. Use for commercial purposes should be agreed by the authors. Nour Moustafa and Jill Slay have asserted their rights under the Copyright. To whom intend the use of the UNSW-NB15 dataset have to cite the above five papers.",
+  "licence_notes": "Academic-research use only; redistribution is not granted. Consequence for this repository: data/raw/ stays git-ignored and nothing from the files is committed (CLAUDE.md section 2). Commercial use needs the authors' agreement.",
+  "required_citation": "The details of the UNSW-NB15 dataset were published in following the papers. For the academic/public use of this dataset, the authors have to cities the following papers: Moustafa, Nour, and Jill Slay. \"UNSW-NB15: a comprehensive data set for network intrusion detection systems (UNSW-NB15 network data set).\" Military Communications and Information Systems Conference (MilCIS), 2015. IEEE, 2015. Moustafa, Nour, and Jill Slay. \"The evaluation of Network Anomaly Detection Systems: Statistical analysis of the UNSW-NB15 dataset and the comparison with the KDD99 dataset.\" Information Security Journal: A Global Perspective (2016): 1-14. Moustafa, Nour, et al. \"Novel geometric area analysis technique for anomaly detection using trapezoidal area estimation on large-scale networks.\" IEEE Transactions on Big Data (2017). Moustafa, Nour, et al. \"Big data analytics for intrusion detection system: statistical decision-making using finite dirichlet mixture models.\" Data Analytics and Decision Support for Cybersecurity. Springer, Cham, 2017. 127-156. Sarhan, Mohanad, Siamak Layeghy, Nour Moustafa, and Marius Portmann. NetFlow Datasets for Machine Learning-Based Network Intrusion Detection Systems. In Big Data Technologies and Applications: 10th EAI International Conference, BDTA 2020, and 13th EAI International Conference on Wireless Internet, WiCON 2020, Virtual Event, December 11, 2020, Proceedings (p. 117). Springer Nature.",
+  "share_listing": {
+    "listing_files_saved": "data/raw/unsw_nb15/_official_page/sharepoint_listing_{top,csvfiles,tt}.json (git-ignored); manifest.json is the parsed file table",
+    "top_level": [
+      "Argus Files/",
+      "BRO Files/",
+      "CSV Files/",
+      "pcap files/",
+      "Reports/",
+      "ReadMe.pdf"
+    ],
+    "csv_files_folder": [
+      "Training and Testing Sets/",
+      "NUSW-NB15_features.csv",
+      "NUSW-NB15_GT.csv",
+      "The UNSW-NB15 description.pdf",
+      "UNSW-NB15_1.csv",
+      "UNSW-NB15_2.csv",
+      "UNSW-NB15_3.csv",
+      "UNSW-NB15_4.csv",
+      "UNSW-NB15_LIST_EVENTS.csv"
+    ],
+    "not_downloaded": [
+      "Reports/report 17-2-2015.pdf (54,270,656 B)",
+      "Reports/report 22-1-2015.pdf (20,468,347 B)",
+      "Argus Files/, BRO Files/, pcap files/ (sub-folders; raw captures, out of scope)"
+    ]
+  },
+  "candidates": [
+    {
+      "id": "official:unsw-sharepoint-share",
+      "url": "https://unsw-my.sharepoint.com/:f:/g/personal/z5025758_ad_unsw_edu_au/EnuQZZn3XuNBjgfcUu4DIVMBLCHyoLHqOswirpOQifr1ag?e=gKWkLS",
+      "decision": "ACCEPTED (official host, available)",
+      "first_download": {
+        "machine": "ada-gw1 (ada5 home2)",
+        "started_utc": "2026-10-01T11:26:05Z",
+        "finished_utc": "2026-10-01T11:28:48Z",
+        "note": "11 files in parallel, one curl per file; every size equals the SharePoint listing size"
+      },
+      "second_download": {
+        "machine": "ada-gw1",
+        "finished_utc": "2026-10-01T11:33:03Z",
+        "note": "fresh anonymous cookie per file, streamed to sha256sum with nothing written to disk; all 11 digests equal the first download"
+      },
+      "mac_copy": {
+        "method": "scp from ada, then shasum -a 256 on the Mac",
+        "note": "7 files (partition files + support files); the four raw CSVs stay on ada"
+      }
+    },
+    {
+      "id": "internet-archive:official-page",
+      "decision": "page archived, data not archived",
+      "detail": "Wayback CDX: research.unsw.edu.au/projects/unsw-nb15-dataset has 200-status captures from 20210831134134 to 20260909005100 (60 distinct capture days). The CDX for unsw-my.sharepoint.com/personal/z5025758_ad_unsw_edu_au (prefix, first 5 rows) lists only _layouts/15 301 redirects and two Authenticate.aspx 302 redirects; no archived data file was found. Not needed: the official host is available (rule 6 does not apply)."
+    },
+    {
+      "id": "third-party mirrors (Kaggle and similar)",
+      "decision": "NOT examined",
+      "detail": "the official host is available (CLAUDE.md section 2b rule 3); accounts are not permitted in this session"
+    }
+  ],
+  "accepted_set": {
+    "directory": "data/raw/unsw_nb15",
+    "ada_directory": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15",
+    "files": [
+      {
+        "name": "NUSW-NB15_GT.csv",
+        "kind": "support_csv",
+        "location": "both",
+        "sha256": "6d27542cb6457db599e0a78274ac141fec0296531f00ac5569551a276c5ab1a8",
+        "size": 86426111,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/NUSW-NB15_GT.csv",
+        "sharepoint_unique_id": "6AD3D475-AB95-47BC-8495-263B6E9C05CC",
+        "sharepoint_modified_utc": "2024-02-09T00:28:53Z",
+        "sha256_ada_first_download": "6d27542cb6457db599e0a78274ac141fec0296531f00ac5569551a276c5ab1a8",
+        "sha256_ada_second_download": "6d27542cb6457db599e0a78274ac141fec0296531f00ac5569551a276c5ab1a8",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/NUSW-NB15_GT.csv",
+        "sha256_mac_after_scp": "6d27542cb6457db599e0a78274ac141fec0296531f00ac5569551a276c5ab1a8",
+        "mac_relpath": "data/raw/unsw_nb15/NUSW-NB15_GT.csv"
+      },
+      {
+        "name": "NUSW-NB15_features.csv",
+        "kind": "support_csv",
+        "location": "both",
+        "sha256": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+        "size": 4044,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/NUSW-NB15_features.csv",
+        "sharepoint_unique_id": "975B24E4-7E36-4CE1-B98A-9FBE4BB521B7",
+        "sharepoint_modified_utc": "2024-02-09T00:28:35Z",
+        "sha256_ada_first_download": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+        "sha256_ada_second_download": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/NUSW-NB15_features.csv",
+        "sha256_mac_after_scp": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+        "mac_relpath": "data/raw/unsw_nb15/NUSW-NB15_features.csv"
+      },
+      {
+        "name": "ReadMe.pdf",
+        "kind": "document",
+        "location": "both",
+        "sha256": "d32464d62346c12a7caa7b140d3c26cb9fd3f97898c3bddb49a8db5375ee6608",
+        "size": 38849,
+        "sharepoint_path": "UNSW-NB15 dataset/ReadMe.pdf",
+        "sharepoint_unique_id": "CE660296-CE65-4843-AAC0-622F7B5F43FB",
+        "sharepoint_modified_utc": "2024-02-09T00:29:37Z",
+        "sha256_ada_first_download": "d32464d62346c12a7caa7b140d3c26cb9fd3f97898c3bddb49a8db5375ee6608",
+        "sha256_ada_second_download": "d32464d62346c12a7caa7b140d3c26cb9fd3f97898c3bddb49a8db5375ee6608",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/ReadMe.pdf",
+        "sha256_mac_after_scp": "d32464d62346c12a7caa7b140d3c26cb9fd3f97898c3bddb49a8db5375ee6608",
+        "mac_relpath": "data/raw/unsw_nb15/ReadMe.pdf"
+      },
+      {
+        "name": "The UNSW-NB15 description.pdf",
+        "kind": "document",
+        "location": "both",
+        "sha256": "20784d87509db0185b5d816f01a4ea04e60be180798e2d38cabb500f6dd13999",
+        "size": 189112,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/The UNSW-NB15 description.pdf",
+        "sharepoint_unique_id": "E188065A-381A-4A3E-98D4-E957AF81090E",
+        "sharepoint_modified_utc": "2024-02-09T00:28:53Z",
+        "sha256_ada_first_download": "20784d87509db0185b5d816f01a4ea04e60be180798e2d38cabb500f6dd13999",
+        "sha256_ada_second_download": "20784d87509db0185b5d816f01a4ea04e60be180798e2d38cabb500f6dd13999",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/The UNSW-NB15 description.pdf",
+        "sha256_mac_after_scp": "20784d87509db0185b5d816f01a4ea04e60be180798e2d38cabb500f6dd13999",
+        "mac_relpath": "data/raw/unsw_nb15/The UNSW-NB15 description.pdf"
+      },
+      {
+        "name": "UNSW-NB15_1.csv",
+        "kind": "raw_csv",
+        "location": "ada_only",
+        "sha256": "7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511",
+        "size": 168979718,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/UNSW-NB15_1.csv",
+        "sharepoint_unique_id": "4C4B6D3A-D264-487B-B677-DFAC2175F783",
+        "sharepoint_modified_utc": "2024-02-09T00:29:18Z",
+        "sha256_ada_first_download": "7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511",
+        "sha256_ada_second_download": "7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/UNSW-NB15_1.csv",
+        "sha256_mac_after_scp": null,
+        "mac_relpath": null,
+        "lines": 700001
+      },
+      {
+        "name": "UNSW-NB15_2.csv",
+        "kind": "raw_csv",
+        "location": "ada_only",
+        "sha256": "6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8",
+        "size": 165221021,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/UNSW-NB15_2.csv",
+        "sharepoint_unique_id": "CB831326-E652-459D-8033-F773D42F60EC",
+        "sharepoint_modified_utc": "2024-02-09T00:29:23Z",
+        "sha256_ada_first_download": "6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8",
+        "sha256_ada_second_download": "6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/UNSW-NB15_2.csv",
+        "sha256_mac_after_scp": null,
+        "mac_relpath": null,
+        "lines": 700001
+      },
+      {
+        "name": "UNSW-NB15_3.csv",
+        "kind": "raw_csv",
+        "location": "ada_only",
+        "sha256": "ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640",
+        "size": 154588103,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/UNSW-NB15_3.csv",
+        "sharepoint_unique_id": "1DD6A5D4-AB33-4FE6-838F-FE16125F744F",
+        "sharepoint_modified_utc": "2024-02-09T00:29:31Z",
+        "sha256_ada_first_download": "ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640",
+        "sha256_ada_second_download": "ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/UNSW-NB15_3.csv",
+        "sha256_mac_after_scp": null,
+        "mac_relpath": null,
+        "lines": 700001
+      },
+      {
+        "name": "UNSW-NB15_4.csv",
+        "kind": "raw_csv",
+        "location": "ada_only",
+        "sha256": "cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a",
+        "size": 97588754,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/UNSW-NB15_4.csv",
+        "sharepoint_unique_id": "5B2FA2FA-89B0-494D-8495-1DF77AE0F259",
+        "sharepoint_modified_utc": "2024-02-09T00:29:32Z",
+        "sha256_ada_first_download": "cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a",
+        "sha256_ada_second_download": "cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/UNSW-NB15_4.csv",
+        "sha256_mac_after_scp": null,
+        "mac_relpath": null,
+        "lines": 440044
+      },
+      {
+        "name": "UNSW-NB15_LIST_EVENTS.csv",
+        "kind": "support_csv",
+        "location": "both",
+        "sha256": "5b40f8128e2c87e691157c76debde04c328b0eb66bab97f1e7e17625f84497f2",
+        "size": 4639,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/UNSW-NB15_LIST_EVENTS.csv",
+        "sharepoint_unique_id": "D79600B7-40E4-4C2D-B0EF-846E64F45AE3",
+        "sharepoint_modified_utc": "2024-02-09T00:29:32Z",
+        "sha256_ada_first_download": "5b40f8128e2c87e691157c76debde04c328b0eb66bab97f1e7e17625f84497f2",
+        "sha256_ada_second_download": "5b40f8128e2c87e691157c76debde04c328b0eb66bab97f1e7e17625f84497f2",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/UNSW-NB15_LIST_EVENTS.csv",
+        "sha256_mac_after_scp": "5b40f8128e2c87e691157c76debde04c328b0eb66bab97f1e7e17625f84497f2",
+        "mac_relpath": "data/raw/unsw_nb15/UNSW-NB15_LIST_EVENTS.csv"
+      },
+      {
+        "name": "UNSW_NB15_testing-set.csv",
+        "kind": "partition_csv",
+        "location": "both",
+        "sha256": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+        "size": 15380800,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/Training and Testing Sets/UNSW_NB15_testing-set.csv",
+        "sharepoint_unique_id": "2A810F6A-CC3D-4D98-909E-37489D8DAF98",
+        "sharepoint_modified_utc": "2024-02-09T00:29:36Z",
+        "sha256_ada_first_download": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+        "sha256_ada_second_download": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/UNSW_NB15_testing-set.csv",
+        "sha256_mac_after_scp": "734fe6642edf758f7c94d7d9149426b49d202fe8e7bf0bef47392489c3c0a559",
+        "mac_relpath": "data/raw/unsw_nb15/UNSW_NB15_testing-set.csv",
+        "lines": 82333
+      },
+      {
+        "name": "UNSW_NB15_training-set.csv",
+        "kind": "partition_csv",
+        "location": "both",
+        "sha256": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+        "size": 32293018,
+        "sharepoint_path": "UNSW-NB15 dataset/CSV Files/Training and Testing Sets/UNSW_NB15_training-set.csv",
+        "sharepoint_unique_id": "49413D38-3330-4358-BFA2-0349031198A5",
+        "sharepoint_modified_utc": "2024-02-09T00:29:35Z",
+        "sha256_ada_first_download": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+        "sha256_ada_second_download": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+        "ada_path": "/home2/sukhraj.singh/apt-ids-data/unsw_nb15/UNSW_NB15_training-set.csv",
+        "sha256_mac_after_scp": "bec7dd5ec88dc2a0ccc7a07879d338395ed7421750f675fd0339e07dfe0648fa",
+        "mac_relpath": "data/raw/unsw_nb15/UNSW_NB15_training-set.csv",
+        "lines": 175342
+      }
+    ],
+    "notes": "Files are read-only (chmod a-w) on both machines. The four raw CSVs exist only on ada (the Mac had 6.5 GiB free, below the 10 GB threshold); their hashes were taken on ada twice from two independent downloads."
+  },
+  "origin_status": "official-live (single official source). All 11 files were fetched from the official UNSW-NB15 share linked on the official page; two independent downloads on ada hash identically for every file, and the 7 files copied to the Mac hash identically after transfer. NOT verified: no second host or publisher-provided checksum exists to compare with; the Internet Archive holds the official page but not the data files. Page statement 2,540,044 vs the measured 2,540,047 lines in the four raw CSVs is explained by one repeated boundary line at each of the three file joins (see the integrity sidecar)."
+}
