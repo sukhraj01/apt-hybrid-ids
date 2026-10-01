@@ -20,6 +20,10 @@ scikit-learn, matplotlib, seaborn" (§3). No `random_state`/seed is ever given f
 | Train/test ratio | 70:30 (prose) **vs.** 80:20 (Algorithm 1) — contradiction | 70:30, `paper_mode` (DEV-02, empirically confirmed against Figure 16's counts) |
 | Balancing | `SMOTETomek`, default params (unstated) | `imbalanced-learn` defaults, applied before split in `paper_mode`, after split (train fold only) in `honest_mode` (DEV-01) |
 | Epochs (CNN/ANN/MLP) | 200 | 200 (the one DL parameter the paper actually states) |
+| Hybrid aggregation | `combo` `SimpleClassifierAggregator(method='average')`, version unstated (Q5) | `paper_mode`: combo's behaviour — hard-label mean thresholded at 0.5 (= OR for two estimators) `[SOURCE-READ]`; soft voting over `predict_proba` is a reported variant (DEV-09) |
+| "AUC" | legend values equal `(TPR+TNR)/2` on hard labels `[PAPER-ARITHMETIC]` | `paper_mode`: same, labelled "AUC (paper definition)"; `honest_mode` adds score-based ROC-AUC and PR-AUC (DEV-15) |
+
+Evidence tags used below: `[PAPER-ARITHMETIC]` (reproduced by `docs/evidence/paper_arithmetic.py`), `[SOURCE-READ]`, `[EXTERNAL]`, `[RECALLED]` (unverified hypothesis).
 
 **The target is the trend and the per-model ranking, not exact-to-the-decimal numbers** — given
 the environment gaps above, nothing else is achievable. Where we can empirically pin a parameter
@@ -49,7 +53,10 @@ Paper-reported values (`paper_mode` target; see `RESULTS.md` for the correspondi
 | MLP | 97.98 | 98.03 | 97.98 | 97.98 | 99.42 | 0.58 | 2.02 |
 
 AUC (narrative, Figures 12/14/18): Hybrid 98.91%, Random Forest 98.65%, KNN 98.40%.
-Confusion matrix, Hybrid (Figure 16): TP=7631, TN=7783, FP=41, FN=128 (15,583 test rows).
+**Paper AUC = (TPR+TNR)/2 on hard labels** (0.9891314 / 0.9865489 / 0.9840135 to 6 digits) `[PAPER-ARITHMETIC]`, not a score-based ROC-AUC (DEV-15).
+Confusion matrix, Hybrid (Figure 16): TP=7631, TN=7783, FP=41, FN=128 (15,583 test rows). Test prevalence .498; implied balanced n ∈ [51,941, 51,943] under `n_test = ceil(0.3n)` (paper states 51,942) `[PAPER-ARITHMETIC]`.
+
+**M2 acceptance test: Table 3 must be reproduced EXACTLY** — 26,969 / 1,372 / 1,152 / 924 / 572 / 387 / 375 / 324 / 280 / 83 / 22 / 3 / 1 (sum 32,464; Web-Attack XSS and SQL-Injection absent). `round(0.002 × per-class total over the 10 files)` reproduces every row `[PAPER-ARITHMETIC]` (`floor()` does not); the loader must drop the stray `Label` header rows in 02-16, 02-28, 03-01. Then SMOTETomek should land near 25,971 / 25,971 (Q2). Not "close" — a mismatch in Table 3 is a loader bug, not a paper gap.
 
 ---
 
@@ -57,6 +64,7 @@ Confusion matrix, Hybrid (Figure 16): TP=7631, TN=7783, FP=41, FN=128 (15,583 te
 
 **Caveat: subsampling method for this dataset is undocumented (DEV-03).** Treat as a weaker
 reproduction target than Table 7.
+*Leading hypothesis (amended 2026-10-01):* Table 4 = `round(0.02 × full class count)`, i.e. `frac = 0.02`, not 0.002 — confirmed by arithmetic for six classes using `[EXTERNAL]` counts, the other nine classes' counts being `[RECALLED]`, unverified. Confirm against the real files at M2 (Q1).
 
 | Model | Accuracy | Precision | Recall | F1 | TNR | FPR | FNR |
 |---|---|---|---|---|---|---|---|
@@ -80,8 +88,8 @@ reproduction target than Table 7.
 99.71% / 98.51% / 99.29% accuracy for CNN/ANN/MLP on this dataset, matching neither this table
 nor any other — also recorded in `RESULTS.md`, both as `paper_reported`.
 
-AUC (narrative, Figure 20): Hybrid 99.91%. Confusion matrix, Hybrid (Figure 19): TP=13410,
-TN=13283, FP=16, FN=7 (26,716 test rows).
+AUC (narrative, Figure 20): Hybrid 99.91% (= (TPR+TNR)/2 on hard labels, 0.9991376 `[PAPER-ARITHMETIC]`). Confusion matrix, Hybrid (Figure 19): TP=13410,
+TN=13283, FP=16, FN=7 (26,716 test rows; prevalence .502; implied n ∈ [89,051, 89,053] under `ceil(0.3n)`).
 
 ---
 
@@ -104,8 +112,8 @@ TN=13283, FP=16, FN=7 (26,716 test rows).
 | ANN | 97.73 | 97.79 | 97.72 | 97.73 | 99.49 | 0.51 | 2.28 |
 | MLP | 97.98 | 98.03 | 97.98 | 97.98 | 99.42 | 0.58 | 2.02 |
 
-AUC (narrative, Figure 22): Hybrid 99.23%. Confusion matrix, Hybrid (Figure 21): TP=7958,
-TN=9243, FP=58, FN=73 (17,332 test rows). No feature-selection or SHAP figures given for this
+AUC (narrative, Figure 22): Hybrid 99.23% (= (TPR+TNR)/2 on hard labels, 0.9923372 `[PAPER-ARITHMETIC]`). Confusion matrix, Hybrid (Figure 21): TP=7958,
+TN=9243, FP=58, FN=73 (17,332 test rows; **prevalence .463, ≥ 9σ from 0.5** — not the described balanced protocol, Q4; implied n ∈ [57,771, 57,773] under `ceil(0.3n)`). Table 5 ≈ 40% of `KDDTrain+ ∪ KDDTest+` is a `[RECALLED]` hypothesis (DEV-16). No feature-selection or SHAP figures given for this
 dataset (DEV-04).
 
 ---
@@ -129,8 +137,8 @@ dataset (DEV-04).
 | ANN | 97.73 | 97.79 | 97.72 | 97.73 | 99.49 | 0.51 | 2.28 |
 | MLP | 97.98 | 98.03 | 97.98 | 97.98 | 99.42 | 0.58 | 2.02 |
 
-AUC (narrative, Figure 24): Hybrid 96.87%. Confusion matrix, Hybrid (Figure 23): TP=7022,
-TN=5390, FP=301, FN=68 (12,781 test rows). No feature-selection or SHAP figures given for this
+AUC (narrative, Figure 24): Hybrid 96.87% (= (TPR+TNR)/2 on hard labels, 0.9687592 `[PAPER-ARITHMETIC]`). Confusion matrix, Hybrid (Figure 23): TP=7022,
+TN=5390, FP=301, FN=68 (12,781 test rows; **prevalence .555, ≥ 12σ from 0.5** — Q4; implied n ∈ [42,601, 42,603] under `ceil(0.3n)`). **Does not reconcile with Table 6** (61,472 attack + 19,488 normal): the 7,090 test positives imply ≈ 23.6k positives post-balancing, which SMOTETomek cannot make from a 61,472 majority `[PAPER-ARITHMETIC]`; open question, weaker reproduction target (DEV-10). No feature-selection or SHAP figures given for this
 dataset either (DEV-04).
 
 ---
@@ -164,8 +172,10 @@ to this file's Hybrid rows above and is already covered by those `RESULTS.md` li
 
 | Mode | Balancing | Split | Metrics reported |
 |---|---|---|---|
-| `paper_mode` | `SMOTETomek` on full dataset (DEV-01) | single 70:30 (DEV-02) | Eq. 1–6 + AUC, matching Tables 7–10's columns |
-| `honest_mode` | `SMOTETomek` on train fold only (DEV-01) | stratified k-fold, k=5, multiple seeds (DEV-13) | Eq. 1–6 + AUC + PR-AUC at natural prior (DEV-14), mean ± std; additionally with/without `Dst Port`/`Destination Port` (DEV-08) |
+| `paper_mode` | `SMOTETomek` on full dataset (DEV-01) | single 70:30 (DEV-02) | Eq. 1–6 + "AUC (paper definition)" = hard-label balanced accuracy (DEV-15), matching Tables 7–10's columns |
+| `honest_mode` | `SMOTETomek` on train fold only (DEV-01) | stratified k-fold, k=5, multiple seeds (DEV-13) | Eq. 1–6 + score-based ROC-AUC + PR-AUC at natural prior (DEV-14/15), mean ± std; additionally with/without `Dst Port`/`Destination Port` (DEV-08) |
+
+**Test-set balance.** `paper_mode`'s test sets are *not* uniformly ~50/50: prevalence is .498 (CSE-CIC-IDS2018), .502 (CIC-IDS2017), **.463 (NSL-KDD), .555 (UNSW-NB15)** `[PAPER-ARITHMETIC]` (DEV-14 amendment). We report our achieved class counts per run and do not assume balance.
 
 Every `make repro` / `make honest` run emits both a table (`results/tables/`) and a sidecar JSON
 log (`results/logs/<run_id>.json`) carrying the config hash, seed, dataset version, and achieved

@@ -45,6 +45,15 @@ here as a transcription error, not implemented. `honest_mode` does not use a sin
 **Impact on reproduction:** none — 70:30 is the number that actually reproduces the paper's own
 reported totals, not an alternative to them.
 
+**Amendment 2026-10-01** *(original text above stays as written)*
+- The "≈" in the check above can be made exact. Under the **assumption** that the split was
+  `sklearn.model_selection.train_test_split(test_size=0.3)` — so `n_test = ceil(0.3·n)`
+  `[RECALLED: sklearn's rounding rule, confirm against the pinned version at M1/M2]` —
+  `n = 51,942` gives `ceil(15,582.6) = 15,583`, exactly Figure 16's total
+  `[PAPER-ARITHMETIC]`. (`round()` gives the same value for this one dataset, so CSE alone cannot
+  discriminate ceil from round; the other three datasets' ranges are in DEV-10.)
+- `paper_mode` split stays 70:30. Nothing in the original decision changes.
+
 ---
 
 ### DEV-03 · FILL · CIC-IDS2017 subsampling method is unstated
@@ -60,6 +69,21 @@ presented as a match.
 **Impact on reproduction:** CIC-IDS2017 rows in `RESULTS.md` measured under our own subsampling
 are not guaranteed to land on Table 8's exact numbers even with an otherwise faithful
 `paper_mode` pipeline — this is inherent to the paper's gap, not a bug in ours.
+
+**Amendment 2026-10-01** *(original text above stays as written)*
+- **Leading hypothesis (not yet a fact): CIC-IDS2017's Table 4 is `round(0.02 × full-class-count)`,
+  i.e. `frac = 0.02`, not CSE-CIC-IDS2018's 0.002.**
+  - `[EXTERNAL]` (class counts from
+    <https://deapsecure.gitlab.io/deapsecure-lesson02-bd/x30-case-network-flow/30-intrusion-analytics/index.html>;
+    the `×0.02` arithmetic is `[PAPER-ARITHMETIC]`): DDoS 128,027 → 2,561 · DoS Hulk 231,073 →
+    4,621 · slowloris 5,796 → 116 · Slowhttptest 5,499 → 110 · GoldenEye 10,293 → 206 ·
+    Heartbleed 11 → 0 (absent from Table 4). All six match Table 4.
+  - `[RECALLED, unverified]`: BENIGN 2,273,097 → 45,461 · PortScan 158,930 → 3,179 · FTP-Patator
+    7,938 → 159 · SSH-Patator 5,897 → 118 · Bot 1,966 → 39 · Web BF 1,507 → 30 · XSS 652 → 13 ·
+    Infiltration 36 → 1 · SQL Injection 21 → 0.
+- **Confirm at M2** against the real CIC-IDS2017 files before `configs/cic_ids2017.yaml` pins
+  `frac`. Until then this entry's "Ours" (search for the `frac` that best matches) stands, with
+  0.02 as the first candidate. Tracked as `PROJECT_STATE.md` Q1.
 
 ---
 
@@ -109,6 +133,23 @@ one.
 versions, and across our own four datasets from each other — that divergence is the finding, not
 a failure to reproduce.
 
+**Amendment 2026-10-01** *(original text above stays as written)*
+- Beyond "identical across tables is implausible", each of the three rows is **internally
+  impossible** `[PAPER-ARITHMETIC]`. For any class prevalence `p`: `Acc = p·TPR + (1−p)·TNR` and
+  `Prec = p·TPR / (p·TPR + (1−p)·FPR)`. Solving each for `p` from the printed row:
+
+  | Row | `p` implied by Accuracy | `p` implied by Precision |
+  |---|---|---|
+  | CNN | 0.992 | 0.219 |
+  | ANN | 0.994 | 0.188 |
+  | MLP | 1.000 | 0.228 |
+
+  No single prevalence satisfies both, so these rows cannot be the output of any one confusion
+  matrix, independent of the cross-table duplication. (Rows are 4-decimal roundings; the gaps are
+  far larger than rounding error.)
+- Our own DL numbers (M6) are therefore not compared to these rows as targets; they are quoted as
+  `paper_reported`, flagged "internally inconsistent".
+
 ---
 
 ### DEV-07 · FIX · Table 10 Logistic Regression F1-score arithmetic error
@@ -123,6 +164,13 @@ The paper's erroneous 99.66% is recorded in `RESULTS.md` as `paper_reported`, an
 corrected value.
 **Impact on reproduction:** none on our own numbers; flagged so a reader comparing our
 Logistic Regression F1 against Table 10 does not assume we made the error.
+
+**Amendment 2026-10-01** *(original text above stays as written)*
+- **Second instance** `[PAPER-ARITHMETIC]`: Table 10 **KNN** row, `P = .9630`, `R = .9556` →
+  Eq. 4 gives `F1 = .9593`; the paper prints `.9553`. (Unlike the LR row, this is not a
+  fill-down from Recall; cause unknown, possibly a digit transposition.)
+- Re-checked all 56 `paper_reported` table rows (14 models × 4 datasets, tolerance 0.0015): these
+  two are the **only** Eq. 4 violations. `RESULTS.md` carries the KNN flag as a new appended line.
 
 ---
 
@@ -152,6 +200,33 @@ needs a continuous score, not a hard vote) — `docs/NOTATION.md`.
 standard meaning of "average aggregation" for this kind of combiner; an alternative reading (hard
 majority vote) is inconsistent with the ROC figures and was not implemented.
 
+**Amendment 2026-10-01** *(original text above stays as written and is now known to be wrong
+in its rationale and its choice; it is kept visible on purpose)*
+- `[SOURCE-READ]` combo 0.1.3 (`combo/models/classifier_comb.py`, fetched with
+  `pip download combo==0.1.3 --no-deps --no-binary :all:` on 2026-10-01),
+  `SimpleClassifierAggregator.predict()`: fills `all_scores[:, i] = clf.predict(X)` (**hard 0/1
+  labels**), applies `average(...)` across estimators, and returns
+  `(agg_score >= self.threshold).astype('int')` with default `threshold=0.5`. With exactly two
+  estimators and `method='average'` this is an **OR rule**: attack iff RF *or* XGB says attack
+  (mean ∈ {0, 0.5, 1}, `>= 0.5`). `predict_proba()` is a separate method that averages
+  `predict_proba` (soft).
+- `[PAPER-ARITHMETIC]` The paper's hybrid "AUC" legend equals `(TPR+TNR)/2` of the hard-label
+  confusion matrix to 6 digits in all six cases tested (hybrid ×4, RF and KNN on CSE-CIC-IDS2018;
+  Figs 11–24). So the paper's AUC is **balanced accuracy on hard predictions**, not ranking
+  quality; this also matches the ROC figures being single-vertex polylines (Figs 12, 14, 18, 20,
+  22, 24; user-observed from the figures, not re-derived here). See DEV-15.
+- Consequence: the original rationale ("an AUC needs a continuous score") is **false**, and soft
+  voting is **not** what combo's `predict()` does.
+- `[PAPER-ARITHMETIC]`, weaker support only: hybrid recall exceeds both standalone RF and
+  standalone XGB recall on all four datasets (Tables 7–10), which an OR rule produces and soft
+  voting does not guarantee. Not proof: the standalone baselines' hyperparameters are unknown.
+- **Decision now in force.** `paper_mode` default = **combo behaviour**: hard-label mean of the two
+  estimators, thresholded at 0.5 (= OR for two estimators). **Soft voting (average of
+  `predict_proba`) is a documented *variant*** (`aggregation="soft"`), reported alongside. Comparing
+  the two is recorded as a **candidate contribution** (ROADMAP, not yet scheduled).
+- **Open question (Q5):** which combo version the paper used is unknown. Re-verify against the
+  pinned version at M5 (the hybrid implementation milestone).
+
 ---
 
 ### DEV-10 · FILL · Post-SMOTETomek balanced counts for CIC-IDS2017/NSL-KDD/UNSW-NB15
@@ -164,6 +239,24 @@ pipeline reports its actual achieved balanced counts for all four datasets in
 number exists.
 **Impact on reproduction:** these three datasets' exact pre-split balanced sizes are a best-effort
 reconstruction, not a paper-stated target — treated as such everywhere they're cited.
+
+**Amendment 2026-10-01** *(original text above stays as written)*
+- Assumption **A** (stated, not verified): the split was `train_test_split(test_size=0.3)`, so
+  `n_test = ceil(0.3·n)` (see DEV-02). Then the balanced pre-split size `n` lies in
+  `[PAPER-ARITHMETIC]`:
+
+  | Dataset | Test rows | `n` range |
+  |---|---|---|
+  | CSE-CIC-IDS2018 | 15,583 | 51,941 – 51,943 (paper states 51,942: consistent) |
+  | CIC-IDS2017 | 26,716 | 89,051 – 89,053 |
+  | NSL-KDD | 17,332 | 57,771 – 57,773 |
+  | UNSW-NB15 | 12,781 | 42,601 – 42,603 |
+
+  This tightens "cannot derive exactly" to a 3-row window per dataset *if A holds*.
+- **UNSW-NB15 does not reconcile (OPEN QUESTION, Q4)** `[PAPER-ARITHMETIC]`: Table 6 lists
+  61,472 attack + 19,488 normal = 80,960. The hybrid test matrix has 7,090 positives, implying
+  ≈ 23.6k positives after balancing (7,090 / 0.3). SMOTETomek cannot shrink the 61,472 majority
+  to ≈ 23.6k, so Table 6 is probably not the data that was split. No explanation is offered here.
 
 ---
 
@@ -207,3 +300,47 @@ un-resampled class prior (`eval.metrics.pr_auc()`, `docs/NOTATION.md`), alongsid
 of — the paper-faithful balanced-test-set metrics.
 **Impact on reproduction:** none on `paper_mode`; this is a new metric, not a replacement for any
 existing one.
+
+**Amendment 2026-10-01** *(original text above stays as written)*
+- The blanket "balanced ~50/50 test set" is **wrong for two of four datasets**
+  `[PAPER-ARITHMETIC]`. Test prevalence (positives / n) from the hybrid confusion matrices:
+  CSE-CIC-IDS2018 .498 · CIC-IDS2017 .502 · **NSL-KDD .463 · UNSW-NB15 .555**. With
+  σ ≈ √(0.25/n) ≈ 0.4%, NSL-KDD and UNSW-NB15 sit ≥ 9σ from 0.5 (|z| = 9.6 and 12.4); the other
+  two are within 1σ.
+- `[RECALLED]` imbalanced-learn's default `SMOTETomek` ends exactly balanced (CSE shows
+  25,971/25,971, consistent). If so, NSL-KDD and UNSW-NB15 were **not processed as the paper
+  describes** (Q4). Hence the paper's evaluation is "balanced" only for CSE-CIC-IDS2018 and
+  CIC-IDS2017; for the other two it is a different, unstated class mix.
+
+---
+
+### DEV-15 · FIX · Paper's "AUC" is hard-label balanced accuracy
+**Paper:** §4 describes AUC-ROC as threshold-swept TPR vs FPR; §5.1 and Figures 12/14/18/20/22/24
+quote AUC values (e.g. 98.91% for the CSE-CIC-IDS2018 hybrid).
+**Problem:** Every one of the six legends equals `(TPR+TNR)/2` of the hard-label confusion matrix
+to 6 digits `[PAPER-ARITHMETIC]` — balanced accuracy on 0/1 predictions, not a ranking metric
+(see DEV-09's amendment). It cannot be compared with a score-based ROC-AUC.
+**Ours:** `paper_mode` reports it exactly that way, labelled **"AUC (paper definition)"**, computed
+in `eval.metrics` from the hard-label confusion matrix. `honest_mode` additionally reports
+score-based **ROC-AUC** and **PR-AUC** (DEV-14) from `predict_proba`. The three are never put in
+one column.
+**Impact on reproduction:** the paper's six AUC numbers are reproduced under the paper's own
+definition; any "AUC" in our honest tables is a different, named quantity.
+
+---
+
+### DEV-16 · FILL · NSL-KDD sampling protocol
+**Paper:** Table 5 gives post-processing class counts (59,406 rows total); no source files or
+sampling method are stated (`docs/PAPER_NOTES.md` §3 [GAP]).
+**Ours (hypothesis, `[RECALLED]`, unverified):** Table 5 ≈ 40% of `KDDTrain+ ∪ KDDTest+`.
+Recalled counts (normal/DoS/probe/R2L/U2R): Train+ 67,343/45,927/11,656/995/52, Test+
+9,711/7,458/2,421/2,754/200, combined 77,054/53,385/14,077/3,749/252. `0.4×` combined =
+30,821.6/21,354.0/5,630.8/1,499.6/100.8 vs Table 5's 30,821/21,354/5,630/1,500/101: every class
+within 1 row, but the rounding is **not uniform** (floor, floor, floor, ceil, ceil), so this is a
+hypothesis, not a rule. Total: 59,406 vs `0.4 × 148,517 = 59,406.8`. The arithmetic on the recalled
+numbers is checked by `docs/evidence/paper_arithmetic.py`; the numbers themselves are not.
+`data.nsl_kdd.load()` will take both files and a `frac` parameter, and report achieved vs Table 5
+counts. **Confirm against the real files at M2.**
+**Impact on reproduction:** NSL-KDD `paper_mode` counts are a best-effort reconstruction (cf. DEV-04,
+DEV-10); see also Q4 (NSL-KDD's test prevalence .463 is not what imblearn's default balancing
+produces).

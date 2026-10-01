@@ -84,6 +84,7 @@ apt-hybrid-ids/
 │   ├── ARCHITECTURE.md     <- how our modules fit together
 │   ├── DEVIATIONS.md       <- every place we depart from the paper, and why
 │   ├── EXPERIMENTS.md      <- target numbers + reproduction protocol
+│   ├── evidence/           <- paper_arithmetic.py: re-derives every [PAPER-ARITHMETIC] claim (stdlib, must exit 0)
 │   └── ROADMAP.md          <- milestones and current status
 ├── configs/                <- YAML run configs (per-dataset, paper_mode / honest_mode)
 ├── data/

@@ -48,7 +48,7 @@ do not repeat it here.
 | `Hyb_model` | the hybrid aggregator instance | `models.hybrid.HybridRFXGB` |
 | `RF_XGBoost()` | constructor label in the pseudocode comment | `models.hybrid.HybridRFXGB.__init__` |
 | `classifiers = [RandomForestClassifier(), XGBClassifier()]` | the two base learners | `models.hybrid.HybridRFXGB.base_estimators` |
-| `SimpleClassifierAggregator(classifiers, method='average')` | `combo` package's soft-vote aggregator — reading per `docs/PAPER_NOTES.md` §3.3 [GAP], DEV-09 | `models.hybrid.HybridRFXGB.predict_proba()` — averages each base learner's `predict_proba` |
+| `SimpleClassifierAggregator(classifiers, method='average')` | `combo` package's aggregator. `predict()` averages hard labels and thresholds at 0.5 (= OR for two estimators) `[SOURCE-READ combo 0.1.3]`; `predict_proba()` averages probabilities — DEV-09 amendment (supersedes the earlier soft-vote reading in `docs/PAPER_NOTES.md` §3.3) | `models.hybrid.HybridRFXGB.predict()` = combo hard-label mean ≥ 0.5 in `paper_mode`; `.predict_proba()` (soft average) is the variant and feeds `honest_mode`'s score-based metrics |
 | `100 ← Number of Trees` | `n_estimators` for both base learners | `models.hybrid.HYBRID_N_ESTIMATORS = 100` |
 | `1.0 ← Learning rate` | `learning_rate`, meaningful for `XGBClassifier` only | `models.hybrid.HYBRID_XGB_LEARNING_RATE = 1.0` |
 | `4 ← Max depth` | `max_depth` for both base learners | `models.hybrid.HYBRID_MAX_DEPTH = 4` |

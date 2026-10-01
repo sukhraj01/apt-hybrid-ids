@@ -41,16 +41,31 @@ since it is the paper grading itself on criteria it does not fully meet either.
 
 ### §3 dataset descriptions (CSE-CIC-IDS2018, CIC-IDS2017, NSL-KDD, UNSW-NB15)
 
-- **[FINDING-placeholder]** CSE-CIC-IDS2018 Table 2 lists 10 per-day CSVs totaling 16.23M rows.
-  Table 3's post-sampling counts sum to 32,464 rows. `0.002 × 16,228,322 ≈ 32,457` — close enough
-  to the stated `frac=0.002` stratified sample to be internally consistent. Confirm exactly once
-  `data/data.py` reproduces this sum from the real files.
+- **[FINDING]** *(amended 2026-10-01; original sentence said the Table 2 total was 16,228,322
+  and that `0.002 ×` it was "close enough" to 32,464 — that total was wrong, see below.)*
+  CSE-CIC-IDS2018 Table 2 lists 10 per-day CSVs; the row counts sum to **16,233,002**, not
+  16,228,322 `[PAPER-ARITHMETIC]`. Table 3's counts sum to 32,464, and
+  **`round(0.002 × per-class total across the 10 files)` reproduces all 13 Table 3 rows exactly**
+  (`floor()` misses 5), with the same result per file or per class where per-file counts are
+  printed (Infiltration, Web BF, XSS, SQL) `[PAPER-ARITHMETIC]`. Web-Attack XSS (230) and
+  SQL-Injection (87) round to 0, which is why Table 3 omits them. The class totals sum to
+  16,232,943; the 59-row gap equals the `Label: 1 / 33 / 25` stray header rows embedded in
+  02-16, 02-28 and 03-01, which the loader must drop `[PAPER-ARITHMETIC]` (the identification of
+  those 59 rows as header rows is inferred from the match, not read from the files — confirm at M2).
+  Also 26,969 − 25,971 = 998 Tomek pairs removed per class, symmetric, consistent with
+  imbalanced-learn's default `TomekLinks(sampling_strategy='all')` `[RECALLED]`. **M2 acceptance
+  test: reproduce Table 3 exactly** (`docs/EXPERIMENTS.md` Target 1).
+  Evidence: `docs/evidence/paper_arithmetic.py`.
 - **[GAP]** CIC-IDS2017's raw size is commonly cited at ~2.83M rows (not restated in this paper).
   Table 4's post-processing total is 56,614 rows. **No subsampling method or fraction is given
   anywhere in §3.2 for this dataset** — only CSE-CIC-IDS2018 gets an explicit "stratified random
   sampling, frac=0.002" paragraph. We cannot know whether CIC-IDS2017 was subsampled the same way
   (at a different fraction), taken from a specific day's file only, or filtered some other way.
   This is the single biggest reproducibility gap in §3 (DEV-03).
+  *Amended 2026-10-01 — leading hypothesis:* Table 4 = `round(0.02 × full class count)`, i.e.
+  `frac = 0.02`. Six classes match using externally published counts `[EXTERNAL]` (DDoS, DoS Hulk,
+  slowloris, Slowhttptest, GoldenEye, Heartbleed→0); the other nine classes' counts are
+  `[RECALLED]`, unverified. Confirm against the real files at M2 (Q1).
 - **[GAP]** NSL-KDD: "A total of 42 features were extracted with a class label." Standard
   NSL-KDD has 41 features + 1 label column (42 total including label) in most published
   distributions, and a separate `difficulty` column some versions include/exclude. The phrasing
@@ -66,6 +81,11 @@ since it is the paper grading itself on criteria it does not fully meet either.
   (80,960) is close to the commonly used UNSW-NB15 combined train+test CSVs (175,341+82,332 is
   too large; 82,332 alone is close but not exact) — we cannot pin this without re-deriving it
   ourselves (DEV-10).
+  *Amended 2026-10-01:* NSL-KDD's Table 5 ≈ 40% of `KDDTrain+ ∪ KDDTest+` is a `[RECALLED]`
+  hypothesis (DEV-16). UNSW-NB15's Table 6 (61,472 attack + 19,488 normal) is **inconsistent with
+  the hybrid test matrix**: ≈ 23.6k positives are implied post-balancing, which SMOTETomek cannot
+  produce from a 61,472-row majority `[PAPER-ARITHMETIC]`. Open question, no explanation offered
+  (Q4, DEV-10).
 
 ## §3.1 Network Behavior Anomaly Detection (NBAD)
 
@@ -106,6 +126,11 @@ No tags — background paragraph, no new technical claims to reproduce.
   divide cleanly by 0.3, which is expected (Tomek's under-sampling does not preserve exact 50/50
   balance the way the prose implies) but means we cannot derive the pre-split balanced total
   exactly for these three (DEV-10).
+  *Amended 2026-10-01:* assuming `n_test = ceil(0.3·n)` (stated assumption), `n` is pinned to a
+  3-row window per dataset (CSE 51,941–51,943; CIC-IDS2017 89,051–89,053; NSL-KDD
+  57,771–57,773; UNSW-NB15 42,601–42,603) `[PAPER-ARITHMETIC]`. Test prevalence is .498 / .502 /
+  **.463 / .555** — NSL-KDD and UNSW-NB15 are ≥ 9σ from 0.5, so default SMOTETomek (which ends
+  exactly balanced, `[RECALLED]`) was not what produced them (Q4, DEV-14).
 - **[GAP]** Feature selection (Pearson correlation > 90% drop, then mutual-information top-30) is
   described and *illustrated with figures* (Figures 8–9) only for CSE-CIC-IDS2018 and
   CIC-IDS2017. **Section 3.2 never states what feature selection, if any, was applied to NSL-KDD
@@ -134,6 +159,13 @@ No tags — background paragraph, no new technical claims to reproduce.
   `predict_proba` — the standard reading of "average aggregation" for probabilistic classifiers,
   and the only one consistent with the AUC-ROC curves the paper reports for the hybrid model
   (an AUC requires a continuous score, not a hard vote) (DEV-09).
+  **Superseded 2026-10-01 — the paragraph above is wrong and is kept only so the diff is
+  readable.** `[SOURCE-READ]` combo 0.1.3's `SimpleClassifierAggregator.predict()` averages the
+  estimators' **hard** `predict()` labels and thresholds at 0.5 (default), i.e. an **OR** for two
+  estimators; only `predict_proba()` is soft. `[PAPER-ARITHMETIC]` the paper's "AUC" legends equal
+  `(TPR+TNR)/2` on the hard-label matrix to 6 digits in all six cases, so the AUC does not require a
+  continuous score (DEV-15). `paper_mode` therefore defaults to combo's behaviour; soft voting is a
+  variant (DEV-09 amendment). The combo version the paper used is unknown (Q5).
 - **[GAP]** "`BaggingBoosting(traindata)`" in Algorithm 1's pseudocode is not defined anywhere
   else in the paper — it reads as a label for "fit the bagging model (RF) and the boosting model
   (XGBoost) on traindata," not a distinct function. Treated as pseudocode shorthand, not a missing
@@ -157,6 +189,11 @@ one-line mention in `docs/ARCHITECTURE.md`, not a DEV entry.
   TPR = 1−FNR) are standard and internally consistent as *formulas*. The paper's own reported
   numbers are not always consistent with them — see DEV-07 below, found by applying Eq. 4 to
   Table 10's Logistic Regression row.
+  *Amended 2026-10-01, now a [FINDING]:* there is a **second** Eq. 4 violation, Table 10 KNN
+  (P .9630, R .9556 → F1 .9593; printed .9553), and across all 56 table rows these two are the only
+  ones at tolerance 0.0015 `[PAPER-ARITHMETIC]`. Separately, the CNN/ANN/MLP rows violate the
+  Eq. 1/3/5/6 *relationships*: no class prevalence reconciles their printed Accuracy with their
+  printed Precision (DEV-06 amendment).
 
 ## §5 Experimental Results — Tables 7–10
 
@@ -169,6 +206,9 @@ one-line mention in `docs/ARCHITECTURE.md`, not a DEV entry.
   decimal places is not plausible; the far more likely explanation is that one results block was
   reused across tables (copy-paste) rather than each deep model being retrained per dataset. This
   is the most serious data-integrity problem in the paper's results section (DEV-06).
+  *Amended 2026-10-01:* the rows are also internally impossible on their own terms — accuracy
+  implies prevalence p ≈ 0.992 / 0.994 / 1.000 (CNN/ANN/MLP) but precision implies
+  p ≈ 0.219 / 0.188 / 0.228 `[PAPER-ARITHMETIC]`.
 - **[FLAW]** **Table 10 (UNSW-NB15), Logistic Regression row: F1-score = 99.66%, identical to
   Recall = 99.66%.** Given Precision = 93.84% and Recall = 99.66%, Eq. 4 gives
   `F1 = 2·P·R/(P+R) = 2(93.84)(99.66)/(93.84+99.66) ≈ 96.66%`, not 99.66%. The listed value
@@ -191,6 +231,13 @@ one-line mention in `docs/ARCHITECTURE.md`, not a DEV entry.
   would at the true, heavily benign-skewed operating point. This is a standard and well-known
   pitfall of "balance-then-report-accuracy" IDS papers. `honest_mode` reports PR-AUC under the
   natural prior for exactly this reason (DEV-14).
+  *Amended 2026-10-01:* the test sets are not all ~50/50 — prevalence is .498 (CSE), .502
+  (CIC-IDS2017), **.463 (NSL-KDD), .555 (UNSW-NB15)** `[PAPER-ARITHMETIC]` (DEV-14 amendment).
+- **[FINDING]** *(added 2026-10-01)* **The paper's "AUC" is balanced accuracy on hard labels.**
+  The six legend values (Figs 12, 14, 18, 20, 22, 24) equal `(TPR+TNR)/2` from the matching
+  confusion matrices to 6 digits `[PAPER-ARITHMETIC]` (DEV-15). §4's description of a
+  threshold-swept ROC does not describe what was plotted. Hybrid recall exceeding both standalone
+  RF and XGB recall on all four datasets is weakly consistent with the OR rule of DEV-09.
 
 ## §5.1 Per-dataset discussion
 

@@ -17,12 +17,12 @@ Every module that implements a paper step carries a docstring reference. Keep th
 | Lines | Step | Implementation |
 |---|---|---|
 | 1–2 | Initialize `classifiers = [RandomForestClassifier(), XGBClassifier()]` | `HybridRFXGB.__init__()` constructs both base estimators with the hyperparameters below |
-| — | `Hyb_model = SimpleClassifierAggregator(classifiers, method='average')` | `HybridRFXGB` itself *is* the aggregator — soft-voting over `predict_proba`, per `docs/NOTATION.md` DEV-09 reading |
+| — | `Hyb_model = SimpleClassifierAggregator(classifiers, method='average')` | `HybridRFXGB` itself *is* the aggregator. **`paper_mode` default = combo's `predict()` behaviour:** hard-label mean of the two estimators thresholded at 0.5, i.e. an OR for two estimators `[SOURCE-READ combo 0.1.3]` (DEV-09 amendment). Soft voting over `predict_proba` is a documented variant (`aggregation="soft"`) |
 | — | `100 ← Number of Trees`, `1.0 ← Learning rate`, `4 ← Max depth` | `HYBRID_N_ESTIMATORS=100`, `HYBRID_XGB_LEARNING_RATE=1.0`, `HYBRID_MAX_DEPTH=4` module constants |
 | Input | `(traindata, testdata) ← splitdata(80:20)` | **contradicts prose's 70:30; we use 70:30** — `docs/DEVIATIONS.md` DEV-02 |
 | Input | `split ← BaggingBoosting(traindata)` | not a distinct call — `HybridRFXGB.fit()` fits both base learners on the same `traindata`, no further splitting |
 | Input | `Hyb_model.fit(traindata)` | `HybridRFXGB.fit(X_train, y_train)` |
-| Output | `test_predicted ← Hyb_model.predict(testdata)` | `HybridRFXGB.predict(X_test)` for hard labels, `.predict_proba(X_test)` for ROC/AUC |
+| Output | `test_predicted ← Hyb_model.predict(testdata)` | `HybridRFXGB.predict(X_test)` for hard labels (the paper's "AUC" is computed from these, DEV-15); `.predict_proba(X_test)` for the score-based ROC-AUC/PR-AUC reported in `honest_mode` only |
 | Output | `Score`, `confusion_matrix`, `precision`, `Recall`, `F1_score`, `Support` (`average='binary'`) | `eval.metrics.evaluate(y_test, y_pred, y_score) -> MetricsRow` — single call site, see `docs/NOTATION.md` |
 
 **Structural note.** Algorithm 1 is the only one of the "14 models" in Tables 7–10 that gets a

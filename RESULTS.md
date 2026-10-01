@@ -116,3 +116,4 @@ prose, dated to the paper's acceptance date (2023-06-26) since no other date app
 
 None yet. First `measured` line lands with M2 (`docs/ROADMAP.md`) once a dataset loader actually
 runs against downloaded data.
+2026-10-01 | detection/unsw-nb15 | knn | f1=0.9553 | paper_reported | — | DEV-07 second instance; Eq. 4 gives 0.9593

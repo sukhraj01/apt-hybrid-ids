@@ -4,66 +4,81 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M0 — scaffold, just completed ·
-**Sessions completed:** 1
+**Last updated:** 2026-10-01 · **Milestone:** M0 — scaffold, amended after session 2 ·
+**Sessions completed:** 2
 
 ---
 
 ## One-line status
 
-M0 is done: full documentation scaffold (`CLAUDE.md`, all seven `docs/` files, `README.md`,
-`PROJECT_STATE.md`, `RESULTS.md` pre-populated with every `paper_reported` number from Tables
-7–10, `sessions/_TEMPLATE.md`) and the empty `src/apt_ids/` package tree exist. **No
-implementation code has been written.** Nothing has been downloaded, run, or measured yet.
+M0 docs are done and were corrected in session 2 against four findings re-derived from the
+paper's own printed numbers and from combo's source (`docs/evidence/paper_arithmetic.py`, 81
+checks, must exit 0). **No implementation code exists.** Nothing downloaded, run, or measured.
 
----
+## What the docs now say that the M0 text did not (read `docs/DEVIATIONS.md` amendments)
+
+- **DEV-09 / DEV-15:** the paper's hybrid is combo's *hard-label* mean thresholded at 0.5 (an OR
+  for two estimators) `[SOURCE-READ]`, and its "AUC" is `(TPR+TNR)/2` on hard labels
+  `[PAPER-ARITHMETIC]`. `paper_mode` default = OR; soft voting is a variant; comparing both is a
+  candidate contribution.
+- **DEV-06 / DEV-07:** CNN/ANN/MLP rows are internally impossible; a second Eq. 4 error (UNSW KNN).
+- **DEV-02/03/10/16:** CSE Table 3 is exactly `round(0.002 × class total)` (M2 acceptance test);
+  CIC-IDS2017 is probably `frac 0.02` and NSL-KDD ≈ 40% of Train+∪Test+ (both partly `[RECALLED]`).
+- **DEV-14:** test sets are not all ~50/50 (NSL .463, UNSW .555).
 
 ## What is built
 
 | Layer | State | Notes |
 |---|---|---|
-| Documentation scaffold (`CLAUDE.md`, `docs/*`, `README.md`) | done | M0; internally cross-checked (NOTATION↔ALGORITHMS↔ARCHITECTURE module names agree; every DEVIATIONS.md ID cited from PAPER_NOTES.md) |
-| `PROJECT_STATE.md`, `RESULTS.md`, `sessions/_TEMPLATE.md` | done | `RESULTS.md` has 56 `paper_reported` rows (14 models × 4 datasets) plus DEV-06's duplicate-flag and DEV-07's error-flag rows |
-| Directory tree, `__init__.py`/`.gitkeep` placeholders | done | `src/apt_ids/{util,data,preprocess,balance,features,models,eval,bench}` all empty packages |
+| Documentation scaffold (`CLAUDE.md`, `docs/*`, `README.md`) | done, amended | `docs/ARCHITECTURE.md` has a known issue (below) |
+| `docs/evidence/paper_arithmetic.py` | done | stdlib; reads `RESULTS.md` `paper_reported` rows |
+| `PROJECT_STATE.md`, `RESULTS.md`, `sessions/` | done | `RESULTS.md`: 56 table rows + DL/F1 flag rows + UNSW-KNN F1 flag |
+| Directory tree, `__init__.py`/`.gitkeep` placeholders | done | all `src/apt_ids/*` empty packages |
 | `pyproject.toml`, `Makefile` | **not started** | M1 |
-| Everything in `src/apt_ids/` | **not started** | M1–M7, in dependency order per `docs/ROADMAP.md` |
-| Dataset download (`data/raw/`) | **not started** | no `make data` exists yet; nothing downloaded |
+| Everything in `src/apt_ids/` | **not started** | M1–M7 per `docs/ROADMAP.md` |
+| Dataset download (`data/raw/`) | **not started** | |
 
 ## Next task
 
-**Start M1 — project skeleton.** Write `pyproject.toml` (deps: `scikit-learn`, `xgboost`,
-`imbalanced-learn`, `shap`, `pandas`, `numpy`, `pyyaml`, `pytest`, `ruff`, `mypy`), a `Makefile`
-with `setup`/`test`/`lint` targets only, and `src/apt_ids/util/` (`config.py`, `logging.py`,
-`seeding.py`, `serialization.py`) with tests. Exit condition: `make setup && make test` passes
-with a real (not empty) test suite. See `docs/ROADMAP.md` M1 for the full checklist.
+Fix docs/ARCHITECTURE.md so honest_mode is implementable without violating the dependency
+direction (move splitting upstream of balance; scaler, correlation filter and MI selector
+fit on the training fold only), and clear the housekeeping list: M0 session stub; README
+CIC-IDS2017 URL typo (unb.ac.ca -> unb.ca); PAPER_NOTES tag tally (text has 18 GAP / 7 FLAW,
+summary says 14 / 8); DEV-08 wording (Dst Port is 2nd, not 1st, by SHAP on CSE-CIC-IDS2018);
+ALGORITHMS stage 4 says label-encode but Fig 8 shows Protocol_0 / Protocol_6, i.e. one-hot.
+
+(After that: M1 — `pyproject.toml`, `Makefile` with `setup`/`test`/`lint`, `src/apt_ids/util/`.)
 
 ## Blockers
 
-None for M1 (pure scaffolding/util work, no data dependency). **Will block M2**: none of the four
-datasets are downloaded yet. `make data` does not exist yet either (it lands with M2, per
-`docs/ROADMAP.md`) — the user will need to manually source CSE-CIC-IDS2018, CIC-IDS2017,
-NSL-KDD, and UNSW-NB15 (`README.md` "Datasets" section once written) since all four require
-accepting usage terms that cannot be automated.
+None for the next task or M1. **Will block M2**: no dataset is downloaded and `make data` does not
+exist; the user must source CSE-CIC-IDS2018, CIC-IDS2017, NSL-KDD, UNSW-NB15 manually (usage terms).
 
 ## Open questions
 
 | # | Question | Blocks | Resolve by |
 |---|---|---|---|
-| Q1 | What `frac` for CIC-IDS2017 best approximates Table 4's per-class counts, given the paper states no subsampling method (DEV-03)? | M2 exit | empirical search once the raw data is downloaded, documented in `docs/EXPERIMENTS.md` |
-| Q2 | Does `imbalanced-learn`'s current `SMOTETomek` default `k_neighbors=5` still reproduce a ~25,971/25,971 CSE-CIC-IDS2018 balance (Figure 7), or does it need tuning to land close? | M3 exit | measured once `balance/smote_tomek.py` exists |
-| Q3 | Is a from-scratch CNN/ANN/MLP architecture (DEV-05) expected by the instructor to be "reasonable defaults" or does it need its own justification section in the report? | M6 design, M8 report | ask the user/instructor before M6 if still open then |
+| Q1 | CIC-IDS2017 `frac`: leading hypothesis **0.02** (6 classes match via `[EXTERNAL]` counts, 9 `[RECALLED]`); NSL-KDD ≈ 40% of Train+∪Test+ (DEV-16, `[RECALLED]`) | M2 exit | confirm against the real files at M2 |
+| Q2 | Does imblearn's default `SMOTETomek` reproduce CSE's 25,971/25,971 from Table 3's 32,464 rows? | M3 exit | measured once `balance/smote_tomek.py` exists |
+| Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
+| Q4 | NSL-KDD (prevalence .463) and UNSW-NB15 (.555) test sets are ≥ 9σ off 0.5, so they were not balanced as described; UNSW Table 6 (61,472 + 19,488) cannot yield ≈ 23.6k positives. Why? | M2/M3 for those two datasets | open; no explanation offered, do not invent one |
+| Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics against the pinned version at M5 |
 
 ## Carried debt
 
-None yet — no code exists to accrue debt against.
+- `docs/ARCHITECTURE.md` honest_mode/dependency-direction issue and the housekeeping list in
+  "Next task".
+- `PAPER_NOTES.md` summary tag tally is stale (and session 2 added a few `[FINDING]` tags
+  without updating it — out of scope there, in scope next session).
 
 ## Risks
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| CIC-IDS2017's undocumented subsampling (DEV-03) means our `paper_mode` numbers for that dataset may diverge from Table 8 regardless of how correctly everything else is implemented | could look like an implementation bug when it is a paper gap | `docs/EXPERIMENTS.md` reports achieved-vs-paper counts explicitly; report (M8) states this up front |
-| No seed/version is given anywhere in the paper (`docs/PAPER_NOTES.md` §3) | any exact-number reproduction claim beyond "same trend, same ranking" is unfounded | CLAUDE.md §4b and `docs/EXPERIMENTS.md` state this as a known ceiling on reproducibility, not a bug to chase |
-| DEV-06's finding (identical DL rows across tables) is an inference from the published numbers, not confirmed by the paper's own authors | if wrong, we'd be flagging a real (if startling) finding as an error | stated as "most likely explanation," with the exact numbers quoted, in `docs/PAPER_NOTES.md` and `docs/DEVIATIONS.md` — falsifiable once our own from-scratch DL models are trained (M6) |
+| CIC-IDS2017/NSL-KDD/UNSW sampling is only a hypothesis (DEV-03/10/16, Q1/Q4) | `paper_mode` numbers for those datasets may not land on Tables 8–10 | `docs/EXPERIMENTS.md` reports achieved-vs-paper counts; CSE Table 3 is the only exact-match target |
+| No seed/version anywhere in the paper | exact-number claims beyond trend and ranking are unfounded | stated as a ceiling in CLAUDE.md §4b and `docs/EXPERIMENTS.md` |
+| Several amendments rest on `[RECALLED]` facts (sklearn `ceil` rule, imblearn Tomek default, dataset class counts) | a wrong recollection would propagate | each is tagged in place; verify at M1/M2 against pinned libraries and real files |
+| The `ceil(0.3n)` split assumption underlies DEV-10's n ranges | ranges shift if the split differed | stated as an assumption in DEV-02/DEV-10 |
 
 ---
 
@@ -92,7 +107,7 @@ project is complex enough to need it. Pruning it is part of the task, not cleanu
 | `docs/ROADMAP.md` | the plan, M0–M11, checkboxes | ticked, rarely restructured |
 | `RESULTS.md` | every benchmark ever run, one line each | append-only |
 | `sessions/` | what happened in each session | append-only, one file per session |
-| `docs/DEVIATIONS.md` | departures from the paper | append-only |
+| `docs/DEVIATIONS.md` | departures from the paper | append-only (amendments added under the original) |
 | `docs/PAPER_NOTES.md` | the GAP/FLAW/FINDING inventory | stable; findings filled in as measured |
 | `CLAUDE.md` | how to work here | near-stable |
 
