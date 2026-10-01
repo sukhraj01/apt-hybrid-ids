@@ -117,3 +117,8 @@ prose, dated to the paper's acceptance date (2023-06-26) since no other date app
 None yet. First `measured` line lands with M2 (`docs/ROADMAP.md`) once a dataset loader actually
 runs against downloaded data.
 2026-10-01 | detection/unsw-nb15 | knn | f1=0.9553 | paper_reported | — | DEV-07 second instance; Eq. 4 gives 0.9593
+2026-10-01 | data/nsl-kdd | D0 per-category counts Train+/Test+ vs recalled | cells_equal=10/10 | measured | data_nsl_kdd_9a5aae96ebc45771 | DEV-16 recall confirmed; S0 N_c 77054/53385/14077/3749/252
+2026-10-01 | data/nsl-kdd | D1 round-half-up(0.4*N_c) vs Table 5 | verdict=NOT-EXACT diff_normal=+1 diff_dos=0 diff_probe=+1 diff_r2l=0 diff_u2r=0 | measured | data_nsl_kdd_9a5aae96ebc45771 | 30822/21354/5631/1500/101 vs 30821/21354/5630/1500/101
+2026-10-01 | data/nsl-kdd | D2 H40 grid f in [0.30,0.50] step 0.0001, tol 1 | verdict=SUPPORTED F=[0.4,0.4] exact_f=none | measured | data_nsl_kdd_9a5aae96ebc45771 | F is the single grid point 0.4
+2026-10-01 | data/nsl-kdd | D3 V1 dedupe then sample f=0.4, seeds 0-19 | verdict=REFUTED hits=0/20 n=59164 share=0.4796 | measured | data_nsl_kdd_9a5aae96ebc45771 | target n 57771-57773; counts seed-independent
+2026-10-01 | data/nsl-kdd | D3 V2 sample f=0.4 then dedupe, seeds 0-19 | verdict=REFUTED hits=0/20 n=59303-59326 share=0.4805-0.4806 | measured | data_nsl_kdd_9a5aae96ebc45771 | target n 57771-57773

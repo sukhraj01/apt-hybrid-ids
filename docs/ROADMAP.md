@@ -46,6 +46,10 @@ PAPER_NOTES.md; every EXPERIMENTS.md number has a RESULTS.md line). **Met.**
       the `02-20-2018.csv`-only column drop (§3.2)
 - [ ] `data/cic_ids2017.py` — DEV-03's best-effort subsampling, achieved-vs-Table-4 counts logged
 - [ ] `data/nsl_kdd.py`, `data/unsw_nb15.py`
+  - [x] M2a — NSL-KDD loader, stratified sampler, pre-registered checks D0-D3 (session 09)
+  - [ ] M2b — UNSW-NB15: official page check, acquisition under §2b rules 5-6, loader
+  - [ ] M2c — CIC-IDS2017 acquisition and loader (DEV-03, Q1)
+  - [ ] M2d — CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test
 - [ ] All four loaders share one return contract (`docs/ARCHITECTURE.md` §data)
 - [ ] Tests: schema per dataset, achieved sample counts vs. Tables 2–6, natural positive rate
       computed and logged for every dataset (feeds DEV-14 later)
@@ -59,7 +63,7 @@ divergence.
 ## M3 — Preprocessing + balancing `[ ]`
 
 - [ ] `preprocess/cleaning.py`, `preprocess/labels.py`, `preprocess/scaling.py`
-- [ ] `balance/smote_tomek.py` — both `paper_mode` and `honest_mode` (DEV-01)
+- [ ] `balance/smote_tomek.py` — `fit_resample` only, no `mode` parameter; the `paper_mode`/`honest_mode` run order lives in `bench/harness.py` (DEV-01, ARCHITECTURE D3)
 - [ ] `split/splitters.py` — `paper_mode_split` (DEV-02), `honest_mode_folds` (DEV-13)
 - [ ] Tests: binary-label aggregation correctness, `paper_mode` balance-before-split order is
       verifiably different data from `honest_mode`'s balance-after-split, CSE-CIC-IDS2018's

@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 done; NSL-KDD acquired (session 8) · **Sessions completed:** 8
+**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD loader + checks, session 9) · **Sessions completed:** 9
 
 ---
 
@@ -14,7 +14,8 @@ M0 docs are done and the M1 skeleton exists: `make setup`, `make test`, `make li
 `src/apt_ids/util/` (config, logging, seeding, serialization) is implemented and tested; versions
 are pinned in `constraints.txt` (resolved versions: see the session-04 file). Two library
 behaviours the docs only recalled are now `[VERIFIED]` by `tests/unit/test_library_assumptions.py`.
-No dataset code, nothing benchmarked; NSL-KDD raw files are acquired and `[VERIFIED-DATA]` (session 8). `.git` is verified intact (fsck clean, no lock
+NSL-KDD raw files are acquired and `[VERIFIED-DATA]` (session 8); its loader, the stratified sampler
+and pre-registered data checks D0-D3 exist and ran (session 9). `.git` is verified intact (fsck clean, no lock
 files); `CLAUDE.md` §2b now holds the owner's working agreement (scoped prompts, read-only planning
 chats, no workarounds, record anomalies first, decision rights, data provenance rule) and §4 step 4 requires a tree/lock check recorded
 at every session start.
@@ -47,15 +48,20 @@ at every session start.
 | `pyproject.toml`, `Makefile`, `constraints.txt` | done (M1) | targets: `setup`, `test`, `lint` only; Python 3.14 venv resolved cleanly incl. shap/xgboost |
 | `src/apt_ids/util/` | done (M1) | `ConfigError`, `RunConfig`/`DatasetConfig` (no field without a docs source), idempotent logging, `set_seed`, `canonical_json`/`config_hash` with a golden-hash test |
 | `tests/unit/` | done (M1) | util tests, ML-stack smoke, library-assumption pins |
-| Every other `src/apt_ids/*` package | **not started** | empty packages; M2-M7 per `docs/ROADMAP.md` |
-| `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). Other 3 datasets: unacquired, official pages unchecked |
+| `src/apt_ids/data/` | NSL-KDD done (M2a) | `LoadedDataset` (frame, label/category columns, natural prior), `LoaderError`, `stratified_sample` (round-half-up, seed-independent counts), `nsl_kdd.load`; DEV-18. Other 3 loaders not started |
+| `docs/evidence/data_nsl_kdd.py` | done, ran once | D0-D3 pre-registered in commit 14cffb7, sidecar `results/logs/data_nsl_kdd_9a5aae96ebc45771.json`; 94 unit tests + 1 `data`-marked structure test (`tests/integration/`, run with `pytest tests/integration -m data`) |
+| Every other `src/apt_ids/*` package | **not started** | empty packages; M2b-M7 per `docs/ROADMAP.md` |
+| `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). `[VERIFIED-DATA]` class counts (session 9) equal the recalled ones. origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). Other 3 datasets: unacquired, official pages unchecked |
 
 ## Next task
 
-M2a — NSL-KDD only: `data/nsl_kdd.py` with the shared loader return contract (ARCHITECTURE
-§data), unit tests on a tiny synthetic fixture, and a verification script that checks DEV-16
-(about 40% of Train+ union Test+) and the Q4 H-nobalance cleaning test against the real files in
-`data/raw/nsl_kdd/`. Session file: `sessions/2026-10-01-09-m2a-nsl-kdd.md` (or next free number).
+M2b: UNSW-NB15. Check its official page first and acquire the data under `CLAUDE.md` §2b rules 5
+and 6 (official host if available; otherwise licence recorded, >= 2 independent byte-identical
+copies, provenance JSON with `origin_status`, integrity script). Then its loader under
+`src/apt_ids/data/` using `LoadedDataset`/`stratified_sample`, with the Q4 UNSW test
+(`n` in [42,601, 42,603], no balancing) written as a pre-registered criterion before any count is
+computed. Session file: next free number after 09. If the official page is down and no second
+independent copy exists, stop with a report (rule 5e) rather than substituting a look-alike.
 
 Working ada host (acquisition is fast there, slow from the Mac): `ssh -o BatchMode=yes
 -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`. Ada files quota is 3000 files.
@@ -68,16 +74,19 @@ None. (Before acquiring the other three datasets, check their official pages fir
 
 | # | Question | Blocks | Resolve by |
 |---|---|---|---|
-| Q1 | CIC-IDS2017 `frac`: leading hypothesis **0.02** (6 classes match via `[EXTERNAL]` counts, 9 `[RECALLED]`); NSL-KDD ~ 40% of Train+ u Test+ (DEV-16, `[RECALLED]`) | M2 exit | confirm against the real files at M2 |
+| Q1 | CIC-IDS2017 `frac`: leading hypothesis **0.02** (6 classes match via `[EXTERNAL]` counts, 9 `[RECALLED]`). NSL-KDD part **closed narrowly**: 0.4 of Train+ u Test+ is within 1 row of Table 5 in every class but exact in only 3 of 5 (normal +1, Probe +1 under round-half-up); F = {0.4} on the 0.0001 grid, no exact f (DEV-16 Amendment 2) | M2 exit | CIC-IDS2017 at M2c |
 | Q2 | Does imblearn's default `SMOTETomek`, run on the **cleaned** CSE counts (S2, not Table 3), give two equal classes near 25,971? Equal is now `[VERIFIED]` on synthetic data; the exact count is unknown | M3 exit | measured once `balance/smote_tomek.py` exists |
 | Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
-| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` **H-nobalance**: their final `n` is just the deduplicated size, no balancing. **M2 test:** apply the paper's cleaning to the real data, no resampling; NSL `n` in [57,771, 57,773] and UNSW `n` in [42,601, 42,603] supports it, otherwise rejected (DEV-10 Amendment 2) | M2/M3 for those two datasets | open; do not invent another explanation |
+| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` **H-nobalance** (final `n` = deduplicated size, no balancing). **NSL-KDD part REFUTED** (session 9, pre-registered): dedupe + 40% sampling gives n = 59,164 (V1) / 59,303-59,326 (V2), not 57,771-57,773; the .463 prevalence anomaly stays unexplained. **UNSW test (n in [42,601, 42,603]) still open** (DEV-10 Amendment 2, DEV-16 Amendment 2) | M2b for UNSW | pre-register and run at M2b; do not invent another explanation for NSL |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics at M5 |
 
 ## Carried debt
 
-- `docs/ROADMAP.md` M3 line "`balance/smote_tomek.py` — both `paper_mode` and `honest_mode`" is
-  stale after D3 (balance has no mode). Fix when M3 starts.
+- `RESULTS.md` still carries the prose line "None yet. First `measured` line lands with M2..." under
+  "Measured (ours)"; it is stale but left because that file is append-only. Fix in a session that
+  says so.
+- `docs/ARCHITECTURE.md` `data/` section still says loaders return a tuple; the code returns the
+  `LoadedDataset` dataclass (same three fields plus `category_column`). Fix when the second loader lands.
 - Run-log writer and `environment_info()` (library versions per run, promised by EXPERIMENTS.md)
   are not built; add at M2/M7.
 - Unfixed noise: shap emits `PendingDeprecationWarning`s on import (matplotlib colormap API); harmless.

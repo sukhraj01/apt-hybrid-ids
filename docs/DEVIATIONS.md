@@ -391,6 +391,25 @@ set, not from the withdrawn official download (provenance and `origin_status` in
 recalled totals: KDDTrain+ 125,973 and KDDTest+ 22,544 (sum 148,517); class counts are still
 unmeasured (M2a).
 
+**Amendment 2 (session 09, `[VERIFIED-DATA]`; sidecar `results/logs/data_nsl_kdd_9a5aae96ebc45771.json`,
+criteria pre-registered in commit 14cffb7 before any count was computed; `[PDF-CHECKED]` Table 5 =
+30,821 / 21,354 / 5,630 / 1,500 / 101, identical to the values quoted above):**
+- **D0, recall confirmed.** All 10 recalled cells equal the data (Train+ 67,343 / 45,927 / 11,656 /
+  995 / 52; Test+ 9,711 / 7,458 / 2,421 / 2,754 / 200 for normal/DoS/Probe/R2L/U2R), so the combined
+  `[RECALLED]` counts 77,054 / 53,385 / 14,077 / 3,749 / 252 are now `[VERIFIED-DATA]`. This
+  also audits the label mapping of DEV-18 (see the disputed labels there).
+- **D1, NOT-EXACT.** With round-half-up, `round(0.4 N_c)` = 30,822 / 21,354 / 5,631 / 1,500 / 101,
+  i.e. normal +1 and Probe +1 against Table 5. The "rounding is not uniform" remark above is
+  confirmed: truncation would hit normal, DoS and Probe, but would give R2L 1,499 and U2R 100.
+- **D2, H40 SUPPORTED, but narrowly.** On the grid f in [0.30, 0.50] step 0.0001, F (every class
+  within 1 row of Table 5) is the single point {0.4}; no f gives an exact match.
+- **D3, H-nobalance REFUTED for both variants (Q4, NSL-KDD part).** Deduplicating S0 on the 41
+  features plus the label removes 610 rows (148,517 to 147,907). V1 (dedupe, then sample at 0.4)
+  gives n = 59,164 for all 20 seeds, share .4796; V2 (sample, then dedupe) gives n = 59,303 to
+  59,326, share .4805 to .4806. The target was n in [57,771, 57,773] and share .4634 +- .01:
+  0/20 hits each. The prevalence anomaly (.463) is therefore **not** explained by this cleaning.
+  No other variant was tried (pre-registered rule).
+
 ---
 
 ### DEV-17 · FILL · Where `paper_mode` fits selection and scaling
@@ -407,3 +426,48 @@ order is in `docs/ARCHITECTURE.md` D4.
 our `paper_mode` is slightly *less* leaky than the original, and feature rankings (Target 5) may
 shift a little; this is unknowable from the paper and is stated as such wherever those rankings
 are compared.
+
+---
+
+### DEV-18 · FILL · NSL-KDD schema, category mapping, rounding rule, concatenation
+**Paper:** says only that NSL-KDD has "42 features ... with a class label" and gives Table 5 class
+counts (`docs/PAPER_NOTES.md` §3 [GAP]); it names no files, no category mapping, no sampler.
+**Ours (`src/apt_ids/data/nsl_kdd.py`, `sampling.py`):**
+- **Schema.** Each file line has exactly 43 comma-separated fields: the 41 standard KDD feature
+  names, `label`, `difficulty`. `difficulty` is dropped on load (it is an annotation by the
+  dataset authors, not a flow feature). The raw `label` string is kept as `attack_type`;
+  `attack_category` in {normal, DoS, Probe, R2L, U2R} is added; the binary `label` (0 = normal,
+  1 = any attack) is the paper's label. The category is used only for stratification and
+  reporting, never as the label. So "42" in the paper is read as 41 features + label.
+- **Concatenation.** `KDDTrain+` then `KDDTest+`, plain concatenation with a fresh index: no
+  set-union, no provenance column. (Duplicates between and within the files are left in at
+  S0; removing them is a cleaning step, S2.)
+- **Rounding rule.** `stratified_sample` takes exactly `round_half_up(frac, N_c)` rows per class,
+  computed in exact decimal arithmetic (`floor(frac * N_c + 1/2)`, `frac` read as its shortest
+  decimal), not Python's round-half-to-even. Counts depend only on `frac` and `N_c`, never on the
+  seed. Classes rounding to 0 are dropped and reported. Whether the paper rounded, floored or
+  did something else is unknown (see the DEV-16 amendment, D1).
+- **Mapping (`[RECALLED]`, built from public documentation, fixed before any count was seen).**
+  Label set actually present: 22 labels in Train+ (21 attacks), 38 in Test+ (37 attacks), 40 in
+  the union (39 attacks). Sources: **A** = github.com/thinline72/nsl-kdd README; **B** = the text of
+  arXiv:2112.02080 ("Improving the Reliability of Network Intrusion
+  Detection Systems through Dataset Integration"), R2L/U2R lists; **C** = the `attack_types`
+  dict in github.com/kahramankostas/Multi-class-attack-detection-on-NSL-KDD-dataset-using-TabTransformer.
+  The 21 Train+ attacks are categorised identically in A and C (and are the standard KDD Cup 99
+  list). The 17 Test+-only labels:
+
+  | Category | Test+-only labels | Sources |
+  |---|---|---|
+  | DoS | apache2, mailbomb, processtable, udpstorm | A, C |
+  | Probe | mscan, saint | A, C |
+  | R2L | named, sendmail, snmpguess, xlock, xsnoop | A, B, C |
+  | R2L (disputed) | snmpgetattack, worm | A, B say R2L; C says DoS |
+  | U2R | ps, sqlattack, xterm, httptunnel | A, B, C (a web search snippet from another paper also lists httptunnel under R2L; ignored) |
+
+  Decision: A and B (two sources) over C, fixed before the data were counted. **Post-hoc audit
+  (D0):** the data have snmpgetattack = 178 and worm = 2 in Test+; our mapping reproduces the
+  recalled Test+ R2L = 2,754 and DoS = 7,458, whereas C's mapping would give R2L 2,574 and DoS
+  7,638. This is consistent with A/B but is not independent proof, since the recalled counts
+  are themselves a recollection of published tallies.
+**Impact on reproduction:** the category enters only stratified sampling at S1 and reporting. The
+binary label is unaffected by any of the mapping choices above (all are attacks).

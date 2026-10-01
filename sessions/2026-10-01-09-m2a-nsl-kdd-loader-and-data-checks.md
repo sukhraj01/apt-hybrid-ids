@@ -167,27 +167,58 @@ This text is also the docstring of `docs/evidence/data_nsl_kdd.py`.
 ---
 
 ## What was done
-*(filled at the end)*
+
+- `src/apt_ids/data/contract.py`, `sampling.py`, `nsl_kdd.py` (new); `tests/unit/test_sampling.py`, `tests/unit/test_nsl_kdd.py`, `tests/integration/test_nsl_kdd_real.py` (new); `pyproject.toml` (`data` marker registered). AI-generated.
+- `docs/evidence/data_nsl_kdd.py` (pre-registered, committed unrun as 14cffb7, then run once). AI-generated.
+- `docs/DEVIATIONS.md`: DEV-18 added; DEV-16 Amendment 2. `RESULTS.md`: 5 `measured` lines. `docs/ROADMAP.md`: M2a-M2d sub-lines, M2a ticked, M3 `balance` line fixed. `PROJECT_STATE.md` rewritten (134 lines).
+- Files touched for small doc fixes: ROADMAP (M3 balance line, see decisions); PROJECT_STATE carried-debt list.
 
 ## Findings
-*(filled at the end)*
+
+1. **D0:** all 10 recalled per-category cells equal the data; the recalled combined counts are now `[VERIFIED-DATA]`.
+2. **D1 NOT-EXACT:** round-half-up of 0.4 x N_c gives normal 30,822 (Table 5: 30,821) and Probe 5,631 (5,630); DoS, R2L, U2R exact.
+3. **D2 H40 SUPPORTED, narrowly:** F is the single grid point 0.4; no f in [0.30, 0.50] matches exactly.
+4. **D3 REFUTED (both variants):** 610 duplicate rows in S0 (rule: 41 features + raw label string, keep first); V1 n = 59,164 (all seeds, as expected), share .4796; V2 n = 59,303-59,326, share .4805-.4806. Target n 57,771-57,773, share .4634 +- .01. Observation only (no hypothesis added): the V1/V2 totals are close to, but not equal to, Table 5's total 59,406.
+5. **Mapping sources disagree** on `worm` and `snmpgetattack` (R2L in two sources, DoS in a third); recorded in DEV-18 with the decision and the post-hoc D0 audit.
+6. **Dead ends / slips:** a first tuple-vs-list mypy error and a wrong label-count assumption (38 vs 40, my miscount) were caught by lint/tests and fixed; I briefly wrote an unverified author name for a source into DEV-18 and removed it before committing. The integrity-script re-run in pre-flight changed a tracked timestamp, reverted. Two arXiv PDFs came back as binary through WebFetch; read via `pdftotext` instead.
+7. `RESULTS.md` carries a stale prose line ("None yet...") that was left because the file is append-only (carried debt).
 
 ## Numbers
-*(filled at the end)*
+
+All appended to `RESULTS.md` under run id `data_nsl_kdd_9a5aae96ebc45771`. Tests: 94 unit tests pass (all 94 at the final run), 1 `data` structure test passes on the real files (run once for real: `pytest tests/integration -m data`, 1 passed; it asserts columns, category set, row count 148,517, no per-class counts). `make lint` and `make test` clean.
 
 ## Deviations opened or changed
-*(filled at the end)*
+
+DEV-18 (new): NSL-KDD schema, mapping with sources, rounding rule, concatenation. DEV-16: Amendment 2 with D0-D3.
+
+## Decisions made under decision rights (CLAUDE.md §2b rule 5)
+
+- `LoadedDataset` is a frozen dataclass per the prompt; ARCHITECTURE says a tuple `(DataFrame, label_column, natural_positive_rate)`. The dataclass carries those three plus `category_column`; ARCHITECTURE was not edited (listed as carried debt).
+- Raw string label renamed `attack_type`; `label` is the binary column (the contract's `label_column`). D3 dedupe key uses `attack_type`.
+- Seeding: `stratified_sample` calls `set_seed(seed)` (validation + global state) and draws with a local `np.random.default_rng(seed)`.
+- Rounding rule: round-half-up on exact decimals, not half-to-even.
+- Mapping: sources A and B over C for `worm`/`snmpgetattack`, decided before any count; `httptunnel` U2R.
+- The real-data test lives in `tests/integration/` (outside `testpaths`), selected by the `data` marker.
+- ROADMAP M3 `balance` line fixed as requested; M2b-M2d are my wording for the remaining loaders (UNSW, CIC-IDS2017, CSE-CIC-IDS2018).
+- Reverted the timestamp-only change to the tracked integrity sidecar.
 
 ---
 
 ## Handover
-*(filled at the end)*
+
+**State after:** NSL-KDD loader and stratified sampler exist and are tested; D0-D3 measured; DEV-16/18 updated; H-nobalance refuted for NSL-KDD.
+
+**Next task:** M2b: acquire UNSW-NB15 (official page first, §2b rules 5-6), then write its loader and pre-register the UNSW H-nobalance test (n in [42,601, 42,603]) before computing any count.
+
+**New blockers:** none.
+
+**Questions opened / closed:** Q1 NSL part closed (narrowly); Q4 NSL part refuted, UNSW part open.
 
 ## Checklist
 
-- [ ] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
-- [ ] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines
-- [ ] `RESULTS.md` appended, one line per run
-- [ ] `docs/ROADMAP.md` boxes ticked
-- [ ] `docs/DEVIATIONS.md` updated if the paper was departed from
-- [ ] Committed, message explains *why*
+- [x] Start-of-session tree and .git lock check recorded; one side effect (integrity sidecar timestamp) recorded and reverted
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines (134)
+- [x] `RESULTS.md` appended, one line per criterion outcome
+- [x] `docs/ROADMAP.md` boxes ticked (M2a)
+- [x] `docs/DEVIATIONS.md` updated (DEV-16 Amendment 2, DEV-18)
+- [x] Committed, message explains *why*
