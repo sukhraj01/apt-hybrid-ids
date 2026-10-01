@@ -113,4 +113,53 @@ This text is also the docstring of `docs/evidence/data_nsl_kdd_perfile.py`.
 
 ## What was done
 
-*(filled at the end of the session)*
+- `docs/evidence/data_nsl_kdd_perfile.py` (new, pre-registered, committed unrun as 7cedbdf, then run once). Reuses `read_nsl_kdd_file` (via `apt_ids.data.nsl_kdd`) and the helpers/constants/dedupe rule of `data_nsl_kdd.py` by import. AI-generated.
+- `results/logs/data_nsl_kdd_perfile_ed44a12351a2742b.json` (sidecar). `RESULTS.md`: 4 `measured` lines (E1, E2, E3 W1, E3 W2).
+- `docs/DEVIATIONS.md`: DEV-16 Amendment 3 (POST-HOC), DEV-18 Amendment (per-file S1, open design item). `docs/PAPER_NOTES.md`: NSL-KDD paragraph under §3 [GAP] updated. `docs/ARCHITECTURE.md`: `data/` loader contract aligned. `docs/ROADMAP.md`: M2a line, M2c prediction note. `PROJECT_STATE.md` rewritten (Sessions 10). All AI-generated.
+
+## Findings
+
+1. **E1 EXACT.** Per-file round-half-up(0.4 n): Train+ 26,937 / 18,371 / 4,662 / 398 / 21; Test+ 3,884 / 2,983 / 968 / 1,102 / 80; sums 30,821 / 21,354 / 5,630 / 1,500 / 101 = Table 5, total 59,406. The prompt's hand arithmetic is confirmed.
+2. **E2:** scope global matches for no f under any rounding. Scope per-file matches only at f = 0.4, under half-up **and half-even**; floor/ceil: none. So the prompt's question "is (per-file, half-up, 0.4) the only exact match in per-file scope" has the answer **no**, but only because half-even coincides (4n/10 cannot be a .5 tie). The data cannot separate the two rules.
+3. **E3:** neither file has an internal duplicate (0 removed from each), so all 610 D3 duplicates are cross-file. W1 n = 59,406 (all seeds), share .4812; W2 n = 59,292-59,330, share .4804-.4807. Residuals against n 57,771-57,773 / share .4634: +1,633 rows and +.0178 (W1), +1,519 to +1,557 rows and +.0170 to +.0173 (W2). Unexplained; carried to M3 as H-ST.
+4. Consequence worth noting: Table 5 equals the pre-cleaning, pre-balancing S1 sample, so the paper's cleaning/balancing, not its sampling, produces the n window.
+5. The rule is POST-HOC: derived after D1 failed. A fit that is exact on 5 integers for one parameter value is suggestive, not confirmation (global scope missed by 1 in two classes; the per-file rule has no free parameter beyond f = 0.4, but I cannot rule out coincidence). Confirmation is the M2c prediction.
+6. **Dead ends / slips:** none in the analysis. ruff flagged line length in my docstring and the `T201` print rule; the evidence scripts print by design and are outside `make lint` scope (`src tests`), so I fixed only length/format. Re-running the integrity script in pre-flight again touched a tracked timestamp, reverted.
+
+## Numbers
+
+All in `RESULTS.md` under run id `data_nsl_kdd_perfile_ed44a12351a2742b` (4 lines).
+
+## Deviations opened or changed
+
+DEV-16 Amendment 3 (E1-E3, POST-HOC). DEV-18 Amendment (per-file S1 conditional; open design item, loader untouched).
+
+## Decisions made under decision rights (CLAUDE.md §2b rule 5)
+
+- "F3c"/"F4" labels do not exist in `docs/PAPER_NOTES.md`; I updated the NSL-KDD paragraph under §3 [GAP] (the content meant) and used "n window of PAPER_NOTES §3.2" in DEVIATIONS instead of inventing the labels.
+- E3 residual reported as distance to the nearest bound of the n window, per seed, plus at the mean n.
+- E2 uses exact integer arithmetic for the four roundings and asserts agreement with `round_half_up` for half-up over the whole grid.
+- Sidecar also records the SHA-256 of `data_nsl_kdd.py` (helper reused by import) besides the script's own, which the name hash uses.
+- Open design item (per-file marker in the loader) recorded as new Q6 in PROJECT_STATE, not decided.
+- Doc hygiene: ARCHITECTURE `data/` contract aligned (dataclass, `LoaderError`, column convention, shared sampler, open note); stale "None yet" prose removed from RESULTS.md (result lines untouched); the two matching carried-debt items removed from PROJECT_STATE; ROADMAP gained the M2c prediction line.
+
+---
+
+## Handover
+
+**State after:** Table 5 for NSL-KDD is reproduced exactly by a post-hoc per-file rule; H-nobalance is refuted for NSL-KDD; H-ST (SMOTETomek explains the n/share gap) is open for M3.
+
+**Next task:** Session "UNSW-NB15 acquisition" (M2b first half): check the official UNSW page, acquire under CLAUDE.md §2b rules 5-6; the planner supplies the prompt. Planner must also decide Q6 (loader per-file marker) before the UNSW loader.
+
+**New blockers:** none.
+
+**Questions opened / closed:** Q1 NSL part closed (post-hoc rule, M2c confirmation pending); Q4 NSL part refuted, H-ST opened, UNSW part open; Q6 opened.
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; one side effect (integrity sidecar timestamp) recorded and reverted
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines (132)
+- [x] `RESULTS.md` appended, one line per run
+- [x] `docs/ROADMAP.md` boxes ticked
+- [x] `docs/DEVIATIONS.md` updated
+- [x] Committed, message explains *why*

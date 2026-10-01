@@ -114,11 +114,13 @@ prose, dated to the paper's acceptance date (2023-06-26) since no other date app
 
 ## Measured (ours)
 
-None yet. First `measured` line lands with M2 (`docs/ROADMAP.md`) once a dataset loader actually
-runs against downloaded data.
 2026-10-01 | detection/unsw-nb15 | knn | f1=0.9553 | paper_reported | — | DEV-07 second instance; Eq. 4 gives 0.9593
 2026-10-01 | data/nsl-kdd | D0 per-category counts Train+/Test+ vs recalled | cells_equal=10/10 | measured | data_nsl_kdd_9a5aae96ebc45771 | DEV-16 recall confirmed; S0 N_c 77054/53385/14077/3749/252
 2026-10-01 | data/nsl-kdd | D1 round-half-up(0.4*N_c) vs Table 5 | verdict=NOT-EXACT diff_normal=+1 diff_dos=0 diff_probe=+1 diff_r2l=0 diff_u2r=0 | measured | data_nsl_kdd_9a5aae96ebc45771 | 30822/21354/5631/1500/101 vs 30821/21354/5630/1500/101
 2026-10-01 | data/nsl-kdd | D2 H40 grid f in [0.30,0.50] step 0.0001, tol 1 | verdict=SUPPORTED F=[0.4,0.4] exact_f=none | measured | data_nsl_kdd_9a5aae96ebc45771 | F is the single grid point 0.4
 2026-10-01 | data/nsl-kdd | D3 V1 dedupe then sample f=0.4, seeds 0-19 | verdict=REFUTED hits=0/20 n=59164 share=0.4796 | measured | data_nsl_kdd_9a5aae96ebc45771 | target n 57771-57773; counts seed-independent
 2026-10-01 | data/nsl-kdd | D3 V2 sample f=0.4 then dedupe, seeds 0-19 | verdict=REFUTED hits=0/20 n=59303-59326 share=0.4805-0.4806 | measured | data_nsl_kdd_9a5aae96ebc45771 | target n 57771-57773
+2026-10-01 | data/nsl-kdd | E1 per-file rule: sum over Train+/Test+ of round-half-up(0.4*n_file_c) vs Table 5 (POST-HOC) | verdict=EXACT diff_normal=0 diff_dos=0 diff_probe=0 diff_r2l=0 diff_u2r=0 | measured | data_nsl_kdd_perfile_ed44a12351a2742b | 30821/21354/5630/1500/101, total 59406
+2026-10-01 | data/nsl-kdd | E2 f grid [0.30,0.50] step 0.0001 x 4 roundings x 2 scopes (POST-HOC) | exact_matches=per-file/half-up f=0.4, per-file/half-even f=0.4, global none | measured | data_nsl_kdd_perfile_ed44a12351a2742b | per-file/half-up/0.4 not the only match (half-even ties never occur at 0.4)
+2026-10-01 | data/nsl-kdd | E3 W1 per-file dedupe then per-file sample f=0.4, seeds 0-19 | n=59406 share=0.4812 n_residual=1633 share_residual=+0.0178 | measured | data_nsl_kdd_perfile_ed44a12351a2742b | within-file dedupe removed 0 rows; target n 57771-57773 share 0.4634; gap carried to M3 (H-ST)
+2026-10-01 | data/nsl-kdd | E3 W2 per-file sample f=0.4 then dedupe over concatenation, seeds 0-19 | n=59292-59330 share=0.4804-0.4807 n_residual=1519-1557 share_residual=+0.0170..+0.0173 | measured | data_nsl_kdd_perfile_ed44a12351a2742b | target n 57771-57773 share 0.4634; gap carried to M3 (H-ST)

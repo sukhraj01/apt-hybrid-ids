@@ -88,8 +88,14 @@ since it is the paper grading itself on criteria it does not fully meet either.
   (80,960) is close to the commonly used UNSW-NB15 combined train+test CSVs (175,341+82,332 is
   too large; 82,332 alone is close but not exact) — we cannot pin this without re-deriving it
   ourselves (DEV-10).
-  *Amended 2026-10-01:* NSL-KDD's Table 5 ≈ 40% of `KDDTrain+ ∪ KDDTest+` is a `[RECALLED]`
-  hypothesis (DEV-16). UNSW-NB15's Table 6 (61,472 attack + 19,488 normal) is **inconsistent with
+  *Amended 2026-10-01 (session 10, POST-HOC):* NSL-KDD's Table 5 is reproduced **exactly**
+  (all five categories, total 59,406) by round-half-up(0.4 × n) applied to `KDDTrain+` and
+  `KDDTest+` **separately** and summed; applied to their concatenation it is off by 1 in normal and
+  Probe `[VERIFIED-DATA]` (DEV-16 Amendments 2-3, DEV-18 Amendment). The rule was derived after the
+  global test failed, so it stays exploratory until confirmed on CIC-IDS2017 per-day files (M2c).
+  Table 5 is therefore a pre-cleaning, pre-balancing S1 count; the n window below is not
+  explained by it (hypothesis H-ST, M3). Earlier text: NSL-KDD's Table 5 ≈ 40% of
+  `KDDTrain+ ∪ KDDTest+` was a `[RECALLED]` hypothesis (DEV-16). UNSW-NB15's Table 6 (61,472 attack + 19,488 normal) is **inconsistent with
   the hybrid test matrix**: ≈ 23.6k positives are implied post-balancing `[PAPER-ARITHMETIC]`.
   *(Amended 2026-10-01, session 4: the earlier clause saying SMOTETomek cannot produce that from
   a 61,472-row majority is withdrawn — Table 6 is a pre-cleaning count, and deduplication could

@@ -144,9 +144,17 @@ extension (`docs/ROADMAP.md`, stretch), not implemented.
 | `unsw_nb15.py` | loads UNSW-NB15's standard `UNSW_NB15_training-set.csv`/`UNSW_NB15_testing-set.csv` (49 columns incl. `id`/`label`/`attack_cat`) |
 
 **Design decision (fills `docs/PAPER_NOTES.md` §3 [GAP]s on dataset schema ambiguity).** Every
-loader returns the same contract: `(DataFrame, label_column: str, natural_positive_rate: float)`.
+loader returns the same contract, the frozen dataclass `data.contract.LoadedDataset(frame,
+label_column, category_column, natural_positive_rate)`, and raises `data.contract.LoaderError` on
+malformed input. Column convention (as implemented for NSL-KDD, DEV-18): `label` is the binary
+target (0 = normal, 1 = any attack), `attack_type` the raw attack-type string, `attack_category`
+the coarse category used only for stratification and reporting, never as the label.
 `natural_positive_rate` is computed from the loaded data itself, not assumed from the paper —
-this is what `honest_mode`'s PR-AUC (DEV-14) is evaluated against.
+this is what `honest_mode`'s PR-AUC (DEV-14) is evaluated against. `data.sampling.stratified_sample`
+(round-half-up per class, seed-independent counts) is shared by all loaders.
+*Open (DEV-18 Amendment):* the NSL-KDD loader returns `KDDTrain+` and `KDDTest+` concatenated with no
+source-file marker, which a per-file S1 rule (DEV-16 Amendment 3) cannot use; the contract may need
+to change before the second loader lands.
 
 ---
 

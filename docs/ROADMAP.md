@@ -46,9 +46,10 @@ PAPER_NOTES.md; every EXPERIMENTS.md number has a RESULTS.md line). **Met.**
       the `02-20-2018.csv`-only column drop (§3.2)
 - [ ] `data/cic_ids2017.py` — DEV-03's best-effort subsampling, achieved-vs-Table-4 counts logged
 - [ ] `data/nsl_kdd.py`, `data/unsw_nb15.py`
-  - [x] M2a — NSL-KDD loader, stratified sampler, pre-registered checks D0-D3 (session 09)
+  - [x] M2a — NSL-KDD loader, stratified sampler, pre-registered checks D0-D3 (session 09); per-file check E1-E3 (session 10)
   - [ ] M2b — UNSW-NB15: official page check, acquisition under §2b rules 5-6, loader
   - [ ] M2c — CIC-IDS2017 acquisition and loader (DEV-03, Q1)
+    - pre-registered prediction to test here: per-file scope, not global, reproduces Table 4 (DEV-16 Amendment 3)
   - [ ] M2d — CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test
 - [ ] All four loaders share one return contract (`docs/ARCHITECTURE.md` §data)
 - [ ] Tests: schema per dataset, achieved sample counts vs. Tables 2–6, natural positive rate

@@ -410,6 +410,34 @@ criteria pre-registered in commit 14cffb7 before any count was computed; `[PDF-C
   0/20 hits each. The prevalence anomaly (.463) is therefore **not** explained by this cleaning.
   No other variant was tried (pre-registered rule).
 
+**Amendment 3 (session 10, POST-HOC; sidecar `results/logs/data_nsl_kdd_perfile_ed44a12351a2742b.json`,
+criteria E1-E3 pre-registered in commit 7cedbdf before the script ran; `[PDF-CHECKED]` Table 5 re-read
+from the PDF):** the hypothesis H40-file (Table 5 = sum over `KDDTrain+` and `KDDTest+` of
+round-half-up(0.4 x n_{file,c})) was derived by hand after D1 came back NOT-EXACT, so it is
+**exploratory** until it is confirmed on independent data. Its pre-registered confirmation is a
+prediction for CIC-IDS2017's per-day files at M2c, where scope = per file must beat scope = global.
+- **E1, EXACT `[VERIFIED-DATA]`.** Per file, round-half-up(0.4 n): Train+ 26,937 / 18,371 / 4,662 /
+  398 / 21; Test+ 3,884 / 2,983 / 968 / 1,102 / 80 (normal/DoS/Probe/R2L/U2R). Sums 30,821 / 21,354 /
+  5,630 / 1,500 / 101 = Table 5 in all five categories (diff 0), total 59,406 = Table 5's total.
+- **E2, informational `[VERIFIED-DATA]`.** On f in [0.30, 0.50] step 0.0001, scope global matches
+  Table 5 exactly for no f under any of half-up, half-even, floor, ceil. Scope per-file matches
+  only at f = 0.4, under half-up and under half-even (floor and ceil: none). So (per-file, half-up,
+  0.4) is **not** the only exact match in scope per-file: half-even coincides with it because
+  4n/10 can never be an exact .5 tie, so the two rules cannot differ at f = 0.4. The data cannot
+  tell half-up from half-even.
+- **E3, informational `[VERIFIED-DATA]`.** Neither file contains an internal duplicate under the D3
+  key (41 features + raw label): dedupe removes 0 rows from Train+ (125,973) and 0 from Test+
+  (22,544); the 610 duplicates of D3 are all cross-file. W1 (per-file dedupe, then per-file 0.4)
+  therefore gives n = 59,406 for every seed, attack share .4812. W2 (per-file 0.4 per seed, then
+  dedupe over the concatenation) gives n = 59,292 to 59,330, share .4804 to .4807. Against the
+  n window of PAPER_NOTES §3.2 (n in [57,771, 57,773], share .4634): residual n = +1,633 rows (W1) and +1,519 to
+  +1,557 rows (W2); residual share +.0178 (W1) and +.0170 to +.0173 (W2). **This gap is
+  unexplained and is carried to M3** as hypothesis H-ST (SMOTETomek, run on the sampled set,
+  accounts for it); it is not tested here (SMOTETomek was deliberately not run).
+- Consequence: Table 5 is the output of per-file stratified sampling at 0.4 with no further
+  cleaning, so it is a stage-S1 count (D5), not post-balancing. See the DEV-18 amendment for
+  the loader consequence.
+
 ---
 
 ### DEV-17 · FILL · Where `paper_mode` fits selection and scaling
@@ -471,3 +499,15 @@ counts (`docs/PAPER_NOTES.md` §3 [GAP]); it names no files, no category mapping
   are themselves a recollection of published tallies.
 **Impact on reproduction:** the category enters only stratified sampling at S1 and reporting. The
 binary label is unaffected by any of the mapping choices above (all are attacks).
+
+**Amendment (session 10, POST-HOC, conditional on DEV-16 Amendment 3 E1 = EXACT, which it is):**
+if H40-file holds, S1 for NSL-KDD must sample `KDDTrain+` and `KDDTest+` **separately** (per file,
+stratified by category, f = 0.4, half-up) and concatenate; sampling the concatenation S0 as
+`nsl_kdd.load()` does today gives 30,822 / 21,354 / 5,631 / 1,500 / 101 (DEV-16 D1) and does not
+reproduce Table 5. `nsl_kdd.load()` returns S0 with **no source-file marker**, so the per-file rule
+cannot be applied to its output. **Open design item for the planner** (the loader was deliberately
+not changed in session 10): options include a provenance column, a `load` that returns the two
+frames, or per-file sampling inside the loader. The choice touches the `LoadedDataset` contract
+(`docs/ARCHITECTURE.md` `data/`), so it should be settled before the second loader fixes the shape.
+Since H40-file is POST-HOC, nothing should be built on it as settled until M2c tests the same
+scope-per-file prediction on CIC-IDS2017.

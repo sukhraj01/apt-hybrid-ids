@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD loader + checks, session 9) · **Sessions completed:** 9
+**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD loader + checks, sessions 9-10) · **Sessions completed:** 10
 
 ---
 
@@ -15,7 +15,8 @@ M0 docs are done and the M1 skeleton exists: `make setup`, `make test`, `make li
 are pinned in `constraints.txt` (resolved versions: see the session-04 file). Two library
 behaviours the docs only recalled are now `[VERIFIED]` by `tests/unit/test_library_assumptions.py`.
 NSL-KDD raw files are acquired and `[VERIFIED-DATA]` (session 8); its loader, the stratified sampler
-and pre-registered data checks D0-D3 exist and ran (session 9). `.git` is verified intact (fsck clean, no lock
+and pre-registered data checks D0-D3 exist and ran (session 9); a post-hoc per-file sampling rule
+reproduces Table 5 exactly (session 10, still to be confirmed on CIC-IDS2017). `.git` is verified intact (fsck clean, no lock
 files); `CLAUDE.md` §2b now holds the owner's working agreement (scoped prompts, read-only planning
 chats, no workarounds, record anomalies first, decision rights, data provenance rule) and §4 step 4 requires a tree/lock check recorded
 at every session start.
@@ -28,7 +29,8 @@ at every session start.
   ourselves at M5 (no `combo` dependency).
 - **DEV-06 / DEV-07:** CNN/ANN/MLP rows are internally impossible; a second Eq. 4 error (UNSW KNN).
 - **DEV-02/03/10/16:** CSE Table 3 is exactly `round(0.002 x class total)` (M2 acceptance test);
-  CIC-IDS2017 is probably `frac 0.02` and NSL-KDD ~ 40% of Train+ u Test+ (both partly `[RECALLED]`).
+  CIC-IDS2017 is probably `frac 0.02` (partly `[RECALLED]`). NSL-KDD Table 5 = per-file
+  round-half-up(0.4 n) summed over Train+ and Test+, **exact** `[VERIFIED-DATA]` but POST-HOC.
   The sklearn `ceil(0.3 n)` rule behind DEV-10's n ranges is `[VERIFIED]`; that the paper used
   `train_test_split` is still an assumption.
 - **DEV-14:** test sets are not all ~50/50 (NSL .463, UNSW .555).
@@ -48,20 +50,20 @@ at every session start.
 | `pyproject.toml`, `Makefile`, `constraints.txt` | done (M1) | targets: `setup`, `test`, `lint` only; Python 3.14 venv resolved cleanly incl. shap/xgboost |
 | `src/apt_ids/util/` | done (M1) | `ConfigError`, `RunConfig`/`DatasetConfig` (no field without a docs source), idempotent logging, `set_seed`, `canonical_json`/`config_hash` with a golden-hash test |
 | `tests/unit/` | done (M1) | util tests, ML-stack smoke, library-assumption pins |
-| `src/apt_ids/data/` | NSL-KDD done (M2a) | `LoadedDataset` (frame, label/category columns, natural prior), `LoaderError`, `stratified_sample` (round-half-up, seed-independent counts), `nsl_kdd.load`; DEV-18. Other 3 loaders not started |
+| `src/apt_ids/data/` | NSL-KDD done (M2a) | `LoadedDataset` (frame, label/category columns, natural prior), `LoaderError`, `stratified_sample` (round-half-up, seed-independent counts), `nsl_kdd.load` (returns S0 with **no source-file marker**, see Q6); DEV-18. Other 3 loaders not started |
 | `docs/evidence/data_nsl_kdd.py` | done, ran once | D0-D3 pre-registered in commit 14cffb7, sidecar `results/logs/data_nsl_kdd_9a5aae96ebc45771.json`; 94 unit tests + 1 `data`-marked structure test (`tests/integration/`, run with `pytest tests/integration -m data`) |
+| `docs/evidence/data_nsl_kdd_perfile.py` | done, ran once | E1-E3 pre-registered in commit 7cedbdf, sidecar `results/logs/data_nsl_kdd_perfile_ed44a12351a2742b.json`; E1 EXACT (post-hoc rule) |
 | Every other `src/apt_ids/*` package | **not started** | empty packages; M2b-M7 per `docs/ROADMAP.md` |
 | `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). `[VERIFIED-DATA]` class counts (session 9) equal the recalled ones. origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). Other 3 datasets: unacquired, official pages unchecked |
 
 ## Next task
 
-M2b: UNSW-NB15. Check its official page first and acquire the data under `CLAUDE.md` §2b rules 5
-and 6 (official host if available; otherwise licence recorded, >= 2 independent byte-identical
-copies, provenance JSON with `origin_status`, integrity script). Then its loader under
-`src/apt_ids/data/` using `LoadedDataset`/`stratified_sample`, with the Q4 UNSW test
-(`n` in [42,601, 42,603], no balancing) written as a pre-registered criterion before any count is
-computed. Session file: next free number after 09. If the official page is down and no second
-independent copy exists, stop with a report (rule 5e) rather than substituting a look-alike.
+Session "UNSW-NB15 acquisition" (M2b, first half): check the official UNSW page first and acquire the
+data under `CLAUDE.md` §2b rules 5 and 6 (official host if available; otherwise licence recorded, >= 2
+independent byte-identical copies, provenance JSON with `origin_status`, integrity script). The planner
+supplies the prompt. The loader and the UNSW Q4 test (`n` in [42,601, 42,603], no balancing) follow in
+a later session, pre-registered before any count is computed. If the official page is down and no
+second independent copy exists, stop with a report (rule 5e).
 
 Working ada host (acquisition is fast there, slow from the Mac): `ssh -o BatchMode=yes
 -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`. Ada files quota is 3000 files.
@@ -74,19 +76,15 @@ None. (Before acquiring the other three datasets, check their official pages fir
 
 | # | Question | Blocks | Resolve by |
 |---|---|---|---|
-| Q1 | CIC-IDS2017 `frac`: leading hypothesis **0.02** (6 classes match via `[EXTERNAL]` counts, 9 `[RECALLED]`). NSL-KDD part **closed narrowly**: 0.4 of Train+ u Test+ is within 1 row of Table 5 in every class but exact in only 3 of 5 (normal +1, Probe +1 under round-half-up); F = {0.4} on the 0.0001 grid, no exact f (DEV-16 Amendment 2) | M2 exit | CIC-IDS2017 at M2c |
+| Q1 | CIC-IDS2017 `frac`: leading hypothesis **0.02** (6 classes match via `[EXTERNAL]` counts, 9 `[RECALLED]`). NSL-KDD part **closed**: Table 5 is reproduced exactly by per-file round-half-up(0.4 n) summed over Train+ and Test+ (session 10, E1 EXACT `[VERIFIED-DATA]`); the rule is POST-HOC (derived after the global test missed by 1 in two classes) and is confirmed only when CIC-IDS2017's per-day files are tested at M2c with scope = per file against scope = global (DEV-16 Amendment 3) | M2 exit | CIC-IDS2017 at M2c |
 | Q2 | Does imblearn's default `SMOTETomek`, run on the **cleaned** CSE counts (S2, not Table 3), give two equal classes near 25,971? Equal is now `[VERIFIED]` on synthetic data; the exact count is unknown | M3 exit | measured once `balance/smote_tomek.py` exists |
 | Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
-| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` **H-nobalance** (final `n` = deduplicated size, no balancing). **NSL-KDD part REFUTED** (session 9, pre-registered): dedupe + 40% sampling gives n = 59,164 (V1) / 59,303-59,326 (V2), not 57,771-57,773; the .463 prevalence anomaly stays unexplained. **UNSW test (n in [42,601, 42,603]) still open** (DEV-10 Amendment 2, DEV-16 Amendment 2) | M2b for UNSW | pre-register and run at M2b; do not invent another explanation for NSL |
+| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` **H-nobalance** (final `n` = deduplicated size, no balancing): **REFUTED for NSL-KDD** (D3 session 9, E3 session 10: per-file pipeline gives n = 59,406 / 59,292-59,330, share .48, vs n 57,771-57,773, share .463; gap +1,519 to +1,633 rows, +.017 share). **UNSW part still open** (n in [42,601, 42,603]). New open `[HYPOTHESIS]` **H-ST**: the NSL residual is produced by SMOTETomek on the Table 5 sample; test at M3 once `balance`/`preprocess` exist, pre-registered, no earlier | M2b for UNSW, M3 for H-ST | UNSW test at M2b; H-ST at M3 |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics at M5 |
+| Q6 | **Design (planner):** S1 for NSL-KDD must sample Train+ and Test+ separately if H40-file holds, but `nsl_kdd.load()` returns the concatenation with no source-file marker. Options and the `LoadedDataset` contract impact are in the DEV-18 Amendment. Not changed in session 10 | second loader's shape (M2b) | planner decision before the UNSW loader |
 
 ## Carried debt
 
-- `RESULTS.md` still carries the prose line "None yet. First `measured` line lands with M2..." under
-  "Measured (ours)"; it is stale but left because that file is append-only. Fix in a session that
-  says so.
-- `docs/ARCHITECTURE.md` `data/` section still says loaders return a tuple; the code returns the
-  `LoadedDataset` dataclass (same three fields plus `category_column`). Fix when the second loader lands.
 - Run-log writer and `environment_info()` (library versions per run, promised by EXPERIMENTS.md)
   are not built; add at M2/M7.
 - Unfixed noise: shap emits `PendingDeprecationWarning`s on import (matplotlib colormap API); harmless.
