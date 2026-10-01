@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD loader + checks, sessions 9-10); UNSW-NB15 acquired (session 11) · **Sessions completed:** 11
+**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD loader + checks, sessions 9-10); UNSW-NB15 acquired (session 11); loader contract Q6 closed (session 12) · **Sessions completed:** 12
 
 ---
 
@@ -51,8 +51,8 @@ at every session start.
 | `pyproject.toml`, `Makefile`, `constraints.txt` | done (M1) | targets: `setup`, `test`, `lint` only; Python 3.14 venv resolved cleanly incl. shap/xgboost |
 | `src/apt_ids/util/` | done (M1) | `ConfigError`, `RunConfig`/`DatasetConfig` (no field without a docs source), idempotent logging, `set_seed`, `canonical_json`/`config_hash` with a golden-hash test |
 | `tests/unit/` | done (M1) | util tests, ML-stack smoke, library-assumption pins |
-| `src/apt_ids/data/` | NSL-KDD done (M2a) | `LoadedDataset` (frame, label/category columns, natural prior), `LoaderError`, `stratified_sample` (round-half-up, seed-independent counts), `nsl_kdd.load` (returns S0 with **no source-file marker**, see Q6); DEV-18. Other 3 loaders not started |
-| `docs/evidence/data_nsl_kdd.py` | done, ran once | D0-D3 pre-registered in commit 14cffb7, sidecar `results/logs/data_nsl_kdd_9a5aae96ebc45771.json`; 94 unit tests + 1 `data`-marked structure test (`tests/integration/`, run with `pytest tests/integration -m data`) |
+| `src/apt_ids/data/` | NSL-KDD done (M2a); contract settled (session 12) | `LoadedDataset` (+`raw_label_column`, `metadata_columns`, `feature_columns()`), `LoaderError`, `stratified_sample(..., within=, rounding=)` (half_up/half_even, exact decimals, seed-independent counts), `nsl_kdd.load` (S0 only, `source_file` category column); DEV-18 Am. 2. Other 3 loaders not started. Loaders never sample: callers apply `stratified_sample(within="source_file")` |
+| `docs/evidence/data_nsl_kdd.py` | done, ran once | D0-D3 pre-registered in commit 14cffb7, sidecar `results/logs/data_nsl_kdd_9a5aae96ebc45771.json`; 107 unit tests + 2 `data`-marked tests (structure; Table 5 via `within="source_file"`), in `tests/integration/`, run with `pytest tests/integration -m data` |
 | `docs/evidence/data_nsl_kdd_perfile.py` | done, ran once | E1-E3 pre-registered in commit 7cedbdf, sidecar `results/logs/data_nsl_kdd_perfile_ed44a12351a2742b.json`; E1 EXACT (post-hoc rule) |
 | Every other `src/apt_ids/*` package | **not started** | empty packages; M2b-M7 per `docs/ROADMAP.md` |
 | `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). `[VERIFIED-DATA]` class counts (session 9) equal the recalled ones. origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). |
@@ -60,7 +60,7 @@ at every session start.
 
 ## Next task
 
-Session "UNSW-NB15 loader and pre-registered checks (M2b)". Pre-register (commit before running) checks
+Session "UNSW-NB15 loader and pre-registered checks (M2b)" (the planner supplies the prompt). Pre-register (commit before running) checks
 of the following, then run them; do not look at class counts before the commit:
 
 - **Paper target** `[PDF-CHECKED]`, Table 6 (no total printed; sum 80,960): Generic 39,496; Normal 19,488;
@@ -77,7 +77,7 @@ of the following, then run them; do not look at class counts before the commit:
   `label`), BOM, CRLF; raw CSVs have no header, 49 columns, file 1 has a BOM, `NUSW-NB15_features.csv`
   names the columns and is cp1252. The raw CSVs are on ada: loader tests that need them run there
   (or the planner decides to copy them; Mac has 6.4 GiB free).
-- Resolve **Q6** (loader contract: source-file marker) with the planner first.
+- Loader contract is settled (Q6 closed, DEV-18 Am. 2): return S0 with `source_file`, `metadata_columns`, no sampling in `load()`; pre-register BOTH rounding rules (half_up, half_even) for any sampling hypothesis.
 
 Working ada host (acquisition is fast there, slow from the Mac): `ssh -o BatchMode=yes
 -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`. Ada files quota 3000 (554 used at session 11 start,
@@ -107,10 +107,10 @@ Working ada host (acquisition is fast there, slow from the Mac): `ssh -o BatchMo
 | Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
 | Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` **H-nobalance** (final `n` = deduplicated size, no balancing): **REFUTED for NSL-KDD** (D3 session 9, E3 session 10: per-file pipeline gives n = 59,406 / 59,292-59,330, share .48, vs n 57,771-57,773, share .463; gap +1,519 to +1,633 rows, +.017 share). **UNSW part still open** (n in [42,601, 42,603]; file sets now known, see Next task). New open `[HYPOTHESIS]` **H-ST**: the NSL residual is produced by SMOTETomek on the Table 5 sample; test at M3 once `balance`/`preprocess` exist, pre-registered, no earlier | M2b for UNSW, M3 for H-ST | UNSW test at M2b; H-ST at M3 |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics at M5 |
-| Q6 | **Design (planner):** S1 for NSL-KDD must sample Train+ and Test+ separately if H40-file holds, but `nsl_kdd.load()` returns the concatenation with no source-file marker. Options and the `LoadedDataset` contract impact are in the DEV-18 Amendment. Not changed in session 10 | second loader's shape (M2b); `nsl_kdd.load()` vs a UNSW loader reading four raw files on ada | planner decision before the UNSW loader |
 
 ## Carried debt
 
+- `make lint` covers only `src` and `tests`, not `docs/evidence/` (e.g. unsw_nb15_integrity.py has ruff line-length findings). Evidence scripts are read-only by default (`--write-sidecar`); the two frozen pre-registered NSL-KDD scripts `data_nsl_kdd.py` / `data_nsl_kdd_perfile.py` are exempt (their SHA-256s are recorded in committed sidecars, so they cannot be edited) and always write their sidecar.
 - Run-log writer and `environment_info()` (library versions per run, promised by EXPERIMENTS.md)
   are not built; add at M2/M7.
 - Unfixed noise: shap emits `PendingDeprecationWarning`s on import (matplotlib colormap API); harmless.

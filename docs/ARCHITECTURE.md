@@ -120,6 +120,8 @@ extension (`docs/ROADMAP.md`, stretch), not implemented.
 2. In `honest_mode`, no held-out row index ever reaches the resampler.
 3. After row cleaning, zero duplicate rows remain, so none can straddle a split.
 4. For the same seed, `paper_mode` and `honest_mode` produce different train/test row sets.
+5. `LoadedDataset.metadata_columns` is disjoint from the model's feature matrix, and dedupe keys exclude
+   it (DEV-18 Amendment 2, decision 5).
 
 ---
 
@@ -143,18 +145,28 @@ extension (`docs/ROADMAP.md`, stretch), not implemented.
 | `nsl_kdd.py` | loads NSL-KDD's standard `KDDTrain+`/`KDDTest+` CSVs (41 features + label; the paper's "42" is read as feature+label, `docs/PAPER_NOTES.md` §3 [GAP]) |
 | `unsw_nb15.py` | loads UNSW-NB15's standard `UNSW_NB15_training-set.csv`/`UNSW_NB15_testing-set.csv` (49 columns incl. `id`/`label`/`attack_cat`) |
 
-**Design decision (fills `docs/PAPER_NOTES.md` §3 [GAP]s on dataset schema ambiguity).** Every
-loader returns the same contract, the frozen dataclass `data.contract.LoadedDataset(frame,
-label_column, category_column, natural_positive_rate)`, and raises `data.contract.LoaderError` on
-malformed input. Column convention (as implemented for NSL-KDD, DEV-18): `label` is the binary
-target (0 = normal, 1 = any attack), `attack_type` the raw attack-type string, `attack_category`
-the coarse category used only for stratification and reporting, never as the label.
-`natural_positive_rate` is computed from the loaded data itself, not assumed from the paper —
-this is what `honest_mode`'s PR-AUC (DEV-14) is evaluated against. `data.sampling.stratified_sample`
-(round-half-up per class, seed-independent counts) is shared by all loaders.
-*Open (DEV-18 Amendment):* the NSL-KDD loader returns `KDDTrain+` and `KDDTest+` concatenated with no
-source-file marker, which a per-file S1 rule (DEV-16 Amendment 3) cannot use; the contract may need
-to change before the second loader lands.
+**Design decision (fills `docs/PAPER_NOTES.md` §3 [GAP]s on dataset schema ambiguity; Q6 closed, DEV-18 Amendment 2).**
+Every loader returns the same contract, the frozen dataclass `data.contract.LoadedDataset(frame,
+label_column, category_column, natural_positive_rate, raw_label_column=None, metadata_columns=())`,
+and raises `data.contract.LoaderError` on malformed input.
+- **S0 only.** `load()` returns the unsampled, unfiltered concatenation in original row order; sampling
+  (S1) is never done inside a loader (`DatasetConfig.sample_frac` is ignored by loaders and applied by
+  the caller, i.e. `bench`).
+- **`source_file`.** Every loader adds a `source_file` column (category dtype; the file stem as on disk,
+  e.g. `"KDDTrain+"`, `"KDDTest+"`), listed in `metadata_columns`.
+- **Metadata is not data.** `metadata_columns` are never features, never part of a row-dedupe key, never
+  seen by any model. `LoadedDataset.feature_columns()` is the **one** way to get the feature list: it
+  excludes the binary label, the category, the raw attack-type column and the metadata columns.
+  Row filters (dedupe etc.) compute their key from `feature_columns()` plus the raw label only (rule
+  now; code lands with `preprocess/`).
+- **Columns.** `label` is the binary target (0 = normal, 1 = any attack), `attack_type` the raw
+  attack-type string, `attack_category` the coarse category used only for stratification and reporting.
+  `natural_positive_rate` is computed from the loaded data itself, not assumed from the paper (DEV-14).
+- **Sampling.** `data.sampling.stratified_sample(frame, by, frac, seed, *, within=None,
+  rounding="half_up")`: per-class count `round(frac * n)` on exact decimals, `rounding` in
+  {`half_up`, `half_even`}; with `within=col` the count is per `(group, class)` cell and the cells are
+  concatenated in original row order. Counts never depend on the seed; zero-rounding cells are dropped
+  and reported. For NSL-KDD, S1 = `within="source_file"` (Table 5, DEV-16 Amendment 3).
 
 ---
 

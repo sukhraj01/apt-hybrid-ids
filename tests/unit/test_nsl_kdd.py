@@ -2,10 +2,12 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 from apt_ids.data import nsl_kdd
 from apt_ids.data.contract import LoaderError
+from apt_ids.data.sampling import stratified_sample
 from apt_ids.util.config import DatasetConfig
 
 _INT_COLS = set(nsl_kdd._INT_FEATURES)
@@ -115,12 +117,43 @@ def test_missing_file_raises(tmp_path: Path) -> None:
         nsl_kdd.load(DatasetConfig("nsl_kdd", tmp_path, None), seed=0)
 
 
-def test_load_sample_frac_stratifies_by_category(tmp_path: Path) -> None:
+def test_load_ignores_sample_frac_and_stays_s0(tmp_path: Path) -> None:
     train = [_line("normal")] * 10 + [_line("neptune")] * 5
-    cfg = _raw_dir(tmp_path, train=train, test=[_line("back")] * 5)
-    cfg = DatasetConfig("nsl_kdd", tmp_path, 0.4)
+    _raw_dir(tmp_path, train=train, test=[_line("back")] * 5)
+    ds = nsl_kdd.load(DatasetConfig("nsl_kdd", tmp_path, 0.4), seed=0)
+    assert len(ds.frame) == 20  # S0: sampling is never done inside a loader
+
+
+def test_load_source_file_and_metadata_columns(tmp_path: Path) -> None:
+    cfg = _raw_dir(
+        tmp_path,
+        train=[_line("normal"), _line("neptune"), _line("satan")],
+        test=[_line("mscan"), _line("normal")],
+    )
     ds = nsl_kdd.load(cfg, seed=0)
-    assert ds.frame["attack_category"].value_counts().to_dict() == {"normal": 4, "DoS": 4}
+    col = ds.frame["source_file"]
+    assert isinstance(col.dtype, pd.CategoricalDtype)
+    assert list(col) == ["KDDTrain+"] * 3 + ["KDDTest+"] * 2
+    assert list(col.cat.categories) == ["KDDTrain+", "KDDTest+"]
+    assert ds.metadata_columns == ("source_file",)
+    assert ds.raw_label_column == "attack_type"
+
+
+def test_feature_columns_exclude_label_category_raw_label_and_metadata(tmp_path: Path) -> None:
+    ds = nsl_kdd.load(_raw_dir(tmp_path, train=[_line("normal")], test=[_line("back")]), seed=0)
+    feats = ds.feature_columns()
+    assert feats == list(nsl_kdd.FEATURE_NAMES)
+    for c in ("label", "attack_category", "attack_type", "source_file"):
+        assert c not in feats
+
+
+def test_sampling_per_source_file_differs_from_global(tmp_path: Path) -> None:
+    # 5 normal in each file at frac 0.5: per file 3 + 3 = 6; globally round_half_up(5.0) = 5.
+    cfg = _raw_dir(tmp_path, train=[_line("normal")] * 5, test=[_line("normal")] * 5)
+    frame = nsl_kdd.load(cfg, seed=0).frame
+    per_file = stratified_sample(frame, "attack_category", 0.5, 0, within="source_file")
+    assert per_file.counts == {("KDDTrain+", "normal"): 3, ("KDDTest+", "normal"): 3}
+    assert stratified_sample(frame, "attack_category", 0.5, 0).counts == {"normal": 5}
 
 
 def test_mapping_covers_the_known_label_set() -> None:

@@ -10,7 +10,6 @@ from pathlib import Path
 import pandas as pd
 
 from apt_ids.data.contract import LoadedDataset, LoaderError
-from apt_ids.data.sampling import stratified_sample
 from apt_ids.util.config import DatasetConfig
 
 TRAIN_FILE = "KDDTrain+.txt"
@@ -75,6 +74,7 @@ ATTACK_CATEGORY: dict[str, str] = {
 LABEL_COLUMN = "label"
 CATEGORY_COLUMN = "attack_category"
 ATTACK_TYPE_COLUMN = "attack_type"
+SOURCE_FILE_COLUMN = "source_file"
 
 
 def read_nsl_kdd_file(path: Path) -> pd.DataFrame:
@@ -100,20 +100,30 @@ def read_nsl_kdd_file(path: Path) -> pd.DataFrame:
 
 
 def load(config: DatasetConfig, seed: int) -> LoadedDataset:
-    """Load ``KDDTrain+`` then ``KDDTest+`` as one frame (stage S0, or S1 if ``sample_frac``).
+    """Load ``KDDTrain+`` then ``KDDTest+`` as one frame: stage S0, never sampled.
 
-    Plain concatenation: no set-union, no provenance column (DEV-18). ``difficulty`` is dropped;
-    the raw string label becomes ``attack_type``, ``attack_category`` is added, and ``label`` is
-    the paper's binary label (0 = normal, 1 = any attack). If ``config.sample_frac`` is set the
-    result is stratified-sampled by ``attack_category`` (DEV-16).
+    Plain concatenation in that order: no set-union (DEV-18). ``difficulty`` is dropped; the raw
+    string label becomes ``attack_type``, ``attack_category`` is added, and ``label`` is the
+    paper's binary label (0 = normal, 1 = any attack). ``source_file`` (category dtype, values
+    ``"KDDTrain+"`` / ``"KDDTest+"``) records each row's file and is listed in
+    ``metadata_columns``: it is never a feature (DEV-18 Amendment, decisions 1-2).
+
+    Sampling (S1) is never done here (decision 4): ``config.sample_frac`` is deliberately
+    ignored; the caller applies ``stratified_sample(..., within="source_file")``. ``seed`` is
+    accepted for the shared loader signature and unused.
     """
     parts = []
+    stems = []
     for name in (TRAIN_FILE, TEST_FILE):
         path = config.raw_dir / name
         if not path.is_file():
             raise LoaderError(f"missing NSL-KDD file: {path}")
-        parts.append(read_nsl_kdd_file(path))
+        part = read_nsl_kdd_file(path)
+        part[SOURCE_FILE_COLUMN] = Path(name).stem
+        stems.append(Path(name).stem)
+        parts.append(part)
     raw = pd.concat(parts, ignore_index=True).drop(columns="difficulty")
+    raw[SOURCE_FILE_COLUMN] = pd.Categorical(raw[SOURCE_FILE_COLUMN], categories=stems)
 
     frame = raw.rename(columns={"label": ATTACK_TYPE_COLUMN})
     unknown = sorted(set(frame[ATTACK_TYPE_COLUMN]) - set(ATTACK_CATEGORY))
@@ -121,14 +131,14 @@ def load(config: DatasetConfig, seed: int) -> LoadedDataset:
         raise LoaderError(f"unknown NSL-KDD attack label(s): {unknown}")
     frame[CATEGORY_COLUMN] = frame[ATTACK_TYPE_COLUMN].map(ATTACK_CATEGORY)
     frame[LABEL_COLUMN] = (frame[CATEGORY_COLUMN] != "normal").astype("int64")
-
-    if config.sample_frac is not None:
-        frame = stratified_sample(
-            frame, CATEGORY_COLUMN, config.sample_frac, seed
-        ).frame.reset_index(drop=True)
+    frame = frame[
+        [*FEATURE_NAMES, ATTACK_TYPE_COLUMN, CATEGORY_COLUMN, LABEL_COLUMN, SOURCE_FILE_COLUMN]
+    ]
     return LoadedDataset(
         frame=frame,
         label_column=LABEL_COLUMN,
         category_column=CATEGORY_COLUMN,
         natural_positive_rate=float(frame[LABEL_COLUMN].mean()),
+        raw_label_column=ATTACK_TYPE_COLUMN,
+        metadata_columns=(SOURCE_FILE_COLUMN,),
     )

@@ -468,7 +468,7 @@ counts (`docs/PAPER_NOTES.md` §3 [GAP]); it names no files, no category mapping
   1 = any attack) is the paper's label. The category is used only for stratification and
   reporting, never as the label. So "42" in the paper is read as 41 features + label.
 - **Concatenation.** `KDDTrain+` then `KDDTest+`, plain concatenation with a fresh index: no
-  set-union, no provenance column. (Duplicates between and within the files are left in at
+  set-union; a `source_file` metadata column was added in session 12 (Amendment 2). (Duplicates between and within the files are left in at
   S0; removing them is a cleaning step, S2.)
 - **Rounding rule.** `stratified_sample` takes exactly `round_half_up(frac, N_c)` rows per class,
   computed in exact decimal arithmetic (`floor(frac * N_c + 1/2)`, `frac` read as its shortest
@@ -511,3 +511,37 @@ frames, or per-file sampling inside the loader. The choice touches the `LoadedDa
 (`docs/ARCHITECTURE.md` `data/`), so it should be settled before the second loader fixes the shape.
 Since H40-file is POST-HOC, nothing should be built on it as settled until M2c tests the same
 scope-per-file prediction on CIC-IDS2017.
+
+**Amendment 2 (session 12, planner decisions; closes Q6; code in `data/contract.py`, `sampling.py`,
+`nsl_kdd.py`).** Decisions 1-5, verbatim from the planner, each with its rationale:
+1. *Every dataset loader returns S0 with a `source_file` column (category dtype; value = the file stem as
+   it exists on disk, e.g. "KDDTrain+", "KDDTest+"), in original concatenation order.* Rationale: the
+   per-file rule needs the file of origin on every row, and one frame keeps the single-frame contract.
+2. *`LoadedDataset` gains `metadata_columns: tuple[str, ...]` (default `()`), which for NSL-KDD is
+   `("source_file",)`. Metadata columns are never features, never part of a dedupe key, never seen by any
+   model. `LoadedDataset` exposes ONE way to get the feature list (`feature_columns()`) that excludes
+   label, category, raw-label (attack_type) and metadata columns. Downstream code must use it.*
+   Rationale: a provenance column that can leak into X or a dedupe key would silently change results.
+   (Own naming: the raw-label column is carried as `raw_label_column`, default `None`.)
+3. *`stratified_sample(frame, by, frac, seed, *, within=None, rounding="half_up")`; `rounding` is
+   "half_up" or "half_even", both on exact decimal arithmetic. With `within=col`, the per-class count is
+   round(frac * n) computed separately for each (group, class) cell, results concatenated in original row
+   order. Counts never depend on the seed. Cells that round to 0 are dropped and reported at (group,
+   class) granularity. A missing `within` column, or NaN in it, raises `LoaderError`.* Rationale: the
+   paper's rounding rule is unknown; pandas `DataFrame.sample(frac=)` rounds with Python `round()`
+   (half-even on floats); E2 showed the two rules coincide at 0.4 on NSL-KDD (4n/10 cannot be an exact
+   tie); ties ARE possible at 0.02 and 0.002 (CIC-IDS2017, CSE-CIC-IDS2018), so M2c/M2d pre-register both.
+4. *`load()` stays S0-only. Sampling (S1) is never done inside a loader.* Rationale: keeps S0 and S1 as
+   separate, separately-countable stages (D5). Consequence: `nsl_kdd.load()` no longer samples; it
+   ignores `config.sample_frac` (documented and tested); the caller applies `stratified_sample`.
+5. *Row filters (dedupe etc.) compute their key from feature + label columns only, never metadata
+   columns.* Rationale: `source_file` differs between otherwise identical cross-file duplicates (610 in
+   NSL-KDD, D3), so including it would hide exactly the duplicates cleaning must remove. Code lands with
+   `preprocess/`; the rule is in `docs/ARCHITECTURE.md` and D6 item 5.
+
+Rejected alternatives: **returning a dict of parts** (one frame per file) breaks the single-frame
+contract every downstream stage relies on; **sampling inside `load()`** blurs S0 and S1 and makes the
+pre-cleaning counts unobservable.
+Verification: with `within="source_file"`, `half_up`, f = 0.4, `load()` output reproduces Table 5
+(30,821 / 21,354 / 5,630 / 1,500 / 101) in a `data`-marked test; the frozen scripts' numerical
+content is unchanged (session 12 file).
