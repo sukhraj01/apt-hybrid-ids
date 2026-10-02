@@ -52,7 +52,7 @@ PAPER_NOTES.md; every EXPERIMENTS.md number has a RESULTS.md line). **Met.**
     - acquisition done (session 11); loader (partition + raw sources, DEV-19) and pre-registered checks D0-D2 done (session 13): recalled counts confirmed, Table 6 NOT reproduced (D1 NOT-FOUND), H-nobalance REFUTED (D2). Still open: which source `paper_mode` uses (Q8), identifier columns (Q7)
   - [x] M2c — CIC-IDS2017 acquisition (session 14, `[VERIFIED-DATA]`), loader (DEV-21) and pre-registered checks D0-D3 (session 15)
     - Table 4 reproduced EXACTLY at S1 by per-file scope, f = 0.02, both roundings; global scope misses by one Benign row; the DEV-16 Amendment 3 prediction held (DEV-03 Amendment 2, DEV-16 Amendment 4). Post-sampling size not explained (H-ST, M3)
-  - [ ] M2d — CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test; loader provides `source_file`; sampling uses `within=`; both rounding rules pre-registered
+  - [ ] M2d — (acquisition done, session 16: 10 processed CSVs on Mac and ada, `[VERIFIED-DATA]`) CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test; loader provides `source_file`; sampling uses `within=`; both rounding rules pre-registered
 - [ ] All four loaders share one return contract (`docs/ARCHITECTURE.md` §data)
 - [ ] Tests: schema per dataset, achieved sample counts vs. Tables 2–6, natural positive rate
       computed and logged for every dataset (feeds DEV-14 later)

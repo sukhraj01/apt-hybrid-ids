@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); M2c done (CIC-IDS2017 acquired s14, loader + checks D0-D3 s15); loader contract Q6 closed (s12) · **Sessions completed:** 15
+**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); M2c done (CIC-IDS2017 acquired s14, loader + checks D0-D3 s15); M2d started (CSE-CIC-IDS2018 acquired s16, loader not started); loader contract Q6 closed (s12) · **Sessions completed:** 16
 
 ---
 
@@ -21,7 +21,8 @@ Table 4 is reproduced exactly by per-file f = 0.02; global scope misses by one B
 confirmed 46/46). UNSW-NB15 was acquired from its official, ungated host (session 11); its loader (partition and raw
 sources) and pre-registered checks D0-D2 exist and ran (session 13): the recalled class counts are
 confirmed, Table 6 is **not reproduced** by any rule in the fixed family, and H-nobalance is refuted for
-UNSW as it was for NSL-KDD. `.git` is verified intact (fsck clean, no lock
+UNSW as it was for NSL-KDD. CSE-CIC-IDS2018's ten processed CSVs were acquired from the official public S3 bucket (session 16, `[VERIFIED-DATA]`); no
+label counts have been computed yet. `.git` is verified intact (fsck clean, no lock
 files); `CLAUDE.md` §2b now holds the owner's working agreement (scoped prompts, read-only planning
 chats, no workarounds, record anomalies first, decision rights, data provenance rule) and §4 step 4 requires a tree/lock check recorded
 at every session start.
@@ -69,32 +70,35 @@ at every session start.
 | `docs/evidence/data_unsw_nb15.py` | done, ran once | D0-D2 pre-registered in commit a5369c9, sidecar `results/logs/data_unsw_nb15_87aca3c544ef6aad.json` (Mac); D0 30/30 cells equal, D1 NOT-FOUND, D2 REFUTED (DEV-10 Am. 3). 142 unit tests + 4 `data`-marked tests (`tests/integration/`, structure only) |
 | `data/raw/cic_ids2017/` | acquired `[VERIFIED-DATA]` (session 14) | `_source/MachineLearningCSV.zip` + 8 CSVs in `MachineLearningCVE/`, read-only, git-ignored; origin_status official-gated, one source, no publisher checksum. `docs/evidence/cic_ids2017_integrity.py` exit 0 (sidecar `results/logs/cic_ids2017_integrity_1581bc0c97259e7a.json`): all hashes/structure OK, 2,830,743 data rows = recalled, all utf-8, one identical 79-column header. Mac only (ada has no copy). Loader reads it (s15) |
 | Every other `src/apt_ids/*` package | **not started** | empty packages; M2b-M7 per `docs/ROADMAP.md` |
+| `data/raw/cse_cic_ids2018/` | acquired `[VERIFIED-DATA]` (session 16) | 10 processed daily CSVs (6,886,649,507 B), read-only, git-ignored, on **both** the Mac (`data/raw/cse_cic_ids2018/`, 6.7 GiB free after) and ada (`~/apt-ids-data/cse_cic_ids2018/`). origin_status official-live (anonymous S3, one source); per-file S3 multipart ETag recomputed = listing (10/10), Mac and ada SHA-256 manifests identical. `docs/evidence/cse_cic_ids2018_integrity.py` exit 0 (`--host mac`, `--host ada`; sidecars `results/logs/cse_cic_ids2018_integrity_{mac,ada}_db9f02f335fa231f.json`). 16,233,002 records = paper Table 2 sum **only if** the 59 repeated header lines are counted (data rows 16,232,943). See DEV-notes below |
 | `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). `[VERIFIED-DATA]` class counts (session 9) equal the recalled ones. origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). |
 | `data/raw/unsw_nb15/` | acquired `[VERIFIED-DATA]` | official-live (anonymous SharePoint share linked from the official page). All 11 files are now on the Mac (the 4 raw CSVs were copied in session 13, SHA-256 equal to the provenance record; Mac free disk then 2.9 GiB) **and** on ada `/home2/sukhraj.singh/apt-ids-data/unsw_nb15/`. `docs/evidence/unsw_nb15_integrity.py` exit 0 (`--host mac`, `--host ada --base DIR`). Licence: academic use, no redistribution grant, cite 5 papers (README) |
 
 ## Next task
 
-The planner chooses between two independent tasks (sessions 00-15 exist in `sessions/`; the UNSW raw-blank
-addendum has **not** run):
-- **M2d CSE-CIC-IDS2018** (Table 3 exact target, S3 public bucket 6.41 GiB, ada-side run or freed Mac disk; Mac free
-  disk was 13 GiB before session 15's small log; check `df -h data` first). Use the CIC-IDS2017 loader and checks
-  script as templates; pre-register per-file and global scope and both roundings at f = 0.002.
-- **UNSW raw-blank addendum** (Q9: is dropping rows with a blank in the three sparse numeric columns a faithful
-  reading of "remove NaN"?), only as its own pre-registered session.
-Decisions the planner owes before `preprocess/`/`balance/`: **Q7**, **Q8**, and now **Q10**.
+**CSE-CIC-IDS2018 streaming loader and pre-registered checks (M2d)** (the planner supplies the prompt). Facts it needs
+(all `[VERIFIED-DATA]`, session 16): ten files, 80 columns each except `Thuesday-20-02-2018_...csv` (84 = the same 80 plus
+leading `Flow ID, Src IP, Src Port, Dst IP`; this is the paper's "02-20-2018.csv" column drop); repeated header lines
+inside the data: 1 (Fri 16-02, line 1000001), 25 (Thu 01-03), 33 (Wed 28-02) = 59 (the loader must drop them);
+timestamps `dd/dd/dddd dd:dd:dd` day-first (e.g. `02/03/2018` = 2 March) in all files, not monotonic within a file;
+all files valid UTF-8, no BOM; Fri 02-03 has CRLF line ends on every line, Tue 20-02 on 577,787 of 7,948,749, the rest LF.
+Stream everything (Tuesday is 4.05 GB; Mac has 8 GB RAM). Mac free disk 6.7 GiB: do not copy more data in without checking.
+Other open task: **UNSW raw-blank addendum** (Q9), only as its own pre-registered session.
+Decisions the planner owes before `preprocess/`/`balance/`: **Q7**, **Q8**, **Q10**, **Q11**.
 Working ada host: `ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`; files quota 3000,
-space quota 25000M. In zsh write `${H}:path` for scp targets. Mac to ada transfer is slow (~170 KB/s scp).
+space quota 25000M. In zsh write `${H}:path` for scp targets. Mac to ada: plain scp ~170-300 KB/s, but `ssh -C`/`rsync` over
+`ssh -C` reached ~5-10 MB/s on CSV (session 16). Mac to S3 directly: ~9 KB/s (unusable); ada to S3: ~3 MB/s.
 
 ## Blockers
 
-None. (CIC-IDS2017's registration gate was passed by the owner in session 14.)
+None.
 
 ### Official pages observed 2026-10-01 (session 11, nothing downloaded)
 
 | Dataset | Page | Availability | Mechanism | Licence | Wayback |
 |---|---|---|---|---|---|
 | CIC-IDS2017 | unb.ca/cic/datasets/ids-2017.html live | **gated** (registration; owner registered, session 14) | download.php answers 403 without the registered session | "publicly available for researchers", cite ICISSP 2018 paper | page yes (2017-12 .. 2026-09) |
-| CSE-CIC-IDS2018 | unb.ca/cic/datasets/ids-2018.html live | **live, ungated** | `aws s3 sync --no-sign-request s3://cse-cic-ids2018/`; unauthenticated listing works: 10 processed CSVs, 6.41 GiB | redistribute/mirror allowed with citation + link to AWS page | page yes (2018-09 .. 2026-07) |
+| CSE-CIC-IDS2018 | unb.ca/cic/datasets/ids-2018.html live | **live, ungated; acquired session 16** | `s3://cse-cic-ids2018/` anonymous (HTTPS works; no aws CLI needed): 10 processed CSVs, 6.41 GiB | redistribute/mirror allowed with citation + link to registry.opendata.aws/cse-cic-ids2018 | page yes (2018-09 .. 2026-07) |
 
 ## Open questions
 
@@ -108,6 +112,7 @@ None. (CIC-IDS2017's registration gate was passed by the owner in session 14.)
 | Q8 | Which UNSW source should `paper_mode` use, `partition` or `raw`? Evidence (D0/D1, session 13): partition = 175,341 + 82,332 rows, attack share .6806 / .5506 (combined .6391), no NaN, 10 categories; raw = 2,540,044 rows, attack share .1265, 57% of rows have a blank in `ct_flw_http_mthd` / `ct_ftp_cmd` / `is_ftp_login` (the pre-registered NaN rule drops 1,452,842 rows, leaving attack share .02). Table 6 (80,960 rows, Generic > Normal) matches neither: D1 NOT-FOUND for C1-C4. Table 6 is an S1-like count of unknown origin | M3 | planner |
 | Q9 | Is dropping every row with a blank in a sparse numeric column (the C4 NaN rule) a faithful reading of the paper's "remove NaN"? Not tested; follow-up only as a separately pre-registered session | M3 | planner |
 | Q10 | CIC-IDS2017 repeats ` Fwd Header Length` (columns 35 and 56); the loader keeps both (`Fwd Header Length.1`). Are the two columns identical, and should `preprocess/` drop one before correlation filtering (which would drop it anyway if identical)? What did the paper do (Figure 8/9 name one)? Not checked | `features/` | planner, before M3 |
+| Q11 | CSE-CIC-IDS2018: one file (02-20) has 4 extra identifier columns (`Flow ID, Src IP, Src Port, Dst IP`), 59 header lines repeat inside three files, and the paper's Table 2 row total (16,233,002) counts those 59 header lines as rows (data rows 16,232,943). Does Table 3's `round(0.002 x class total)` use class totals that include or exclude the 59 stray `Label` rows (docs EXPERIMENTS.md says the loader must drop them)? Does the paper's "02-20-2018.csv-only column drop" mean dropping these 4? Not tested | M2d | M2d pre-registered checks |
 
 ## Carried debt
 
