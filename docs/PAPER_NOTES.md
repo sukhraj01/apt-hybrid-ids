@@ -51,7 +51,7 @@ since it is the paper grading itself on criteria it does not fully meet either.
   SQL-Injection (87) round to 0, which is why Table 3 omits them. The class totals sum to
   16,232,943; the 59-row gap equals the `Label: 1 / 33 / 25` stray header rows embedded in
   02-16, 02-28 and 03-01, which the loader must drop `[PAPER-ARITHMETIC]` (the identification of
-  those 59 rows as header rows is inferred from the match, not read from the files — confirm at M2).
+  those 59 rows as header rows is inferred from the match, not read from the files — confirm at M2). **Confirmed `[VERIFIED-DATA]` (session 17, DEV-22): the 59 are repeated header lines, Table 2's class cells match the data in all 31 cells, and Table 3 is reproduced exactly by all four rules.**
   Tables 2–6 are **pre-cleaning** counts (stage S1, `docs/ARCHITECTURE.md` D5); the paper removes
   duplicates, NaN and infinities before balancing, and Fig 7's pre-balancing bars read ≈ 26.4k
   benign / ≈ 4.6k attack, not Table 3's 26,969 / 5,495. *(Amended 2026-10-01, session 4: the

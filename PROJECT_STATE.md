@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); M2c done (CIC-IDS2017 acquired s14, loader + checks D0-D3 s15); M2d started (CSE-CIC-IDS2018 acquired s16, loader not started); loader contract Q6 closed (s12) · **Sessions completed:** 16
+**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); M2c done (CIC-IDS2017 acquired s14, loader + checks D0-D3 s15); M2d done (CSE-CIC-IDS2018 acquired s16, streaming loader + checks D0-D3 s17); loader contract Q6 closed (s12) · **Sessions completed:** 17
 
 ---
 
@@ -21,8 +21,10 @@ Table 4 is reproduced exactly by per-file f = 0.02; global scope misses by one B
 confirmed 46/46). UNSW-NB15 was acquired from its official, ungated host (session 11); its loader (partition and raw
 sources) and pre-registered checks D0-D2 exist and ran (session 13): the recalled class counts are
 confirmed, Table 6 is **not reproduced** by any rule in the fixed family, and H-nobalance is refuted for
-UNSW as it was for NSL-KDD. CSE-CIC-IDS2018's ten processed CSVs were acquired from the official public S3 bucket (session 16, `[VERIFIED-DATA]`); no
-label counts have been computed yet. `.git` is verified intact (fsck clean, no lock
+UNSW as it was for NSL-KDD. CSE-CIC-IDS2018's ten processed CSVs were acquired from the official public S3 bucket (session 16); its streaming loader and
+pre-registered checks ran in session 17: Table 3 is **reproduced exactly** at S1 by all four rules (both scopes, both roundings;
+the data cannot discriminate the scopes), Table 2 matches in 31/31 cells, and the 59 repeated header lines explain the whole gap
+between the Table 2 sum and the data rows. `.git` is verified intact (fsck clean, no lock
 files); `CLAUDE.md` §2b now holds the owner's working agreement (scoped prompts, read-only planning
 chats, no workarounds, record anomalies first, decision rights, data provenance rule) and §4 step 4 requires a tree/lock check recorded
 at every session start.
@@ -34,7 +36,7 @@ at every session start.
   `[PAPER-ARITHMETIC]`. `paper_mode` default = OR; soft voting is a variant. We implement the OR
   ourselves at M5 (no `combo` dependency).
 - **DEV-06 / DEV-07:** CNN/ANN/MLP rows are internally impossible; a second Eq. 4 error (UNSW KNN).
-- **DEV-02/03/10/16:** CSE Table 3 is exactly `round(0.002 x class total)` (M2 acceptance test);
+- **DEV-02/03/10/16:** CSE Table 3 is exactly `round(0.002 x class total)` and equally the per-file sum `[VERIFIED-DATA]` (session 17, DEV-16 Am. 5);
   CIC-IDS2017 Table 4 = per-file `round(0.02 n_{file,c})` summed over the eight day files, **exact**
   `[VERIFIED-DATA]` (the scopes differ in one Benign row: moderate evidence). NSL-KDD Table 5 = per-file
   round-half-up(0.4 n) summed over Train+ and Test+, **exact** `[VERIFIED-DATA]`, post-hoc, replicated (DEV-16 Am. 4).
@@ -47,6 +49,12 @@ at every session start.
 - **DEV-21:** CIC-IDS2017 headers are stripped of one leading space only; `Fwd Header Length` is repeated in the
   files (second column becomes `Fwd Header Length.1`, Q10); three web-attack labels hold U+FFFD (mapped to
   Table 4's `Web Attack-...` names); all 78 features are float64; 2,867 rows hold NaN/inf (Flow Bytes/s, Flow Packets/s).
+- **DEV-22 / DEV-18 Am. 3:** CSE-CIC-IDS2018 is streamed (`iter_source_chunks`, `chunk_source`; `load()` refuses above
+  `DatasetConfig.max_memory_gib` = 6.0, the full set is ~21 GiB); S0 = the 80 columns common to all files (the 02-20 file's four
+  identifier columns are not loaded), 59 repeated header lines dropped, `Timestamp` a string metadata column, 15 canonical classes in
+  Table 3's naming. All cells are drawn by `select_cell_positions` (this changed which rows `within=` picks, never counts; earlier
+  seed-dependent sidecars are records of the old draw: never re-run `data_cic_ids2017.py --write-sidecar`). Streaming samplers
+  equal `stratified_sample` row for row.
 - **Architecture (D1-D6, `docs/ARCHITECTURE.md`):** `split/splitters.py` is upstream of everything
   fitted and depends only on `util`; `balance` has no `mode`; run order lives in
   `bench/harness.py`. `honest_mode` order per fold: encoder/const-drop -> SMOTETomek -> corr filter
@@ -63,10 +71,11 @@ at every session start.
 | `pyproject.toml`, `Makefile`, `constraints.txt` | done (M1) | targets: `setup`, `test`, `lint` only; Python 3.14 venv resolved cleanly incl. shap/xgboost |
 | `src/apt_ids/util/` | done (M1) | `ConfigError`, `RunConfig`/`DatasetConfig` (no field without a docs source), idempotent logging, `set_seed`, `canonical_json`/`config_hash` with a golden-hash test |
 | `tests/unit/` | done (M1) | util tests, ML-stack smoke, library-assumption pins |
-| `src/apt_ids/data/` | NSL-KDD (M2a) and UNSW-NB15 (M2b) done; contract settled (session 12) | `LoadedDataset` (+`raw_label_column`, `metadata_columns`, `feature_columns()`), `LoaderError`, `stratified_sample(..., within=, rounding=)`, `nsl_kdd.load`, `unsw_nb15.load` / `read_raw` / `load_raw` (S0 only, `source_file` metadata; DEV-18 Am. 2, DEV-19). `DatasetConfig.source` added (golden config hash migrated, `tests/unit/test_serialization.py`). `cic_ids2017.load` (M2c, DEV-21; S0 only, `raw_dir/MachineLearningCVE/`). CSE-CIC-IDS2018 loader not started. Loaders never sample: callers apply `stratified_sample(within="source_file")` |
+| `src/apt_ids/data/` | NSL-KDD (M2a) and UNSW-NB15 (M2b) done; contract settled (session 12) | `LoadedDataset` (+`raw_label_column`, `metadata_columns`, `feature_columns()`), `LoaderError`, `stratified_sample(..., within=, rounding=)`, `nsl_kdd.load`, `unsw_nb15.load` / `read_raw` / `load_raw` (S0 only, `source_file` metadata; DEV-18 Am. 2, DEV-19). `DatasetConfig.source` added (golden config hash migrated, `tests/unit/test_serialization.py`). `cic_ids2017.load` (M2c, DEV-21; S0 only, `raw_dir/MachineLearningCVE/`). `cic_ids2018` (M2d, DEV-22): streaming `iter_source_chunks` / `chunk_source`, guarded `load`; `sampling.py` also has `select_cell_positions` and the streaming samplers. Loaders never sample: callers apply `stratified_sample(within="source_file")` |
 | `docs/evidence/data_nsl_kdd.py` | done, ran once | D0-D3 pre-registered in commit 14cffb7, sidecar `results/logs/data_nsl_kdd_9a5aae96ebc45771.json`; 107 unit tests + 2 `data`-marked tests (structure; Table 5 via `within="source_file"`), in `tests/integration/`, run with `pytest tests/integration -m data` |
 | `docs/evidence/data_nsl_kdd_perfile.py` | done, ran once | E1-E3 pre-registered in commit 7cedbdf, sidecar `results/logs/data_nsl_kdd_perfile_ed44a12351a2742b.json`; E1 EXACT (post-hoc rule) |
 | `docs/evidence/data_cic_ids2017.py` | done, ran once | D0-D3 pre-registered in commit d9a38c0, sidecar `results/logs/data_cic_ids2017_b13971f0deee8c64.json` (Mac, 40 s, peak RSS 1.5 GB); D0 46/46 cells equal, D1 per-file EXACT / global NOT-EXACT, D2 f = 0.02 unique, D3 baselines. 162 unit tests + 5 `data`-marked tests (`tests/integration/`, structure only) |
+| `docs/evidence/data_cse_cic_ids2018.py` | done, ran once | D0-D3 pre-registered in commit 5834ea8, sidecar `results/logs/data_cse_cic_ids2018_7e468b110b270cf6.json` (Mac, 218 s, peak RSS 1.16 GiB); D0 31/31 cells equal Table 2, D1 all four rules EXACT, D2 f = 0.002 unique, D3 baselines. 323 tests in all (`make test`, incl. 8 `data`-marked) |
 | `docs/evidence/data_unsw_nb15.py` | done, ran once | D0-D2 pre-registered in commit a5369c9, sidecar `results/logs/data_unsw_nb15_87aca3c544ef6aad.json` (Mac); D0 30/30 cells equal, D1 NOT-FOUND, D2 REFUTED (DEV-10 Am. 3). 142 unit tests + 4 `data`-marked tests (`tests/integration/`, structure only) |
 | `data/raw/cic_ids2017/` | acquired `[VERIFIED-DATA]` (session 14) | `_source/MachineLearningCSV.zip` + 8 CSVs in `MachineLearningCVE/`, read-only, git-ignored; origin_status official-gated, one source, no publisher checksum. `docs/evidence/cic_ids2017_integrity.py` exit 0 (sidecar `results/logs/cic_ids2017_integrity_1581bc0c97259e7a.json`): all hashes/structure OK, 2,830,743 data rows = recalled, all utf-8, one identical 79-column header. Mac only (ada has no copy). Loader reads it (s15) |
 | Every other `src/apt_ids/*` package | **not started** | empty packages; M2b-M7 per `docs/ROADMAP.md` |
@@ -76,18 +85,14 @@ at every session start.
 
 ## Next task
 
-**CSE-CIC-IDS2018 streaming loader and pre-registered checks (M2d)** (the planner supplies the prompt). Facts it needs
-(all `[VERIFIED-DATA]`, session 16): ten files, 80 columns each except `Thuesday-20-02-2018_...csv` (84 = the same 80 plus
-leading `Flow ID, Src IP, Src Port, Dst IP`; this is the paper's "02-20-2018.csv" column drop); repeated header lines
-inside the data: 1 (Fri 16-02, line 1000001), 25 (Thu 01-03), 33 (Wed 28-02) = 59 (the loader must drop them);
-timestamps `dd/dd/dddd dd:dd:dd` day-first (e.g. `02/03/2018` = 2 March) in all files, not monotonic within a file;
-all files valid UTF-8, no BOM; Fri 02-03 has CRLF line ends on every line, Tue 20-02 on 577,787 of 7,948,749, the rest LF.
-Stream everything (Tuesday is 4.05 GB; Mac has 8 GB RAM). Mac free disk 6.7 GiB: do not copy more data in without checking.
-Other open task: **UNSW raw-blank addendum** (Q9), only as its own pre-registered session.
-Decisions the planner owes before `preprocess/`/`balance/`: **Q7**, **Q8**, **Q10**, **Q11**.
+**The planner chooses between two sessions** (neither started): (a) the **UNSW raw-blank addendum** (Q9: is dropping every row with a
+blank in a sparse numeric column a faithful reading of "remove NaN"), only as its own pre-registered session; (b) **M3: `preprocess/` +
+`balance/`**, including the pre-registered H-ST test with the real SMOTETomek (Q2, Q4), which needs the planner's answers to **Q7, Q8,
+Q10** first. All four loaders and their S1 checks are done.
 Working ada host: `ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`; files quota 3000,
 space quota 25000M. In zsh write `${H}:path` for scp targets. Mac to ada: plain scp ~170-300 KB/s, but `ssh -C`/`rsync` over
-`ssh -C` reached ~5-10 MB/s on CSV (session 16). Mac to S3 directly: ~9 KB/s (unusable); ada to S3: ~3 MB/s.
+`ssh -C` reached ~5-10 MB/s on CSV (session 16). Mac free disk 7.7 GiB. The full CSE-CIC-IDS2018 pass runs fine on the Mac
+(label pass 30 s, full-column pass about 2.5 min, peak RSS 1.2 GiB): ada is not needed.
 
 ## Blockers
 
@@ -106,13 +111,12 @@ None.
 |---|---|---|---|
 | Q2 | Does imblearn's default `SMOTETomek`, run on the **cleaned** CSE counts (S2, not Table 3), give two equal classes near 25,971? Equal is now `[VERIFIED]` on synthetic data; the exact count is unknown | M3 exit | measured once `balance/smote_tomek.py` exists |
 | Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
-| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` H-nobalance (final `n` = deduplicated size, no balancing) is **REFUTED for NSL-KDD** (sessions 9-10: n 59,292-59,406, share .48) **and for UNSW-NB15** (session 13, D2: 24 pipelines over the partition and raw sets, n 53,456 to 1.09M vs target 42,601-42,603, shares .01-.68 vs .555; DEV-10 Am. 3). The prevalence anomaly is unexplained. Open `[HYPOTHESIS]` **H-ST**: the residual is produced by SMOTETomek on the sampled set; test at M3, pre-registered, no earlier. CIC-IDS2017 arithmetic (session 15, D3; target n in [89,051, 89,053], prevalence .50221): S1 n = 56,614 (share .1970); clean-then-sample n = 50,416, 2 x Benign = 83,802; sample-then-clean (seeds 0-19) n = 54,746-54,914, 2 x Benign = 89,418-89,626, i.e. 365-573 rows above the window. Unexplained, not tested | M3 for H-ST | H-ST at M3 |
+| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` H-nobalance (final `n` = deduplicated size, no balancing) is **REFUTED for NSL-KDD** (sessions 9-10: n 59,292-59,406, share .48) **and for UNSW-NB15** (session 13, D2: 24 pipelines over the partition and raw sets, n 53,456 to 1.09M vs target 42,601-42,603, shares .01-.68 vs .555; DEV-10 Am. 3). The prevalence anomaly is unexplained. Open `[HYPOTHESIS]` **H-ST**: the residual is produced by SMOTETomek on the sampled set; test at M3, pre-registered, no earlier. CIC-IDS2017 arithmetic (session 15, D3; target n in [89,051, 89,053], prevalence .50221): S1 n = 56,614 (share .1970); clean-then-sample n = 50,416, 2 x Benign = 83,802; sample-then-clean (seeds 0-19) n = 54,746-54,914, 2 x Benign = 89,418-89,626, i.e. 365-573 rows above the window. Unexplained, not tested. CSE-CIC-IDS2018 (session 17, D3, seeds 0-19; target n in [51,941, 51,943], prevalence .498): sample-then-clean n = 30,612-30,698 (Benign 26,094-26,193, attack 4,485-4,534, Fig 7 reading about 26.4k / 4.6k), 2 x Benign = 52,188-52,386, i.e. 245-445 above the window; unexplained, not tested | M3 for H-ST | H-ST at M3 |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics at M5 |
 | Q7 | UNSW-NB15 raw source: keep or drop the identifier columns `srcip, sport, dstip, dsport, stime, ltime`? They stay ordinary columns in S0 (they may be shortcut features, cf. DEV-08; `sport`/`dsport` are strings with hex and `-`). The partition source has none of them | `preprocess/` | planner, before M3 |
 | Q8 | Which UNSW source should `paper_mode` use, `partition` or `raw`? Evidence (D0/D1, session 13): partition = 175,341 + 82,332 rows, attack share .6806 / .5506 (combined .6391), no NaN, 10 categories; raw = 2,540,044 rows, attack share .1265, 57% of rows have a blank in `ct_flw_http_mthd` / `ct_ftp_cmd` / `is_ftp_login` (the pre-registered NaN rule drops 1,452,842 rows, leaving attack share .02). Table 6 (80,960 rows, Generic > Normal) matches neither: D1 NOT-FOUND for C1-C4. Table 6 is an S1-like count of unknown origin | M3 | planner |
 | Q9 | Is dropping every row with a blank in a sparse numeric column (the C4 NaN rule) a faithful reading of the paper's "remove NaN"? Not tested; follow-up only as a separately pre-registered session | M3 | planner |
 | Q10 | CIC-IDS2017 repeats ` Fwd Header Length` (columns 35 and 56); the loader keeps both (`Fwd Header Length.1`). Are the two columns identical, and should `preprocess/` drop one before correlation filtering (which would drop it anyway if identical)? What did the paper do (Figure 8/9 name one)? Not checked | `features/` | planner, before M3 |
-| Q11 | CSE-CIC-IDS2018: one file (02-20) has 4 extra identifier columns (`Flow ID, Src IP, Src Port, Dst IP`), 59 header lines repeat inside three files, and the paper's Table 2 row total (16,233,002) counts those 59 header lines as rows (data rows 16,232,943). Does Table 3's `round(0.002 x class total)` use class totals that include or exclude the 59 stray `Label` rows (docs EXPERIMENTS.md says the loader must drop them)? Does the paper's "02-20-2018.csv-only column drop" mean dropping these 4? Not tested | M2d | M2d pre-registered checks |
 
 ## Carried debt
 

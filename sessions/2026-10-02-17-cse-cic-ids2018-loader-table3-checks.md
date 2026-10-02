@@ -166,3 +166,50 @@ Notation: T_c = Table 3 counts `[PDF-CHECKED]` (re-read from the PDF page 8 in t
 - The default guard compares an estimate of the concatenation PEAK (rows x 715 B x 2), not of the final frame, because chunks and result coexist while concatenating.
 - Mapping names follow Table 3 (decision 7); where Table 3 and the files differ, the mapping table in DEV-22 says which.
 - The data-marked tests copy the first 1,000 data lines of each real file into a temporary directory instead of loading whole files, and read the label column of the three small files that hold header lines; row and artifact counts come from the acquisition sidecar.
+
+---
+
+## Run (commit 2)
+
+`.venv/bin/python docs/evidence/data_cse_cic_ids2018.py --write-sidecar`, Mac (Sukhraj.local, macOS 15.7.1 arm64, 8 GiB, Python 3.14.0, pandas 3.0.6, numpy 2.5.3): exit 0, 217 s (SHA-256 check 4 s, label pass 30 s, D3 sampling + cleaning 183 s), peak RSS 1.16 GiB. Sidecar `results/logs/data_cse_cic_ids2018_7e468b110b270cf6.json`. Data hashes equal the provenance record. Ada was not needed.
+
+## Findings
+
+- **D0:** 31/31 cells (28 class cells, 3 Label cells) equal Table 2; 15/15 global class totals equal the sums of Table 2's cells and the docs' XSS 230 / SQL 87. Data rows 16,232,943, header lines 59 (1 / 33 / 25), records 16,233,002 = Table 2 sum; per file, rows + header lines = Table 2's record count in all ten. The text's 16,228,322 is 4,621 below the data rows. No class absorbs the header lines (Table 2's class cells exclude them; its Label cells equal them).
+- **D1 (verdict):** all four rules EXACT (13/13, total 32,464); outcome "both": the data cannot discriminate global from per-file. Scopes and roundings coincide; no tie cell; the header-line pseudo-class rounds to 0. D1-ref (paper arithmetic on Table 2's cells) gave the same, as noted before the run. D2: f = 0.002 is the only exact grid point in each scope x rounding.
+- **D3:** S1 n = 32,464 (share .1693) for every seed and rule; cleaned n 30,612-30,698, Benign 26,094-26,193, attack 4,485-4,534, share .1464-.1477; NaN/inf rows 176-217, duplicates 1,565-1,650. Fig 7 reading (about 26.4k / 4.6k): mean gap -251 / -92 (within the reading's uncertainty, which is a few hundred). F4: 2 x Benign 245-445 above the window, share .35 below the prevalence. Unexplained; carried to M3 (H-ST).
+- **Q11 answered** (above). **Dead ends / surprises:** none in the run. During testing: a data test's first draft assumed 1,000 rows per file, but `Thursday-01-03` has a header line within its first 1,000 lines, so the test derives expected rows independently from the copied bytes.
+- Not run, by design: SMOTETomek, any balancing, dedupe-before-sample (infeasible at 16.2M rows), any extra rule.
+
+## Numbers
+
+Seven `measured` lines appended to `RESULTS.md` (sidecar id `data_cse_cic_ids2018_7e468b110b270cf6`).
+
+## Deviations opened or changed
+
+DEV-22 (new, design in commit 1, measured part in commit 2); DEV-18 Amendment 3 (selection rule, streaming sampler, aggregated drop message); DEV-16 Amendment 5 (CSE cannot discriminate the scopes); `docs/PAPER_NOTES.md` F3a marked confirmed; golden config hash migration 2.
+
+---
+
+## Handover
+
+**State after:** All four datasets have loaders and pre-registered S1 checks. CSE-CIC-IDS2018 is streamed (guarded `load`, `iter_source_chunks`, streaming samplers equal to `stratified_sample` row for row); Table 3 is reproduced exactly at S1 (both scopes, both roundings); post-cleaning and balanced sizes remain unexplained for all three datasets with a target (H-ST).
+
+**Next task:** The planner chooses between (a) the UNSW raw-blank addendum (Q9), as its own pre-registered session, and (b) M3, `preprocess/` + `balance/` with the pre-registered H-ST test using the real SMOTETomek (Q2, Q4); (b) needs the planner's answers to Q7, Q8 and Q10 first.
+
+**New blockers:** none.
+
+**Questions opened / closed:** Q11 closed. Q10 remains open (the session prompt said it was closed; PROJECT_STATE and the session files say otherwise; nothing closed it).
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; Q10 discrepancy recorded
+- [x] `PROJECT_STATE.md` rewritten (edited in place to current truth), under 200 lines
+- [x] `RESULTS.md` appended, one line per measurement (7)
+- [x] `docs/ROADMAP.md` M2d ticked
+- [x] `docs/DEVIATIONS.md` DEV-22, DEV-18 Am. 3, DEV-16 Am. 5
+- [x] Committed, message explains why (commit 1 5834ea8, commit 2 below)
+
+## Decisions on my own
+
+See "Design decisions made during the session" above, plus: ran on the Mac (a full pass takes minutes, RSS 1.2 GiB); `make lint` does not cover `docs/evidence/`, so the script was checked with a narrower ruff selection.

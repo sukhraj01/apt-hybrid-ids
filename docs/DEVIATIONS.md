@@ -474,6 +474,16 @@ read as pre-cleaning, per-file stratified counts (f = 0.02 and 0.4 respectively)
 dataset and are not predicted by any common rule; the per-dataset values remain an empirical reading of the
 tables, not a statement in the paper.
 
+**Amendment 5 (session 17, CSE-CIC-IDS2018; `[VERIFIED-DATA]`; sidecar `results/logs/data_cse_cic_ids2018_7e468b110b270cf6.json`; criteria D0-D3 pre-registered in commit 5834ea8 before the script was run; see DEV-22).** The per-file rule was tested on a third dataset
+and **cannot be discriminated from the global rule there**: at f = 0.002 all four rules (global and per-file, half-up
+and half-even) reproduce Table 3 exactly (13/13 classes, total 32,464), because every class except Infilteration and
+Brute Force-Web lives in one file and those two give the same sum either way; no cell is on a .5 tie. So
+CSE-CIC-IDS2018 neither supports nor contradicts H40-file; the evidence for per-file scope stays NSL-KDD (exact, post-hoc)
+and CIC-IDS2017 (exact, one discriminating integer). F3a (Table 3 = round(0.002 x class total)) is confirmed on the data
+and is also reproduced by the per-file rule. The paper's text ("each CSV file") is consistent with per-file; the data
+cannot say. Ours: S1 for CSE-CIC-IDS2018 is per-file, `sample_per_file_streaming(..., 0.002, ...)` (the paper's stated
+protocol; it gives the same counts as global).
+
 ---
 
 ### DEV-17 · FILL · Where `paper_mode` fits selection and scaling
@@ -837,5 +847,21 @@ added after the pre-registered run, `[VERIFIED-DATA]` only where the script meas
 - **Sampling is not done by the loader**; S1 is `sample_per_file_streaming` / `sample_global_streaming` (DEV-18
   Amendment 3), whose rows equal `stratified_sample(within=...)` on the concatenation. Q11's question (do the
   Table 3 class totals include the 59 header lines?) is answered by the pre-registered checks (section below).
-**Impact on reproduction:** none by itself; the Table 3 / rule results are added below after the run.
+**Measured (session 17, `[VERIFIED-DATA]`, sidecar `results/logs/data_cse_cic_ids2018_7e468b110b270cf6.json`; Mac, 218 s, peak RSS 1.16 GiB):**
+- **Rows.** Data rows 16,232,943; repeated header lines 59 (Friday-16-02 1, Wednesday-28-02 33, Thursday-01-03 25); data rows + header
+  lines = 16,233,002 = the Table 2 sum exactly; the text's 16,228,322 is 4,621 below the data rows. Per file, data rows + header
+  lines = Table 2's record count in all ten files. Q11 answered: Table 2's class cells exclude the header lines (its "Label" cells
+  1 / 33 / 25 equal them), only its record counts include them; no class absorbs them.
+- **D0.** 31/31 cells equal Table 2 (28 class cells and the 3 Label cells); the 15 global class totals equal the sums of Table 2's cells
+  (Benign 13,484,708; Infilteration 161,934; Brute Force-Web 611; Brute Force-XSS 230 and SQL Injection 87 equal the docs' totals).
+- **D1.** All four rules EXACT, total 32,464; outcome "both": scopes coincide, roundings coincide, no tie, the 59 header lines
+  (a pseudo-class of 1, 25, 33, 59) round to 0 under every rule, so Q11 cannot change D1. D2: f = 0.002 is the only exact grid point in every scope x rounding.
+- **D3** (seeds 0-19, sampled set identical for all four rules, n = 32,464, attack share .1693): after dropping NaN/inf rows (176-217) and
+  duplicates (1,565-1,650): n 30,612-30,698, Benign 26,094-26,193, attack 4,485-4,534, share .1464-.1477. Against Fig 7 (about 26.4k /
+  4.6k, read off bars): mean gap Benign -251, attack -92. Against F4 (n in [51,941, 51,943], prevalence .49791): 2 x Benign 52,188-52,386
+  (245-445 above the window), cleaned n 21,000+ below it, share about .35 below. Unexplained; carried to M3 (H-ST). No balancing run.
+- Loader facts observed: 59 header lines dropped, the 84-column file's four identifier columns not loaded, no reordered columns, no
+  unknown label, all 15 raw labels mapped, mixed CRLF/LF parsed.
+**Impact on reproduction:** Table 3 is reproduced exactly at S1 (the M2 acceptance test); CSE-CIC-IDS2018's post-cleaning size
+(Fig 7) is within a few hundred rows of the reading but the balanced n (F4) is not explained.
 

@@ -264,10 +264,11 @@ def test_main_exits_1_on_script_failure_and_writes_no_sidecar(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
+    monkeypatch.setattr(d, "LOGS", tmp_path / "logs")
     monkeypatch.setattr(sys, "argv", ["x", "--base", str(tmp_path), "--write-sidecar"])
     assert d.main() == 1
     assert "SCRIPT FAILURE" in capsys.readouterr().err
-    assert not list(d.LOGS.glob("data_cse_cic_ids2018_*.json"))
+    assert not (tmp_path / "logs").exists()
 
 
 def test_main_is_read_only_by_default_and_exit_0(
