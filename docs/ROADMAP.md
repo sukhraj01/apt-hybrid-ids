@@ -102,9 +102,9 @@ paper's own (Target 5, `docs/EXPERIMENTS.md`), with any divergence explained, no
 
 ## M5 — Baseline models + hybrid `[ ]`
 
-- [ ] `models/base.py` — the `Classifier` protocol
-- [ ] `models/baselines.py` — all 10 non-hybrid, non-DL models (DEV-05's pinned defaults)
-- [ ] `models/hybrid.py` — `HybridRFXGB`, Algorithm 1 (DEV-09's soft-voting reading)
+- [x] `models/base.py` — the `Classifier` protocol (+ `InputGuard`; session 21)
+- [x] `models/registry.py` — all 10 non-hybrid, non-DL models, library defaults (DEV-05; `baselines.py` became part of the registry; session 21)
+- [x] `models/hybrid.py` — `HybridCombo` (combo 0.1.3, OR rule) and `HybridProbaAvg` (DEV-27, DEV-28; session 21)
 - [ ] `eval/metrics.py`, `eval/roc.py`, `eval/run_classifier.py`
 - [ ] Tests: `eval.metrics` against Eq. 1–6 on hand-constructed confusion matrices (including a
       regression test that would have caught DEV-07 — Eq. 4 applied to P=93.84/R=99.66 must not
@@ -118,9 +118,9 @@ values, or a logged, understood divergence per model.
 
 ## M6 — Deep-learning baselines `[ ]`
 
-- [ ] `models/deep.py` — CNN, ANN, MLP (DEV-05's from-scratch architecture, 200 epochs)
-- [ ] Kept as an optional dependency group — `make setup` does not require a DL backend unless
-      this milestone's tests are run (CLAUDE.md §6)
+- [x] `models/deep.py` — CNN, ANN, MLP (PyTorch, DEV-26, 200 epochs; session 21)
+- [x] Kept as an optional dependency group (`dl` extra); `make setup` installs `.[dev,dl]` because the DL
+      tests run in `make test` (DEV-26, session 21)
 - [ ] Tests: CNN/ANN/MLP produce *different* metrics per dataset (the direct test of DEV-06's
       finding — if ours come out identical across datasets too, something in M2–M4 is broken,
       not confirmation of the paper)

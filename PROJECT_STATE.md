@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a-M2d done (all four loaders + S1 checks); M3 done except `bench/harness.py` (`preprocess/`, `balance/`, `split/splitters.py` built; H-ST run); `features/` (SHAP), `models/`, `eval/`, `bench/` not started · **Sessions completed:** 20
+**Last updated:** 2026-10-03 · **Milestone:** M1 done; M2a-M2d done (all four loaders + S1 checks); M3 done except `bench/harness.py`; `models/` built (M4b, session 21: 14 paper models + `hybrid_proba_avg`); `features/` (SHAP), `eval/`, `bench/` not started · **Sessions completed:** 21
 
 ---
 
@@ -14,6 +14,8 @@ M0 docs and the M1 skeleton exist (`make setup`, `make test`, `make lint`; versi
 All four datasets are acquired and `[VERIFIED-DATA]`; their loaders and pre-registered checks ran (sessions 9-18). Reproduced exactly at S1:
 NSL-KDD Table 5 (per-file f = 0.4, post-hoc, replicated), CIC-IDS2017 Table 4 (per-file f = 0.02; global scope misses one Benign row),
 CSE-CIC-IDS2018 Table 3 (all four rules, scopes not discriminable). UNSW-NB15 Table 6 is **not reproduced** by any rule tried (sessions 13, 18).
+Session 21 (M4b): `models/` built: `registry.py` (14 paper models + `hybrid_proba_avg`), `hybrid.py` (`HybridCombo` on the real combo **0.1.3**, `HybridProbaAvg`), `deep.py` (PyTorch CNN/ANN/MLP, `DeepConfig`), `base.py` (`Classifier`, `InputGuard`).
+Q3 decided (DL baselines implemented, our own measurements, DEV-26) and Q5 closed (combo pinned 0.1.3, DEV-28); hybrid variants DEV-27. 468 tests pass, `make lint` clean. `make setup` now installs `.[dev,dl]`.
 Session 20 (M4a): `split/splitters.py` built (`paper_mode_split` = one shuffled UNSTRATIFIED 70:30 split, DEV-24; `honest_mode_folds` = stratified k-fold on
 unbalanced S2, fit/SMOTETomek on the train fold only, DEV-25); finding **F5** recorded (`docs/PAPER_NOTES.md` §3.2); `make lint` now covers `docs/evidence`;
 `unsw_nb15.load_raw` marks the six identifiers as metadata (Q7 done, DEV-19 Am. 3). 392 tests pass, `make lint` clean.
@@ -25,10 +27,12 @@ explained by balancing (DEV-23, F5: this holds for imblearn defaults only). Q8 (
 
 ## What the docs say that is easy to miss (read `docs/DEVIATIONS.md` amendments)
 
-- **DEV-09 / DEV-15:** the paper's hybrid is combo's *hard-label* mean thresholded at 0.5 (an OR
-  for two estimators) `[SOURCE-READ]`, and its "AUC" is `(TPR+TNR)/2` on hard labels
-  `[PAPER-ARITHMETIC]`. `paper_mode` default = OR; soft voting is a variant. We implement the OR
-  ourselves at M5 (no `combo` dependency).
+- **DEV-09 / DEV-15 / DEV-27:** the paper's hybrid is combo's *hard-label* mean thresholded at 0.5 (an OR
+  for two estimators) `[SOURCE-READ]`, pinned by a test on combo 0.1.3 (now a dependency); its "AUC" is `(TPR+TNR)/2` on hard labels
+  `[PAPER-ARITHMETIC]`. `paper_mode` uses `hybrid_combo`; `honest_mode` reports it and `hybrid_proba_avg` (probability mean) side by side.
+- **DEV-26:** CNN/ANN/MLP are our own measurements (only 200 epochs and the 80:20 inner validation split are from the paper; every other value is a
+  documented default in `models/deep_config.py`); reports show `measured` next to `paper_reported` with the F2 note. torch runs on one thread
+  (multi-threaded torch segfaults after xgboost on macOS arm64).
 - **DEV-06 / DEV-07:** CNN/ANN/MLP rows are internally impossible; a second Eq. 4 error (UNSW KNN).
 - **DEV-02/03/10/16:** CSE Table 3 is exactly `round(0.002 x class total)` and equally the per-file sum `[VERIFIED-DATA]` (session 17, DEV-16 Am. 5);
   CIC-IDS2017 Table 4 = per-file `round(0.02 n_{file,c})` summed over the eight day files, **exact**
@@ -76,20 +80,25 @@ explained by balancing (DEV-23, F5: this holds for imblearn defaults only). Q8 (
 | `src/apt_ids/preprocess/`, `balance/` | done (M3, session 19) | `rows.py`: `drop_nonfinite`, `drop_duplicates`, `clean_rows`, `dedupe_key` (features + binary label; never metadata/category/raw label). `features.py`: `OneHotEncoder`, `PearsonFilter(0.90)` (drops the later column), `MutualInfoSelector(k=30)`, `Standardizer`, each `fit`/`transform`. `balance/smote_tomek.py`: `smote_tomek(x, y, seed)` with `BalanceReport` (no mode). 34 + 13 new unit tests incl. the Q10 test. mypy overrides ignore missing stubs for `sklearn.*`, `imblearn.*` only |
 | `docs/evidence/data_hst_smotetomek.py` | done, ran (Mac, 84 + 179 + 194 s, peak RSS 1.6 GiB) | H-ST pre-registered in commits f317215/cc64496; sidecars `results/logs/data_hst_smotetomek_590ae2c1d6504c28.json` (NSL-KDD, CIC-IDS2017) and `..._e508e1d6117c326b.json` (CSE); outcome DEV-23 |
 | `src/apt_ids/split/` | done (M4a, session 20) | `splitters.py`: `SplitResult` (mode, seed, fold, positional `train_idx`/`test_idx`, class counts per side, `summary()`), `paper_mode_split(y, seed, test_size=0.3)`, `honest_mode_folds(y, seed, k=5)` (generator; raises if a class has < k rows). Labels in, indices out; depends on `util` only. 21 tests in `tests/unit/test_splitters.py` |
-| Every other `src/apt_ids/*` package | **not started** | `features/` (SHAP), `models/`, `eval/`, `bench/`; per `docs/ROADMAP.md` |
+| `src/apt_ids/models/` | done (M4b, session 21) | `create(name, ModelConfig(n_jobs, forbidden_columns, deep), seed)`; `PAPER_MODEL_NAMES` (14) + `hybrid_proba_avg`. Baselines = library defaults + `random_state`; `svm` linear, `kernel_svm` rbf, `naive_bayes` Gaussian. Input guard rejects non-numeric / forbidden / non-finite columns and column drift. DL needs the `dl` extra (torch 2.14.1). 76 tests. sklearn 1.9 warns that `SVC(probability=True)` is deprecated (removed in 1.11); pinned, harmless for now |
+| Every other `src/apt_ids/*` package | **not started** | `features/` (SHAP), `eval/`, `bench/`; per `docs/ROADMAP.md` |
 | `data/raw/cse_cic_ids2018/` | acquired `[VERIFIED-DATA]` (session 16) | 10 processed daily CSVs (6,886,649,507 B), read-only, git-ignored, on **both** the Mac (`data/raw/cse_cic_ids2018/`, 6.7 GiB free after) and ada (`~/apt-ids-data/cse_cic_ids2018/`). origin_status official-live (anonymous S3, one source); per-file S3 multipart ETag recomputed = listing (10/10), Mac and ada SHA-256 manifests identical. `docs/evidence/cse_cic_ids2018_integrity.py` exit 0 (`--host mac`, `--host ada`; sidecars `results/logs/cse_cic_ids2018_integrity_{mac,ada}_db9f02f335fa231f.json`). 16,233,002 records = paper Table 2 sum **only if** the 59 repeated header lines are counted (data rows 16,232,943). See DEV-notes below |
 | `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). `[VERIFIED-DATA]` class counts (session 9) equal the recalled ones. origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). |
 | `data/raw/unsw_nb15/` | acquired `[VERIFIED-DATA]` | official-live (anonymous SharePoint share linked from the official page). All 11 files are now on the Mac (the 4 raw CSVs were copied in session 13, SHA-256 equal to the provenance record; Mac free disk then 2.9 GiB) **and** on ada `/home2/sukhraj.singh/apt-ids-data/unsw_nb15/`. `docs/evidence/unsw_nb15_integrity.py` exit 0 (`--host mac`, `--host ada --base DIR`). Licence: academic use, no redistribution grant, cite 5 papers (README) |
 
 ## Next task
 
-**M4b: model layer** (planner label; ROADMAP M5 content, DL part M6). Build `models/base.py` (the `Classifier` protocol: `fit`, `predict`,
-`predict_proba`), a model registry, and the 14 models of Tables 7-10 (10 baselines, the RF+XGBoost hybrid with the OR aggregation of DEV-09 implemented
-by us, no `combo`, and CNN/ANN/MLP per DEV-05). **The planner decides Q3 (DL baselines: acceptable from-scratch defaults, backend, optional dependency
-group) before this session starts; if Q3 is not answered in the brief, build the 11 non-DL models and stop for Q3.** Then `bench/harness.py`
-(run order, D6 (ii) and (iv)) and `eval/`. Read `docs/ALGORITHMS.md` Algorithm 1 and DEV-05/09 first.
+**M5: `eval/` and `bench/harness.py`, then the first end-to-end run on NSL-KDD.** (1) `eval/metrics.py`: Eq. 1-6 from a confusion matrix (the only place any metric is
+computed, CLAUDE.md §7), the paper's hard-label "AUC (paper definition)" = `(TPR+TNR)/2` (DEV-15, F1), and for `honest_mode` score-based ROC-AUC and PR-AUC (DEV-14); a
+regression test that would have caught DEV-07 (P=93.84, R=99.66 must give F1 96.66, not 99.66); `eval/roc.py`; `eval/run_classifier.py` (one loop body for every registered
+model, takes a `Classifier`, never branches on the model name). (2) `bench/harness.py`: `run(dataset_config, mode, seed)` implementing the two run orders (`paper_mode`:
+sample -> clean -> SMOTETomek -> `paper_mode_split` -> fit one-hot/Pearson/MI/scaler on the train split (DEV-17) -> models; `honest_mode`: sample -> clean -> `honest_mode_folds` ->
+per fold fit all steps and SMOTETomek on the train fold only -> models), passing `forbidden_columns` from the loaded dataset's metadata/label columns into `ModelConfig`; the run
+log with config hash, seed and library versions (`environment_info()`, carried debt). (3) First end-to-end run on NSL-KDD in both modes (all 14 paper models + `hybrid_proba_avg`),
+each result a `RESULTS.md` line labelled `measured`, with the paper's Table 9 values labelled `paper_reported` and the F2 note on the DL rows. Read `docs/EXPERIMENTS.md`,
+`docs/ARCHITECTURE.md` D1-D6, DEV-01/02/13/14/15/17/24/25 first. Expect the real-data run to take a while (SVMs with probability, 200-epoch CNN about 7 min); never skip a model for speed.
 Working ada host: `ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`; files quota 3000, space quota 25000M. In zsh write
-`${H}:path` for scp targets. Mac free disk about 6.6 GiB (97% used). The full CSE-CIC-IDS2018 streaming pass runs fine on the Mac (peak RSS about 1 GiB).
+`${H}:path` for scp targets. Mac free disk about 4.1 GiB (98% used, measured session 21 after torch added 0.6 GiB to `.venv`). The full CSE-CIC-IDS2018 streaming pass runs fine on the Mac (peak RSS about 1 GiB).
 
 ## Blockers
 
@@ -106,9 +115,7 @@ None.
 
 | # | Question | Blocks | Resolve by |
 |---|---|---|---|
-| Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M4b/M6 design, M8 report | **planner decides before M4b** |
 | Q4 | **Open, time-boxed (planner, session 20):** paper n_final not reproduced; NEAR on CSE and CIC-IDS2017 sample-then-clean, REFUTED on NSL-KDD (DEV-23); NSL-KDD .463 and UNSW .555 test prevalence unexplained (F5: imblearn-default SMOTETomek always ends at .5000). **Size forensics stops**: no new session unless a new concrete clue (new source evidence) is logged first | nothing (M3 tolerance only) | a new logged clue |
-| Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics at M5 |
 
 ## Carried debt
 

@@ -49,4 +49,51 @@ REPORT (short): commit hashes; test count; the list of the 14 registered models 
 
 ## Decisions made in-session (rule 5)
 
-(filled at the end)
+- **combo (Q5), approach (1) sufficed.** `pip install -c constraints.txt combo==0.1.3` built and imported on Python 3.14.0 (sdist SHA-256 6536d6d2...57f42a, in DEV-28); approaches (2) and (3) were not needed. 0.1.3 is the newest release on PyPI. The OR rule was re-verified on the installed copy (predict == rf | xgb on 300 rows, 34 disagreements).
+- **combo is a core dependency** (`combo==0.1.3` in `pyproject.toml` `dependencies`), not an extra: `paper_mode`'s hybrid needs it. It pulls `pyod` (3.6.6); `numba` was already installed via shap.
+- **Backend: PyTorch**, `dl` extra; `make setup` installs `.[dev,dl]` so DL tests run in `make test` and are never skipped (no `importorskip`; a missing torch fails loudly). The first `pip install torch` stalled (half-open connection, killed after about 8 min); the retry with `--default-timeout 30 --retries 5` completed.
+- **Dead end / blocker found and fixed: torch segfault.** After `import xgboost`, multi-threaded torch crashed (SIGSEGV, exit 139) in `binary_cross_entropy_with_logits`; reproduced in a 10-line script (torch alone: fine; sklearn then torch: fine; xgboost then torch: crash; `OMP_NUM_THREADS=1`: fine). Cause: xgboost and torch each load their own `libomp.dylib`. Fix: `torch.set_num_threads(1)` at import of `models/deep.py` (verified: runtime call suffices, xgboost n_jobs=4 interleaved with torch still fine); recorded in DEV-26. Approaches tried: 1 (isolate: import orders), 2 (env var), 3 (runtime `set_num_threads`); no stop condition.
+- **DEEP defaults live in a torch-free `models/deep_config.py`** so `ModelConfig` can hold a `DeepConfig` without importing torch; the factory imports `deep` lazily. DEV-05's promised `configs/model_defaults.yaml` was never built (configs/ is empty); the frozen dataclasses are the pinned config (stated in DEV-26).
+- **`SVC(probability=True)`** emits a sklearn 1.9 FutureWarning (removed in 1.11). Kept: it is the library-default way to get `predict_proba`, versions are pinned, and swapping to `CalibratedClassifierCV` would change the model. Revisit before any sklearn upgrade.
+- **Forbidden columns.** The guard cannot recognise numeric metadata by itself, so the caller passes `ModelConfig.forbidden_columns` (from `LoadedDataset.metadata_columns` + label columns); the harness (next session) must do so. Non-numeric columns are rejected regardless.
+- **Docs touched beyond DEV entries:** ARCHITECTURE (`models/` table), ALGORITHMS and NOTATION (`HybridRFXGB` -> `HybridCombo`, registry), ROADMAP ticks (M5 models, M6 `deep.py`), `util/seeding.py` docstring (stale "added at M6").
+- **Informal timing, not a benchmark and not in RESULTS.md:** synthetic 60,000 x 30, one thread: ann 0.8 s/epoch (includes warm-up), mlp 0.05 s, cnn 2.0 s, so a 200-epoch CNN is about 7 min per fit.
+
+## What was done
+
+- `src/apt_ids/models/{base,registry,hybrid,deep,deep_config,__init__}.py` (AI-generated); tests `tests/unit/test_models_{registry,hybrid,deep}.py` (76 tests, synthetic data only); DEV-26/27/28; docs and pins listed above.
+- Registered models (backend): knn, decision_tree, svm (linear), random_forest, gradient_boosting, kernel_svm (rbf), adaboost, naive_bayes, logistic_regression: scikit-learn; xgboost: xgboost; hybrid_combo: combo 0.1.3 + scikit-learn + xgboost; cnn, ann, mlp: PyTorch; hybrid_proba_avg (extra): scikit-learn + xgboost.
+
+## Findings
+
+- F1 pinned on the installed combo 0.1.3: `predict` is the OR of the base models' hard labels; `predict_proba` is the soft mean, so `predict` and `predict_proba` of `hybrid_combo` disagree by construction.
+- Paper gives DL: 200 epochs and the 80:20 inner split only (re-checked in the PDF text); Algorithm 1 gives 100 / 1.0 / 4; nothing for the ten baselines.
+
+## Numbers
+
+None measured (no real-data run; RESULTS.md untouched). Tests: 468 pass (392 before + 76).
+
+## Deviations opened or changed
+
+DEV-26 (Q3 + DL under-specification + one-thread note), DEV-27 (hybrid variants, F1 consequence), DEV-28 (combo pin, Q5).
+
+---
+
+## Handover
+
+**State after:** `models/` complete; `create(name, ModelConfig, seed)` builds any of the 14 paper models or `hybrid_proba_avg`; combo 0.1.3 and torch 2.14.1 pinned; Q3 and Q5 closed.
+
+**Next task:** see PROJECT_STATE.md "Next task" (M5: `eval/metrics.py` incl. the hard-label AUC, `eval/run_classifier.py`, `bench/harness.py` with both run orders, first NSL-KDD end-to-end run in both modes).
+
+**New blockers:** none. Disk: Mac has about 4.1 GiB free.
+
+**Questions opened / closed:** Q3 closed (DEV-26); Q5 closed (DEV-28); none opened.
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes
+- [x] `PROJECT_STATE.md` rewritten (167 lines, under 200)
+- [x] `RESULTS.md` untouched (no measured number)
+- [x] `docs/ROADMAP.md` boxes ticked
+- [x] `docs/DEVIATIONS.md` updated (DEV-26/27/28)
+- [x] Committed, message explains why

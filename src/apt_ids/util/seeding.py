@@ -17,8 +17,8 @@ def set_seed(seed: int) -> None:
     effect on that interpreter's string hashing; it must be set before launch. Code that needs
     determinism must therefore not depend on ``set``/``dict``-of-str iteration order.
 
-    The deep-learning backend's seeding hook is added at M6, when that backend is introduced.
-    Estimators should still take an explicit ``random_state``; this is only the global fallback.
+    Estimators take an explicit ``random_state`` and the PyTorch baselines seed themselves
+    (``models/deep.py``); this is only the global fallback.
     """
     if isinstance(seed, bool) or not isinstance(seed, int) or seed < 0:
         raise ValueError(f"seed must be an int >= 0, got {seed!r}")
