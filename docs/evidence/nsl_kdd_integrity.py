@@ -9,21 +9,22 @@ and the min/max of field 43 (informational). Line counts are compared with the R
 
 Read-only by default: a plain run only checks, prints the verdict and sets the exit code; it
 writes nothing. With --write-sidecar it also writes
-results/logs/nsl_kdd_integrity_<first 16 hex of sha256 of the sorted "relpath:sha256" manifest>.json.
-Tag: [VERIFIED-DATA].
+results/logs/nsl_kdd_integrity_<first 16 hex of sha256 of the sorted "relpath:sha256"
+manifest>.json. Tag: [VERIFIED-DATA].
 
 Exit codes: 0 = all gates pass; 1 = a hash/structure gate failed (bad copy or bug);
 2 = hashes and structure pass but a recalled line count differs (a FINDING: the recall is the
 suspect, not the data -- see recalled_mismatch in the sidecar).
 Run: python docs/evidence/nsl_kdd_integrity.py [--write-sidecar]
 """
+
 from __future__ import annotations
 
 import argparse
 import hashlib
 import json
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -103,8 +104,11 @@ def structure(path: Path) -> dict[str, Any]:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--write-sidecar", action="store_true",
-                    help="also write results/logs/nsl_kdd_integrity_<manifest>.json (default: read-only)")
+    ap.add_argument(
+        "--write-sidecar",
+        action="store_true",
+        help="also write results/logs/nsl_kdd_integrity_<manifest>.json (default: read-only)",
+    )
     args = ap.parse_args()
 
     prov = json.loads(PROVENANCE.read_text())
@@ -132,12 +136,20 @@ def main() -> int:
             st = structure(path)
             entry["structure"] = st
             check("no header line (first field numeric)", st["header_free"])
-            check(f"every line has exactly {N_FIELDS} fields", st["lines_not_43_fields"] == 0,
-                  f"bad={st['lines_not_43_fields']}")
+            check(
+                f"every line has exactly {N_FIELDS} fields",
+                st["lines_not_43_fields"] == 0,
+                f"bad={st['lines_not_43_fields']}",
+            )
             check("field 42 (label) non-empty on every line", st["empty_field_42"] == 0)
-            check("field 43 (difficulty) is an integer on every line", st["non_integer_field_43"] == 0)
-            print(f"       lines={st['lines']}  field43 min/max={st['field_43_min']}/{st['field_43_max']}"
-                  f"  crlf_lines={st['crlf_lines']}  (informational)")
+            check(
+                "field 43 (difficulty) is an integer on every line", st["non_integer_field_43"] == 0
+            )
+            print(
+                f"       lines={st['lines']}"
+                f"  field43 min/max={st['field_43_min']}/{st['field_43_max']}"
+                f"  crlf_lines={st['crlf_lines']}  (informational)"
+            )
 
     manifest.sort()
     manifest_sha = hashlib.sha256("\n".join(manifest).encode()).hexdigest()
@@ -151,8 +163,10 @@ def main() -> int:
             continue
         same = st["lines"] == recalled
         gating = name in RECALLED_GATING
-        print(f"  [{'ok' if same else 'DIFF'}] {name}: measured {st['lines']} vs recalled {recalled}"
-              f"{'' if gating else '  (informational)'}")
+        print(
+            f"  [{'ok' if same else 'DIFF'}] {name}: measured {st['lines']} vs recalled {recalled}"
+            f"{'' if gating else '  (informational)'}"
+        )
         if not same and gating:
             mismatch[name] = {"measured": st["lines"], "recalled": recalled}
 
@@ -160,7 +174,7 @@ def main() -> int:
     sidecar = {
         "script": "docs/evidence/nsl_kdd_integrity.py",
         "tag": "[VERIFIED-DATA]",
-        "run_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "run_at_utc": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "provenance_file": PROVENANCE.relative_to(ROOT).as_posix(),
         "origin_status": prov.get("origin_status"),
         "manifest_sha256": manifest_sha,

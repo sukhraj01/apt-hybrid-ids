@@ -217,12 +217,13 @@ def test_raw_headerless_bom_and_columns(tmp_path: Path) -> None:
     ]
     assert f["srcip"].astype(str).iloc[0] == "59.166.0.0"  # BOM of file 1 stripped
     assert list(f["source_file"].astype(str).unique()) == [Path(n).stem for n in u.RAW_FILES]
-    assert ds.metadata_columns == ("source_file",)
+    assert ds.metadata_columns == ("source_file", *u.IDENTIFIER_COLUMNS)  # Q7 decided
     feats = ds.feature_columns()
     assert "source_file" not in feats and "id" not in feats
     for col in u.IDENTIFIER_COLUMNS:
-        assert col in feats  # kept as ordinary columns (Q7)
-    assert len(feats) == 47
+        assert col in f.columns  # still in the frame ...
+        assert col not in feats  # ... but never a model feature
+    assert len(feats) == 41  # 47 raw features minus the six identifiers
 
 
 def test_raw_dtypes_blank_numeric_hex_ports(tmp_path: Path) -> None:
@@ -354,3 +355,16 @@ def test_load_ignores_sample_frac_and_stays_s0(tmp_path: Path, source: str) -> N
     assert len(sampled.frame) == len(full.frame) >= 10
     assert isinstance(full.frame, pd.DataFrame)
     assert list(sampled.frame.index) == list(range(len(sampled.frame)))
+
+
+def test_raw_identifiers_are_metadata_never_features_never_in_dedupe_key(tmp_path: Path) -> None:
+    from apt_ids.preprocess.rows import dedupe_key
+
+    lines = [_raw_line("", 0, "1"), _raw_line("", 0, "2", srcip="10.0.0.1")]
+    ds, _ = u.load_raw(_raw_dir(tmp_path, _four(lines)).raw_dir)
+    assert set(u.IDENTIFIER_COLUMNS) <= set(ds.metadata_columns)
+    assert set(ds.metadata_columns).isdisjoint(ds.feature_columns())
+    key = dedupe_key(ds.feature_columns(), ds.label_column)
+    assert set(key).isdisjoint(u.IDENTIFIER_COLUMNS)
+    # frame column order and values are untouched by the metadata decision
+    assert list(ds.frame.columns)[: len(u.RAW_COLUMNS) - 2] == list(u.RAW_COLUMNS[:-2])

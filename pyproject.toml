@@ -47,6 +47,18 @@ src = ["src", "tests"]
 # T20 forbids print(), enforcing CLAUDE.md §7.
 select = ["E", "F", "I", "B", "UP", "T20"]
 
+[tool.ruff.lint.per-file-ignores]
+# Evidence scripts are command-line report tools: print() is their output channel (CLAUDE.md §7's
+# no-print rule is for library code under src/).
+"docs/evidence/*.py" = ["T20"]
+# Frozen: these scripts' SHA-256 are recorded in committed sidecars in results/logs/ (the H-ST one
+# is also pre-registered), so they must not be edited. Their only findings are over-long lines.
+"docs/evidence/data_cic_ids2017.py" = ["E501"]
+"docs/evidence/data_cse_cic_ids2018.py" = ["E501"]
+"docs/evidence/data_hst_smotetomek.py" = ["E501"]
+"docs/evidence/data_unsw_nb15.py" = ["E501"]
+"docs/evidence/data_unsw_nb15_raw_blanks.py" = ["E501"]
+
 [tool.mypy]
 strict = true
 files = ["src"]

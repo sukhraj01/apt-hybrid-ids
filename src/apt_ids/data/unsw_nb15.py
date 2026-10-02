@@ -328,9 +328,13 @@ def read_raw(raw_dir: Path) -> RawRead:
 
 
 def load_raw(raw_dir: Path) -> tuple[LoadedDataset, int]:
-    """The raw source as a :class:`LoadedDataset` plus the number of boundary repeats dropped."""
+    """The raw source as a :class:`LoadedDataset` plus the number of boundary repeats dropped.
+
+    ``source_file`` and the six identifier columns (``IDENTIFIER_COLUMNS``) are ``metadata_columns``
+    (Q7, DEV-19 Amendment 2): they stay in ``frame`` but never reach ``feature_columns()``.
+    """
     rr = read_raw(raw_dir)
-    return _finish(rr.frame, (SOURCE_FILE_COLUMN,), False), rr.boundary_dropped
+    return _finish(rr.frame, (SOURCE_FILE_COLUMN, *IDENTIFIER_COLUMNS), False), rr.boundary_dropped
 
 
 def load(config: DatasetConfig, seed: int) -> LoadedDataset:
@@ -342,8 +346,9 @@ def load(config: DatasetConfig, seed: int) -> LoadedDataset:
       (``source_file`` = the file stems); ``id`` is kept and listed in ``metadata_columns``.
     * ``"raw"``: ``UNSW-NB15_1..4.csv`` in order with boundary repeats dropped
       (:func:`read_raw`); column names come from ``NUSW-NB15_features.csv``. The identifier
-      columns (srcip, sport, dstip, dsport, stime, ltime) stay ordinary columns (open question
-      Q7); ``sport``/``dsport`` stay strings (the files hold hex and ``-`` values).
+      columns (srcip, sport, dstip, dsport, stime, ltime) are ``metadata_columns`` together with
+      ``source_file`` (Q7 decided, DEV-19 Amendment 2); they stay in ``frame`` as strings /
+      numbers (``sport``/``dsport`` stay strings: the files hold hex and ``-`` values).
 
     ``attack_type`` is the file's own ``attack_cat`` string, untouched; ``attack_category`` is
     its normalisation (:func:`normalise_category`, DEV-19); ``label`` is the file's own binary
