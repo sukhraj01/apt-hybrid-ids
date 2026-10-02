@@ -57,3 +57,19 @@ REPORT (short): commit hashes; test count; one table: model | paper_mode (mean±
 3. `forbidden_columns` also includes the category column (`attack_category`), a superset of the brief's list; harmless, since it is a label-derived string column.
 
 (Further decisions, compute placement and findings are appended below as they occur.)
+
+## PRE-REGISTRATION (frozen before the first real-data number; commit B)
+
+**Code state frozen:** commit `f73d250` (eval, harness, run log, study loader, script) + `1d2c4a4` (thread env vars in `environment_info`); 512 tests pass, `make lint` clean. SHA-256 of the frozen files: `configs/nsl_kdd_m5.yaml` 104bd7eb95ff08f0a076ed732de2fbbaa5e40257b28a403724a1b8cabd473b52, `src/apt_ids/bench/harness.py` 7b38bdad4956b554b124f8d72a127faed31681cbf63ac0be9db31a040002a8c6, `scripts/run_nsl_kdd.py` ffa3edda5b3eceb039f7ada27bea470c9367b0da8fa2815aaaaea7b6fa01bd98, `src/apt_ids/eval/metrics.py` f7e9259304bd6062aef2af11d55a18289e2f0f195cb5f97494d9943d2445e3c2.
+
+**Spec (also the docstring of `scripts/run_nsl_kdd.py`, DEV-29 and `configs/nsl_kdd_m5.yaml`):**
+
+- Runs: `paper-s0`, `paper-s1`, `paper-s2` (`paper_mode`), `honest-U-s0`, `honest-B-s0` (`honest_mode`, seed 0, 5 stratified folds). 15 models each: knn, decision_tree, svm, random_forest, xgboost, gradient_boosting, kernel_svm, adaboost, naive_bayes, logistic_regression, hybrid_combo, cnn, ann, mlp, hybrid_proba_avg (registry defaults, DEV-05/26/27; DL epochs 200).
+- `paper_mode`: S0 -> `stratified_sample(by=attack_category, within=source_file, f=0.4, half_up, seed)` -> `clean_rows` (non-finite, then duplicates on features + binary label; sample-then-clean = DEV-23 V2) -> one-hot -> `smote_tomek` (imblearn defaults) on the FULL data -> `paper_mode_split(70:30, unstratified, seed)` -> `PearsonFilter(0.90)`, `MutualInfoSelector(30, seed)`, `Standardizer` fitted on TRAIN only -> models -> metrics on test.
+- `honest_mode`: same S0 -> S2 -> one-hot; `honest_mode_folds(seed 0, k = 5)` on the unbalanced rows; per fold Pearson / MI / scaler fitted on the TRAIN fold only; arm U no balancing, arm B `smote_tomek` on the train fold only; test fold never resampled; metrics per fold.
+- Metrics: accuracy, precision, recall, specificity, F1, FPR, FNR, confusion, `paper_auc (hard-label, F1)`, `roc_auc`, `pr_auc` (DEV-29). Mean and sample std (ddof 1): `paper_mode` over seeds {0, 1, 2}, `honest_mode` over the 5 folds.
+- What would change the spec: nothing. No tuning, no extra arms or seeds, no re-run to improve a number. A bug found after this point is fixed only if it makes the code differ from this spec, in a separate commit that says so, and the affected run is re-run in full and both runs are reported.
+
+**Plumbing check on the real data BEFORE the freeze (counts only, no model, no metric; `--stages-only`):** S0 148,517 rows (77,054 / 71,463); S1 59,406 (30,821 / 28,585) for every seed; S2 59,307 / 59,325 / 59,295 rows for seeds 0 / 1 / 2 (0 non-finite, 99 / 81 / 111 duplicates). S2 matches DEV-23's recorded V2 range (59,295-59,325); S1 matches Table 5's sampled counts (the DEV-16 rule).
+
+**Compute placement (decided before the run):** the Mac (8 cores, 8 GiB) first, three processes in parallel (`honest-B-s0`; `honest-U-s0`; `paper-s0,paper-s1,paper-s2` in sequence), one thread each. ada (login node 20 cores, 45 GiB, Python 3.9.25 only, no project venv, no `nsl_kdd` data) is the fallback if memory pressure or time makes the Mac unusable; moving a model there is logged here, never silent.
