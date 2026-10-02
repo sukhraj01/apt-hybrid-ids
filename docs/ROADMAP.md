@@ -70,7 +70,8 @@ divergence.
 - [x] `balance/smote_tomek.py` (session 19) — `fit_resample` only, no `mode` parameter; the `paper_mode`/`honest_mode` run order lives in `bench/harness.py` (DEV-01, ARCHITECTURE D3)
 - [x] Required `preprocess/` test (Q10, DEV-21 Am. 1; `tests/unit/test_preprocess_leakage.py`): both `Fwd Header Length` columns survive S0; exactly one survives
       preprocess (the Pearson > 0.90 filter); the test asserts it
-- [ ] `split/splitters.py` — `paper_mode_split` (DEV-02), `honest_mode_folds` (DEV-13)
+- [x] `split/splitters.py` — `paper_mode_split` (DEV-24, DEV-02), `honest_mode_folds` (DEV-25, DEV-13), session 20; `tests/unit/test_splitters.py` covers partition, `ceil(0.3 n)`, seed determinism, per-fold stratification, a spy proving only train rows reach `fit`, and metadata never in matrices. D6 (ii) and (iv) are proven at the harness, not here
+- [x] Session 20 debt: `make lint` covers `src`, `tests` and `docs/evidence` (frozen hash-matched scripts carry per-file E501 ignores); `unsw_nb15.load_raw` marks the six identifiers as `metadata_columns` (Q7)
 - [ ] Tests: binary-label aggregation correctness, `paper_mode` balance-before-split order is
       verifiably different data from `honest_mode`'s balance-after-split (needs `bench/harness.py`), CSE-CIC-IDS2018's
       balanced count lands near 25,971/25,971 (Figure 7): **measured** (H-ST, DEV-23): classes equal, 25,736-25,934 per class, 37-235 below; not asserted in a test yet

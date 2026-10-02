@@ -52,3 +52,49 @@ REPORT (short): commit hashes; test count; what changed in lint scope; decisions
 ## Decisions made in-session (rule 5)
 
 - **Frozen set for lint (conflict inside the brief, resolved on the brief's stated principle).** The brief names only `data_nsl_kdd.py` / `data_nsl_kdd_perfile.py` as frozen but also says to fix line-length findings in the H-ST script, whose SHA-256 is in two committed sidecars. I recomputed every sidecar `script_sha256` against the file on disk: MATCH for data_cic_ids2017, data_cse_cic_ids2018, data_hst_smotetomek, data_nsl_kdd, data_nsl_kdd_perfile, data_unsw_nb15, data_unsw_nb15_raw_blanks; DIFF (already edited since the sidecar was written) for cic_ids2017_integrity, cse_cic_ids2018_integrity, nsl_kdd_integrity, unsw_nb15_integrity. Editing a MATCH script would break the hash trail the brief says must not change (and the H-ST one is pre-registered), so all MATCH scripts get per-file ignores; real findings are fixed only in DIFF scripts and paper_arithmetic.py (no sidecar). The H-ST E501 fix asked for in the brief was therefore NOT made; its findings are ignored per file with a comment.
+- **Commit order.** The DEV-24/DEV-25 entries and F5 were committed before the splitter code (DEVIATIONS rule: entry before code), as a docs commit ahead of "commit A". Four commits in all: docs (afc02d1), splitters (1e6fb17), lint + UNSW metadata (2777bda), records.
+- **Finding F5 location.** The F1-F4 list lives in the session-01 file and `paper_arithmetic.py` check names; F5 is recorded as a `[FINDING]` bullet in `docs/PAPER_NOTES.md` §3.2 (summary-table count 6 -> 7) with the qualifier "imblearn defaults". UNSW-NB15 was not run through SMOTETomek (the 50 runs are NSL-KDD 20, CIC-IDS2017 20, CSE 10), so for UNSW F5 rests on the library property plus the paper's .555, and says so.
+- **Signature.** `paper_mode_split(y, seed, test_size=0.3)` and `honest_mode_folds(y, seed, k=5)` (seed required, one seed per call); ARCHITECTURE's older `train_frac` / `seeds` signature was updated.
+- **ROADMAP.** There is no "M4a" in ROADMAP (M4 is feature selection); the splitter item under M3 was ticked.
+
+## What was done
+
+- `src/apt_ids/split/{__init__,splitters}.py`, `tests/unit/test_splitters.py` (21 tests): AI-generated.
+- `pyproject.toml` per-file ignores, `Makefile` (`ruff check src tests docs/evidence`); five evidence scripts reformatted and their findings fixed (cic_ids2017_integrity, cse_cic_ids2018_integrity, nsl_kdd_integrity, unsw_nb15_integrity, paper_arithmetic): output of each re-run (mac) byte-identical to before; exit codes 0. 6 `zip` calls given explicit `strict` (5 True where lengths are equal by construction, 1 False for the intended pairwise `names, names[1:]`). Module docstrings re-wrapped only. AI-generated.
+- `unsw_nb15.load_raw` -> identifiers + `source_file` are `metadata_columns`; one test updated deliberately (feature count 47 -> 41, identifiers no longer features), one added. No config field touched: no golden-hash migration.
+- Docs: DEV-24, DEV-25, DEV-19 Am. 3, PAPER_NOTES F5, ARCHITECTURE `split/`, ROADMAP, PROJECT_STATE (rewritten, under 200 lines).
+
+## Findings
+
+- Of 11 evidence scripts, 7 still match their sidecar `script_sha256` (frozen in effect) and 4 integrity scripts already differed (edited after their sidecars were written, i.e. before this session). Recorded so the next session does not re-derive it.
+- Dead ends: none. First attempt at a one-line `sed` edit failed (quoting) and was redone with the edit tool; an `&&` chain stopped early once, skipping the DEV append, caught by a count check before committing.
+- The frozen UNSW scripts' K1/K2 notion ("identifiers inside feature_columns") no longer matches the loader (DEV-19 Am. 3).
+
+## Numbers
+
+None measured. 392 tests pass (370 + 21 splitters + 1 UNSW); `pytest tests/integration -m data`: 8 passed on the Mac data.
+
+## Deviations opened or changed
+
+- DEV-24 (paper_mode split), DEV-25 (honest_mode split), DEV-19 Amendment 3 (load_raw metadata).
+
+---
+
+## Handover
+
+**State after:** `split/splitters.py` exists and is tested; `make lint` covers src, tests, docs/evidence; UNSW raw identifiers are metadata; F5 and the Q4 time-box are recorded.
+
+**Next task:** M4b: `models/base.py` (`Classifier` protocol), a model registry and the 14 models (10 baselines, RF+XGBoost hybrid with the DEV-09 OR aggregation implemented by us, CNN/ANN/MLP per DEV-05), after the planner decides Q3; if Q3 is unanswered build the 11 non-DL models and stop for Q3.
+
+**New blockers:** Q3 (planner decision) gates the DL part only.
+
+**Questions opened / closed:** Q4 time-boxed (still open); Q7 loader debt closed. Nothing opened.
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines
+- [x] `RESULTS.md` appended, one line per run (none: nothing measured)
+- [x] `docs/ROADMAP.md` boxes ticked
+- [x] `docs/DEVIATIONS.md` updated if the paper was departed from
+- [x] Committed, message explains *why*

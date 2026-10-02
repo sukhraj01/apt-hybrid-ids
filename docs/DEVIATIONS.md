@@ -722,6 +722,7 @@ Table 6 is still unexplained. Further hypotheses need their own pre-registered s
   path, **owed**: `unsw_nb15.load_raw` still returns them as ordinary columns (session 13 contract); moving them into `metadata_columns`
   is a loader change that was outside this session's docs-only Part A, so it must be made, with its test, before any raw-path sensitivity
   run (recorded in PROJECT_STATE, "Carried debt"). Until then no raw-path number may be produced through `preprocess/`.
+- **Amendment 3 (session 20): the owed loader change is made.** `unsw_nb15.load_raw` now returns `source_file` and the six identifiers as `metadata_columns` (frame columns and order unchanged; `feature_columns()` has 41 columns, not 47; partition path unchanged; no config field touched, so no golden-hash migration). Consequence for the two frozen evidence scripts (`data_unsw_nb15.py`, `data_unsw_nb15_raw_blanks.py`, hash-matched to their sidecars, not edited): their recorded K1/K2 results were computed with the identifiers inside `feature_columns()`; a re-run would now take the identifiers out of K1/K2, so those sidecars describe the old loader contract and must not be regenerated without a new pre-registration.
 
 ---
 

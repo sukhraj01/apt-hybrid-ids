@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a-M2d done (all four loaders + S1 checks); M3 partly done: `preprocess/rows.py`, `preprocess/features.py`, `balance/smote_tomek.py` built and the pre-registered H-ST test run (session 19); `split/`, `bench/harness.py` and the honest_mode pieces not started · **Sessions completed:** 19
+**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a-M2d done (all four loaders + S1 checks); M3 done except `bench/harness.py` (`preprocess/`, `balance/`, `split/splitters.py` built; H-ST run); `features/` (SHAP), `models/`, `eval/`, `bench/` not started · **Sessions completed:** 20
 
 ---
 
@@ -14,11 +14,13 @@ M0 docs and the M1 skeleton exist (`make setup`, `make test`, `make lint`; versi
 All four datasets are acquired and `[VERIFIED-DATA]`; their loaders and pre-registered checks ran (sessions 9-18). Reproduced exactly at S1:
 NSL-KDD Table 5 (per-file f = 0.4, post-hoc, replicated), CIC-IDS2017 Table 4 (per-file f = 0.02; global scope misses one Benign row),
 CSE-CIC-IDS2018 Table 3 (all four rules, scopes not discriminable). UNSW-NB15 Table 6 is **not reproduced** by any rule tried (sessions 13, 18).
-Session 19 (M3): the stateless row filters, the fitted steps (one-hot, Pearson, MI, scaler) and the SMOTETomek wrapper are built (370 tests
-pass, `make lint` clean) and the pre-registered **H-ST test is NOT SUPPORTED**: sample -> clean -> SMOTETomek (imblearn defaults) gives
+Session 20 (M4a): `split/splitters.py` built (`paper_mode_split` = one shuffled UNSTRATIFIED 70:30 split, DEV-24; `honest_mode_folds` = stratified k-fold on
+unbalanced S2, fit/SMOTETomek on the train fold only, DEV-25); finding **F5** recorded (`docs/PAPER_NOTES.md` §3.2); `make lint` now covers `docs/evidence`;
+`unsw_nb15.load_raw` marks the six identifiers as metadata (Q7 done, DEV-19 Am. 3). 392 tests pass, `make lint` clean.
+Session 19 (M3): the stateless row filters, the fitted steps (one-hot, Pearson, MI, scaler) and the SMOTETomek wrapper are built and the pre-registered **H-ST test is NOT SUPPORTED**: sample -> clean -> SMOTETomek (imblearn defaults) gives
 n_final 61.4k for NSL-KDD (window 57,771-57,773, REFUTED), 83.4k / 89.1-89.4k for CIC-IDS2017 (D3(a) REFUTED, D3(b) NEAR) and 51.5-51.9k for
 CSE (window 51,941-51,943, NEAR); the final share is exactly .5 in every run, so the NSL-KDD .463 and UNSW .555 prevalences are not
-explained by balancing (DEV-23). Q8 (UNSW `paper_mode` = partition files) and Q7 (UNSW identifiers are metadata) are decided (DEV-19 Am. 2).
+explained by balancing (DEV-23, F5: this holds for imblearn defaults only). Q8 (UNSW `paper_mode` = partition files) and Q7 (UNSW identifiers are metadata) are decided (DEV-19 Am. 2/3).
 `.git` is intact (fsck clean, no lock files); `CLAUDE.md` §2b holds the working agreement.
 
 ## What the docs say that is easy to miss (read `docs/DEVIATIONS.md` amendments)
@@ -34,6 +36,7 @@ explained by balancing (DEV-23). Q8 (UNSW `paper_mode` = partition files) and Q7
   round-half-up(0.4 n) summed over Train+ and Test+, **exact** `[VERIFIED-DATA]`, post-hoc, replicated (DEV-16 Am. 4).
   The sklearn `ceil(0.3 n)` rule behind DEV-10's n ranges is `[VERIFIED]`; that the paper used
   `train_test_split` is still an assumption.
+- **DEV-24 / DEV-25:** `paper_mode` split = one shuffled, unstratified 70:30 (`ceil(0.3 n)` test rows); `honest_mode` = stratified k-fold (k=5) on the unbalanced cleaned data, every fitted step and any SMOTETomek on the train fold only, test fold never resampled.
 - **DEV-14:** test sets are not all ~50/50 (NSL .463, UNSW .555); neither is explained by deduplication (Q4).
 - **DEV-19 (+ Am. 1):** the raw set's blanks are confined to `ct_flw_http_mthd`, `ct_ftp_cmd`, `is_ftp_login` (1.35-1.43 M rows each; raw file 1 has none, files 3 and 4 every row) and `attack_cat` (= Normal). UNSW-NB15 has two sources (`DatasetConfig.source` = `"partition"` | `"raw"`, required; **`paper_mode` uses `partition`, raw is a sensitivity option only, every UNSW result is labelled "Table 6 not reproduced"**, DEV-19 Am. 2); raw has
   3 boundary-repeat rows dropped, 5 column aliases, blank numeric cells, hex ports; `attack_category` has ten
@@ -72,17 +75,19 @@ explained by balancing (DEV-23). Q8 (UNSW `paper_mode` = partition files) and Q7
 | `data/raw/cic_ids2017/` | acquired `[VERIFIED-DATA]` (session 14) | `_source/MachineLearningCSV.zip` + 8 CSVs in `MachineLearningCVE/`, read-only, git-ignored; origin_status official-gated, one source, no publisher checksum. `docs/evidence/cic_ids2017_integrity.py` exit 0 (sidecar `results/logs/cic_ids2017_integrity_1581bc0c97259e7a.json`): all hashes/structure OK, 2,830,743 data rows = recalled, all utf-8, one identical 79-column header. Mac only (ada has no copy). Loader reads it (s15) |
 | `src/apt_ids/preprocess/`, `balance/` | done (M3, session 19) | `rows.py`: `drop_nonfinite`, `drop_duplicates`, `clean_rows`, `dedupe_key` (features + binary label; never metadata/category/raw label). `features.py`: `OneHotEncoder`, `PearsonFilter(0.90)` (drops the later column), `MutualInfoSelector(k=30)`, `Standardizer`, each `fit`/`transform`. `balance/smote_tomek.py`: `smote_tomek(x, y, seed)` with `BalanceReport` (no mode). 34 + 13 new unit tests incl. the Q10 test. mypy overrides ignore missing stubs for `sklearn.*`, `imblearn.*` only |
 | `docs/evidence/data_hst_smotetomek.py` | done, ran (Mac, 84 + 179 + 194 s, peak RSS 1.6 GiB) | H-ST pre-registered in commits f317215/cc64496; sidecars `results/logs/data_hst_smotetomek_590ae2c1d6504c28.json` (NSL-KDD, CIC-IDS2017) and `..._e508e1d6117c326b.json` (CSE); outcome DEV-23 |
-| Every other `src/apt_ids/*` package | **not started** | `split/`, `features/`, `models/`, `eval/`, `bench/`; per `docs/ROADMAP.md` |
+| `src/apt_ids/split/` | done (M4a, session 20) | `splitters.py`: `SplitResult` (mode, seed, fold, positional `train_idx`/`test_idx`, class counts per side, `summary()`), `paper_mode_split(y, seed, test_size=0.3)`, `honest_mode_folds(y, seed, k=5)` (generator; raises if a class has < k rows). Labels in, indices out; depends on `util` only. 21 tests in `tests/unit/test_splitters.py` |
+| Every other `src/apt_ids/*` package | **not started** | `features/` (SHAP), `models/`, `eval/`, `bench/`; per `docs/ROADMAP.md` |
 | `data/raw/cse_cic_ids2018/` | acquired `[VERIFIED-DATA]` (session 16) | 10 processed daily CSVs (6,886,649,507 B), read-only, git-ignored, on **both** the Mac (`data/raw/cse_cic_ids2018/`, 6.7 GiB free after) and ada (`~/apt-ids-data/cse_cic_ids2018/`). origin_status official-live (anonymous S3, one source); per-file S3 multipart ETag recomputed = listing (10/10), Mac and ada SHA-256 manifests identical. `docs/evidence/cse_cic_ids2018_integrity.py` exit 0 (`--host mac`, `--host ada`; sidecars `results/logs/cse_cic_ids2018_integrity_{mac,ada}_db9f02f335fa231f.json`). 16,233,002 records = paper Table 2 sum **only if** the 59 repeated header lines are counted (data rows 16,232,943). See DEV-notes below |
 | `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). `[VERIFIED-DATA]` class counts (session 9) equal the recalled ones. origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). |
 | `data/raw/unsw_nb15/` | acquired `[VERIFIED-DATA]` | official-live (anonymous SharePoint share linked from the official page). All 11 files are now on the Mac (the 4 raw CSVs were copied in session 13, SHA-256 equal to the provenance record; Mac free disk then 2.9 GiB) **and** on ada `/home2/sukhraj.singh/apt-ids-data/unsw_nb15/`. `docs/evidence/unsw_nb15_integrity.py` exit 0 (`--host mac`, `--host ada --base DIR`). Licence: academic use, no redistribution grant, cite 5 papers (README) |
 
 ## Next task
 
-**M3 remainder: `split/splitters.py`** (`paper_mode_split`, 70:30 stratified, DEV-02; `honest_mode_folds`, stratified k-fold, DEV-13), indices only and
-depending on `util` alone, with unit tests for the leakage invariants that need only splits (disjoint folds, stratification, same-seed determinism).
-`bench/harness.py` (paper_mode vs honest_mode run order, the D6 invariants (ii) and (iv)) is the task after that. Then M4 (`features/`: SHAP; the
-Pearson/MI steps already exist in `preprocess/features.py`, so M4's scope needs re-reading).
+**M4b: model layer** (planner label; ROADMAP M5 content, DL part M6). Build `models/base.py` (the `Classifier` protocol: `fit`, `predict`,
+`predict_proba`), a model registry, and the 14 models of Tables 7-10 (10 baselines, the RF+XGBoost hybrid with the OR aggregation of DEV-09 implemented
+by us, no `combo`, and CNN/ANN/MLP per DEV-05). **The planner decides Q3 (DL baselines: acceptable from-scratch defaults, backend, optional dependency
+group) before this session starts; if Q3 is not answered in the brief, build the 11 non-DL models and stop for Q3.** Then `bench/harness.py`
+(run order, D6 (ii) and (iv)) and `eval/`. Read `docs/ALGORITHMS.md` Algorithm 1 and DEV-05/09 first.
 Working ada host: `ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`; files quota 3000, space quota 25000M. In zsh write
 `${H}:path` for scp targets. Mac free disk about 6.6 GiB (97% used). The full CSE-CIC-IDS2018 streaming pass runs fine on the Mac (peak RSS about 1 GiB).
 
@@ -101,17 +106,15 @@ None.
 
 | # | Question | Blocks | Resolve by |
 |---|---|---|---|
-| Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
-| Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5 and the paper's final n is not reproduced. H-nobalance is refuted (NSL-KDD, UNSW; sessions 9-13) and **H-ST is not supported** (session 19, DEV-23: SMOTETomek always ends at share .5000; NSL-KDD n_final 61.4k vs 57.8k; CIC-IDS2017 D3(b) 55-349 above the window, NEAR; CSE 73-469 below, NEAR; CSE per-class 25,736-25,934 vs 25,971). No hypothesis is pre-registered for what produced the paper's n and prevalence | M3 exit tolerance (EXPERIMENTS.md quotes the CSE range) | a new, separately pre-registered session, if wanted |
+| Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M4b/M6 design, M8 report | **planner decides before M4b** |
+| Q4 | **Open, time-boxed (planner, session 20):** paper n_final not reproduced; NEAR on CSE and CIC-IDS2017 sample-then-clean, REFUTED on NSL-KDD (DEV-23); NSL-KDD .463 and UNSW .555 test prevalence unexplained (F5: imblearn-default SMOTETomek always ends at .5000). **Size forensics stops**: no new session unless a new concrete clue (new source evidence) is logged first | nothing (M3 tolerance only) | a new logged clue |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics at M5 |
 
 ## Carried debt
 
-- `make lint` covers only `src` and `tests`, not `docs/evidence/` (e.g. unsw_nb15_integrity.py has ruff line-length findings). Evidence scripts are read-only by default (`--write-sidecar`); the three frozen pre-registered scripts `data_nsl_kdd.py` / `data_nsl_kdd_perfile.py` / `data_unsw_nb15.py` are exempt (their SHA-256s are recorded in committed sidecars, so they cannot be edited) and always write their sidecar.
-- **Owed before any raw-path UNSW run (DEV-19 Am. 2):** `unsw_nb15.load_raw` still returns `srcip, dstip, sport, dsport, stime, ltime` as ordinary columns; they must become `metadata_columns` (with a test) first.
-- `preprocess/` has no `ConstantColumnDropper` (honest_mode order, ARCHITECTURE); `docs/evidence/data_hst_smotetomek.py` has E501 line-length findings (not in `make lint`).
-- Run-log writer and `environment_info()` (library versions per run, promised by EXPERIMENTS.md)
-  are not built; add at M2/M7.
+- Frozen evidence scripts: every `docs/evidence/data_*.py` whose SHA-256 matches a committed sidecar (cic_ids2017, cse_cic_ids2018, hst_smotetomek, nsl_kdd, nsl_kdd_perfile, unsw_nb15, unsw_nb15_raw_blanks) must not be edited; `make lint` gives them per-file E501 ignores (pyproject). `ruff format --check` covers `src`, `tests` only. The two UNSW frozen sidecars describe the pre-Q7 loader contract (DEV-19 Am. 3): do not regenerate them without a new pre-registration.
+- `preprocess/` has no `ConstantColumnDropper` (honest_mode order, ARCHITECTURE).
+- Run-log writer and `environment_info()` (library versions per run, promised by EXPERIMENTS.md) are not built; add with `bench/` or `eval/`.
 - Unfixed noise: shap emits `PendingDeprecationWarning`s on import (matplotlib colormap API); harmless.
 
 ## Risks
