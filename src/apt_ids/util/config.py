@@ -74,7 +74,7 @@ def _require(section: str, data: dict[str, Any], key: str) -> Any:
     return data[key]
 
 
-def _parse_dataset(data: object) -> DatasetConfig:
+def parse_dataset_config(data: object) -> DatasetConfig:
     if not isinstance(data, dict):
         raise ConfigError("dataset: must be a mapping")
     _check_keys("dataset", data, _DATASET_KEYS)
@@ -113,7 +113,7 @@ def load_run_config(path: Path) -> RunConfig:
         raise ConfigError(f"{path}: top level must be a mapping")
     _check_keys("config", data, _RUN_KEYS)
 
-    dataset = _parse_dataset(_require("config", data, "dataset"))
+    dataset = parse_dataset_config(_require("config", data, "dataset"))
     mode = _require("config", data, "mode")
     if mode not in _MODES:
         raise ConfigError(f"mode: must be one of {list(_MODES)}, got {mode!r}")

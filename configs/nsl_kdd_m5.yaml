@@ -1,0 +1,34 @@
+# M5 first end-to-end run on NSL-KDD: the frozen pipeline spec (docs/DEVIATIONS.md DEV-29).
+# Committed BEFORE any real-data number exists. Every key is read by apt_ids.bench.study; an
+# unknown key is an error. No tuning, no extra seeds, no extra arms (DEV-29, decision 8).
+dataset:
+  name: nsl_kdd
+  raw_dir: data/raw/nsl_kdd
+  sample_frac: 0.4          # DEV-16: per-file stratified sample, round half up
+
+within_column: source_file  # sample within each source file (DEV-16, DEV-18)
+rounding: half_up
+corr_threshold: 0.90        # paper §3.2 Pearson filter
+mi_k: 30                    # paper §3.2 mutual-information top 30 (DEV-04)
+test_size: 0.3              # paper_mode split (DEV-24)
+n_folds: 5                  # honest_mode folds (DEV-25)
+n_jobs: 1
+paper_seeds: [0, 1, 2]
+honest_seed: 0
+honest_arms: [U, B]         # U = no balancing, B = SMOTETomek on the train fold only
+models:
+  - knn
+  - decision_tree
+  - svm
+  - random_forest
+  - xgboost
+  - gradient_boosting
+  - kernel_svm
+  - adaboost
+  - naive_bayes
+  - logistic_regression
+  - hybrid_combo
+  - cnn
+  - ann
+  - mlp
+  - hybrid_proba_avg

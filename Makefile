@@ -14,6 +14,6 @@ test:
 	$(BIN)/pytest
 
 lint:
-	$(BIN)/ruff check src tests docs/evidence
-	$(BIN)/ruff format --check src tests
+	$(BIN)/ruff check src tests scripts docs/evidence
+	$(BIN)/ruff format --check src tests scripts
 	$(BIN)/mypy

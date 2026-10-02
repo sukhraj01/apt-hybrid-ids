@@ -1,0 +1,222 @@
+"""The only place any evaluation metric is computed (CLAUDE.md §7; docs/DEVIATIONS.md DEV-29).
+
+Implements paper §4 Eq. 1-6 (accuracy, precision, recall, F1, TNR = 1 - FPR, TPR = 1 - FNR), the
+paper's "AUC" (hard-label balanced accuracy, DEV-15 / F1) and the score-based ROC-AUC and PR-AUC
+(DEV-14). The positive class is the attack (label 1).
+
+Degenerate cases are explicit, never silent: a ratio whose denominator is zero is ``None`` (not 0,
+not NaN, so the run logs stay valid JSON). F1 follows Eq. 4 from precision and recall; it is 0.0
+when there is no true positive but at least one false positive or negative, and ``None`` when
+there is no positive and no predicted positive. ``roc_auc`` is ``None`` when ``y_true`` has one
+class, ``pr_auc`` is ``None`` when it has no positive.
+"""
+
+from __future__ import annotations
+
+import math
+from collections.abc import Sequence
+from dataclasses import dataclass, field
+
+import numpy as np
+import numpy.typing as npt
+from sklearn.metrics import average_precision_score, roc_auc_score
+
+PAPER_AUC_LABEL = "paper_auc (hard-label, F1)"
+COMBO_PROBA_NOTE = "combo predict/predict_proba disagree by construction (F1/DEV-28)"
+
+METRIC_NAMES: tuple[str, ...] = (
+    "accuracy",
+    "precision",
+    "recall",
+    "specificity",
+    "f1",
+    "fpr",
+    "fnr",
+    "paper_auc",
+    "roc_auc",
+    "pr_auc",
+)
+
+IntArray = npt.NDArray[np.integer]
+FloatArray = npt.NDArray[np.floating]
+
+
+@dataclass(frozen=True)
+class ConfusionCounts:
+    """Hard-label confusion counts, attack = positive."""
+
+    tp: int
+    tn: int
+    fp: int
+    fn: int
+
+    @property
+    def n(self) -> int:
+        return self.tp + self.tn + self.fp + self.fn
+
+    @property
+    def n_positive(self) -> int:
+        return self.tp + self.fn
+
+    def as_dict(self) -> dict[str, int]:
+        return {"tp": self.tp, "tn": self.tn, "fp": self.fp, "fn": self.fn}
+
+
+@dataclass(frozen=True)
+class MetricsRow:
+    """Every metric of one evaluated model on one test set. ``None`` = undefined (see module doc).
+
+    ``paper_auc`` is the paper's "AUC" (``PAPER_AUC_LABEL``); ``roc_auc`` / ``pr_auc`` come from
+    ``predict_proba`` and are ``None`` when no score was supplied. ``notes`` carries flags such as
+    ``COMBO_PROBA_NOTE``.
+    """
+
+    confusion: ConfusionCounts
+    accuracy: float | None
+    precision: float | None
+    recall: float | None
+    specificity: float | None
+    f1: float | None
+    fpr: float | None
+    fnr: float | None
+    paper_auc: float | None
+    roc_auc: float | None
+    pr_auc: float | None
+    notes: tuple[str, ...] = field(default=())
+
+    def value(self, metric: str) -> float | None:
+        if metric not in METRIC_NAMES:
+            raise KeyError(f"unknown metric {metric!r}; known: {list(METRIC_NAMES)}")
+        out: float | None = getattr(self, metric)
+        return out
+
+    def as_dict(self) -> dict[str, object]:
+        """JSON-ready record: the ten metrics, the confusion counts and the notes."""
+        return {
+            **{m: self.value(m) for m in METRIC_NAMES},
+            "confusion": self.confusion.as_dict(),
+            "notes": list(self.notes),
+        }
+
+
+def _ratio(num: int, den: int) -> float | None:
+    return num / den if den > 0 else None
+
+
+def confusion_counts(
+    y_true: Sequence[int] | IntArray, y_pred: Sequence[int] | IntArray
+) -> ConfusionCounts:
+    """Count TP/TN/FP/FN for 0/1 labels (attack = 1). Raises ``ValueError`` on bad input."""
+    t = np.asarray(y_true)
+    p = np.asarray(y_pred)
+    if t.ndim != 1 or p.ndim != 1 or t.shape != p.shape:
+        raise ValueError(
+            f"y_true and y_pred must be 1-D and equal length, got {t.shape}, {p.shape}"
+        )
+    if t.size == 0:
+        raise ValueError("cannot evaluate an empty test set")
+    for name, arr in (("y_true", t), ("y_pred", p)):
+        if not np.all(np.isin(arr, (0, 1))):
+            raise ValueError(f"{name} must contain only 0 and 1")
+    tp = int(np.sum((t == 1) & (p == 1)))
+    tn = int(np.sum((t == 0) & (p == 0)))
+    fp = int(np.sum((t == 0) & (p == 1)))
+    fn = int(np.sum((t == 1) & (p == 0)))
+    return ConfusionCounts(tp, tn, fp, fn)
+
+
+def metrics_from_confusion(
+    c: ConfusionCounts,
+    roc_auc: float | None = None,
+    pr_auc: float | None = None,
+    notes: Sequence[str] = (),
+) -> MetricsRow:
+    """Eq. 1-6 and the paper's hard-label AUC from confusion counts (no data needed)."""
+    accuracy = _ratio(c.tp + c.tn, c.n)
+    precision = _ratio(c.tp, c.tp + c.fp)
+    recall = _ratio(c.tp, c.tp + c.fn)
+    specificity = _ratio(c.tn, c.tn + c.fp)
+    fpr = _ratio(c.fp, c.fp + c.tn)
+    fnr = _ratio(c.fn, c.fn + c.tp)
+    f1: float | None
+    if precision is not None and recall is not None and precision + recall > 0:
+        f1 = 2.0 * precision * recall / (precision + recall)  # Eq. 4
+    elif c.tp == 0 and (c.fp + c.fn) > 0:
+        f1 = 0.0
+    else:
+        f1 = None
+    paper_auc = (
+        (recall + specificity) / 2.0 if recall is not None and specificity is not None else None
+    )
+    return MetricsRow(
+        confusion=c,
+        accuracy=accuracy,
+        precision=precision,
+        recall=recall,
+        specificity=specificity,
+        f1=f1,
+        fpr=fpr,
+        fnr=fnr,
+        paper_auc=paper_auc,
+        roc_auc=roc_auc,
+        pr_auc=pr_auc,
+        notes=tuple(notes),
+    )
+
+
+def evaluate(
+    y_true: Sequence[int] | IntArray,
+    y_pred: Sequence[int] | IntArray,
+    y_score: Sequence[float] | FloatArray | None = None,
+    notes: Sequence[str] = (),
+) -> MetricsRow:
+    """All metrics of one model on one test set.
+
+    ``y_pred`` are hard 0/1 labels (the source of every Eq. 1-6 metric and of ``paper_auc``);
+    ``y_score`` is the positive-class score from ``predict_proba[:, 1]`` and feeds ``roc_auc`` and
+    ``pr_auc`` only. Implements paper §4 Eq. 1-6; DEV-14, DEV-15.
+    """
+    c = confusion_counts(y_true, y_pred)
+    roc: float | None = None
+    pr: float | None = None
+    if y_score is not None:
+        t = np.asarray(y_true)
+        s = np.asarray(y_score, dtype=np.float64)
+        if s.shape != t.shape:
+            raise ValueError(f"y_score shape {s.shape} differs from y_true shape {t.shape}")
+        if not np.all(np.isfinite(s)):
+            raise ValueError("y_score contains NaN or infinity")
+        if c.n_positive > 0 and c.n_positive < c.n:
+            roc = float(roc_auc_score(t, s))
+        if c.n_positive > 0:
+            pr = float(average_precision_score(t, s))
+    return metrics_from_confusion(c, roc, pr, notes)
+
+
+@dataclass(frozen=True)
+class MetricSummary:
+    """Mean and sample standard deviation (ddof = 1) over the defined values of one metric."""
+
+    mean: float | None
+    std: float | None
+    n: int
+
+    def as_dict(self) -> dict[str, object]:
+        return {"mean": self.mean, "std": self.std, "n": self.n}
+
+
+def summarize_values(values: Sequence[float | None]) -> MetricSummary:
+    """Mean/std over the non-``None`` values; ``std`` is ``None`` for fewer than two values."""
+    defined = [v for v in values if v is not None]
+    if not defined:
+        return MetricSummary(None, None, 0)
+    mean = math.fsum(defined) / len(defined)
+    if len(defined) < 2:
+        return MetricSummary(mean, None, len(defined))
+    var = math.fsum((v - mean) ** 2 for v in defined) / (len(defined) - 1)
+    return MetricSummary(mean, math.sqrt(var), len(defined))
+
+
+def summarize(rows: Sequence[MetricsRow]) -> dict[str, MetricSummary]:
+    """Per-metric :class:`MetricSummary` over several runs (seeds or folds) of one model."""
+    return {m: summarize_values([r.value(m) for r in rows]) for m in METRIC_NAMES}
