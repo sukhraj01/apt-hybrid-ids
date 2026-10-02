@@ -14,7 +14,10 @@ from apt_ids.util.serialization import canonical_json, config_hash
 # Migration 1 (session 13, DEV-19): DatasetConfig gained ``source``; every config hash changed.
 # No RESULTS.md row or log carried a config hash at that point, so nothing became incomparable.
 # Previous literal: 59946ddf54a1a4e2684fa9fabbffcaf5491644ac6c8abd29bf1c7fa2284d7d7a
-GOLDEN_HASH = "20d2308bbf97f4b3a054a53c2ef6ed9f000430bee83390be087d4133dfeaf22e"
+# Migration 2 (session 17, DEV-22): DatasetConfig gained ``max_memory_gib`` (default 6.0); every
+# config hash changed again. Still no RESULTS.md row or log carries a config hash.
+# Previous literal: 20d2308bbf97f4b3a054a53c2ef6ed9f000430bee83390be087d4133dfeaf22e
+GOLDEN_HASH = "370d9b41c7954b697c8df9185775ac29d7af0d78534ffbc15d3828d94ddb7e29"
 
 
 def _cfg() -> RunConfig:
@@ -44,6 +47,7 @@ def test_dataclass_equals_dict_form() -> None:
             "raw_dir": "data/raw/nsl_kdd",
             "sample_frac": 0.5,
             "source": None,
+            "max_memory_gib": 6.0,
         },
         "mode": "honest",
         "seed": 42,
@@ -64,6 +68,7 @@ def test_any_single_field_change_changes_hash() -> None:
         dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, raw_dir=Path("y"))),
         dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, sample_frac=None)),
         dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, source="raw")),
+        dataclasses.replace(base, dataset=dataclasses.replace(base.dataset, max_memory_gib=1.0)),
     ]
     hashes = {config_hash(v) for v in variants} | {config_hash(base)}
     assert len(hashes) == len(variants) + 1

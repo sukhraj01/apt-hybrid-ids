@@ -96,3 +96,15 @@ def test_dataset_source_defaults_to_none_and_parses(tmp_path: Path) -> None:
     bad = VALID.replace("  sample_frac: 0.5\n", "  sample_frac: 0.5\n  source: 3\n")
     with pytest.raises(ConfigError, match="source"):
         load_run_config(_write(tmp_path, bad))
+
+
+def test_dataset_max_memory_gib_defaults_to_six_and_parses(tmp_path: Path) -> None:
+    assert load_run_config(_write(tmp_path, VALID)).dataset.max_memory_gib == 6.0
+    text = VALID.replace("  sample_frac: 0.5\n", "  sample_frac: 0.5\n  max_memory_gib: 2.5\n")
+    assert load_run_config(_write(tmp_path, text)).dataset.max_memory_gib == 2.5
+    for bad in ("0", "-1", "'big'", "true"):
+        text = VALID.replace(
+            "  sample_frac: 0.5\n", f"  sample_frac: 0.5\n  max_memory_gib: {bad}\n"
+        )
+        with pytest.raises(ConfigError, match="max_memory_gib"):
+            load_run_config(_write(tmp_path, text))

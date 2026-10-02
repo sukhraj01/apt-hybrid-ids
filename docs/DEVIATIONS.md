@@ -582,6 +582,35 @@ Verification: with `within="source_file"`, `half_up`, f = 0.4, `load()` output r
 (30,821 / 21,354 / 5,630 / 1,500 / 101) in a `data`-marked test; the frozen scripts' numerical
 content is unchanged (session 12 file).
 
+**Amendment 3 (session 17, planner decisions 2-4 of the M2d prompt; code in `data/sampling.py`; tests
+`tests/unit/test_sampling.py`, `test_sampling_streaming.py`).**
+- **Shared selection rule.** `select_cell_positions(seed, group, cls, n_cell, k)` returns the sorted positions
+  (within the cell, in original row order) of `k` rows chosen without replacement by a numpy `Generator` seeded
+  from the SHA-256 of `canonical_json(["apt_ids.select_cell_positions.v1", seed, group-or-None, cls])` (group and
+  class as `str`; never Python's `hash()`). `stratified_sample` (with and without `within=`) now draws every cell
+  through it, one independent draw per cell. **This changes which rows the `within=`/global path picks, never its
+  counts**: the old path drew all cells from one sequential `default_rng(seed)`. Consequences: (a) the Q6
+  regression holds (Table 5 counts through `within="source_file"`, the `data`-marked NSL-KDD test, green after
+  the change); (b) every seed-dependent figure committed earlier was produced with the old draw (the
+  sample-then-clean D3/W2 numbers of sessions 9, 10, 13, 15) and is a record of that run, not a number the
+  current code would print; their counts-only verdicts (D1) do not depend on the draw. Do **not** re-run
+  `data_cic_ids2017.py --write-sidecar` to "refresh" it: its sidecar file name is fixed by the manifest and the
+  script hash, so it would overwrite the committed record with different seed-dependent values.
+- **Streaming sampler.** `sample_per_file_streaming(chunk_source, by, frac, seed, rounding)` (and
+  `sample_global_streaming`, `sample_streaming_seeds` for several seeds in one read) returns exactly the rows of
+  `stratified_sample(within="source_file")` (resp. `within=None`) on the concatenated data, in file order, indexed
+  by the row's position in the concatenation, plus a `source_file` category column and the per-cell sizes.
+  Pass 1 counts rows per (file, class) reading only the label column; `k` per cell is the Q6 rounding and
+  zero-drop rule; pass 2 streams the full chunks with a running per-cell counter and keeps the rows whose cell
+  position is selected. Memory: one chunk plus the sample (union of the samples for several seeds). Equivalence is
+  property-tested row for row (chunk sizes 1, 2, 3, 5, 7 and larger than the data, cells spanning chunk
+  boundaries, sizes not dividing the files, both roundings, both scopes). A source whose two passes disagree
+  raises `LoaderError`. `sample_streaming_seeds` is our own addition (decision on my own, recorded in the session
+  file): a 20-seed experiment on a 6.9 GB source must not read it 20 times.
+- **Dropped cells** (cells that round to 0 rows) are reported by ONE aggregated INFO log message per call (the
+  count and the first five), replacing a per-call warning that listed every cell. `StratifiedSample.dropped`
+  still lists them all.
+
 ---
 
 ### DEV-19 · FILL · UNSW-NB15 schema, sources, boundary rule, category normalisation
@@ -730,3 +759,83 @@ loader's checks, the integrity script (session 14) and the session-15 sidecar):*
 paper's figures show (`Destination Port`, ...) equal ours. Open for `preprocess/`/`features/`: how the paper handled
 the duplicated `Fwd Header Length` and the 2,867 NaN/inf rows is unknown (the paper says only that NaN and inf were
 removed).
+
+
+---
+
+### DEV-22 · FILL · CSE-CIC-IDS2018 schema, header handling, canonical classes, chunked streaming contract
+**Paper:** names ten daily CSVs (Table 2), "79 features and one label", stratified random sampling `frac=0.002`
+"for each file" (§3.2), the drop of "Dst IP", "Src Port", "Src IP" and "Flow ID" "from the 02-20-2018.csv file",
+and Table 3 (13 class counts). It names no label spelling, no rounding rule and no loader behaviour.
+**Ours (session 17; code `src/apt_ids/data/cic_ids2018.py`, `data/sampling.py`; the measured parts below are
+added after the pre-registered run, `[VERIFIED-DATA]` only where the script measured them):**
+- **Files and order.** `config.raw_dir` is `data/raw/cse_cic_ids2018` (the ten files directly in it). Fixed
+  chronological order, the on-disk names including the bucket's own spelling of the Tuesday file:
+  `Wednesday-14-02-2018`, `Thursday-15-02-2018`, `Friday-16-02-2018`, `Thuesday-20-02-2018`,
+  `Wednesday-21-02-2018`, `Thursday-22-02-2018`, `Friday-23-02-2018`, `Wednesday-28-02-2018`,
+  `Thursday-01-03-2018`, `Friday-02-03-2018` (each `<stem>_TrafficForML_CICFlowMeter.csv`; this is Table 2's order).
+  `source_file` is the file stem (category dtype in that order), in `metadata_columns`.
+- **Chunked streaming contract (planner decision 1).** `iter_source_chunks(config, chunk_rows, *, columns=None,
+  stats=None)` yields `(source_file, chunk)` in that order, rows in file order, chunks of at most `chunk_rows`
+  rows (the last of a file may be shorter; default 200,000). It reads `chunk_rows` lines at a time from a binary
+  file handle: nothing holds a whole file. `columns` restricts the chunk to those S0 names and parses only the file
+  columns they need (`["attack_category"]` reads the Label column alone). `chunk_source(config, ...)` wraps it as
+  the re-iterable `ChunkSource` the samplers take. `load(config, seed)` is the concatenation of all chunks, GUARDED:
+  `estimate_load_bytes` (rows from file sizes and the mean length of each file's first 2,000 data lines, times
+  `BYTES_PER_ROW` = 78 x 8 + 8 + 2 + 1 + 80 = 715 B, times 2 for the concatenation's peak) is compared with
+  `DatasetConfig.max_memory_gib` (new field, default 6.0; golden config hash migration 2) and `load` raises
+  `LoaderError` with the estimate and a pointer to the streaming sampler instead of loading.
+  `load` never samples (`sample_frac` ignored, tested).
+- **Columns: the common-column rule (planner decision 5).** S0 = the columns present in every file, matched by
+  header name stripped of surrounding whitespace (nothing else is changed), in the first file's order: 80 columns
+  = 78 features + `Timestamp` + `Label`. A file whose common columns appear in another order is matched by name
+  (none does: tested, and `FileHeader.reordered` is False for all ten in the real data). The only columns allowed
+  to be left out are the four identifier columns `Flow ID`, `Src IP`, `Src Port`, `Dst IP`, which exist only in
+  `Thuesday-20-02-2018_...csv` (84 columns: these four, then the same 80 in the same order) `[VERIFIED-DATA]`
+  (acquisition sidecar, session 16); they are not loaded. This is the paper's "02-20-2018.csv only" column drop.
+  Any other column that is not in every file, a duplicated name, or a common schema that is not 80 wide raises
+  `LoaderError`. The 78 features include `Dst Port` and `Protocol` (cf. DEV-08).
+- **Timestamp** is kept as a string exactly as stored (`dd/mm/yyyy hh:mm:ss`, day-first, e.g. `02/03/2018` is 2
+  March; not monotonic within a file) and is a metadata column with `source_file`: never a feature, never part of
+  a dedupe key. (No parsing, so no day-first/month-first guess is made.)
+- **Repeated header lines (planner decision 6).** A line equal to the file's header line inside the data stream
+  is a file artifact: dropped before parsing, counted per file in `StreamStats.header_artifacts`. The acquisition
+  found 59 (1 in `Friday-16-02`, 33 in `Wednesday-28-02`, 25 in `Thursday-01-03`) `[VERIFIED-DATA]` (session 16).
+  Every other record must have exactly the header's field count (a wrong count raises, naming file and line).
+  Mixed CRLF/LF line endings (`Thuesday-20-02`) and all-CRLF (`Friday-02-03`) parse identically to LF (tested).
+- **Values are not cleaned; dtype rule.** All 78 features are float64 (the only dtype that holds `NaN` and
+  +-`inf`; every integer in the files, far below 2^53, is held exactly), parsed with `float_precision="round_trip"`
+  (the nearest double); `Infinity` parses to +inf. No downcast to float32/int is made (it would change values).
+  NaN and inf stay; no row other than the header artifacts is dropped. Cleaning is `preprocess/` (S2).
+- **Labels (planner decision 7).** `attack_type` = the stripped raw `Label`; `attack_category` = canonical class in
+  Table 3's naming; `label` = 0 for Benign, 1 otherwise; `raw_label_column="attack_type"`. A raw label not in the
+  mapping raises `LoaderError`. The 15 raw labels were read (distinct strings only, no counts, `awk | sort -u`
+  over all ten files, `[OBSERVED-ADHOC]`) before the mapping was fixed; they are exactly these 15 plus the
+  artifact string `Label`. Mapping (raw -> canonical), sources: Table 3 for the 13 present classes' names,
+  Table 2 for the two absent ones:
+
+  | raw label in the files | canonical (Table 3 naming) | note |
+  |---|---|---|
+  | Benign | Benign | |
+  | DDOS attack-HOIC | DDOS attack-HOIC | |
+  | DDoS attacks-LOIC-HTTP | DDoS attacks-LOIC-HTTP | |
+  | DoS attacks-Hulk | DoS attacks-Hulk | |
+  | Bot | Bot | |
+  | FTP-BruteForce | FTP-BruteForce | |
+  | SSH-Bruteforce | SSH-Bruteforce | |
+  | Infilteration | Infilteration | the files' and Table 3's spelling; Table 2 writes "Infiltration" |
+  | DoS attacks-SlowHTTPTest | DoS attacks-SlowHTTPTest | |
+  | DoS attacks-GoldenEye | DoS attacks-GoldenEye | |
+  | DoS attacks-Slowloris | DoS attacks-Slowloris | |
+  | DDOS attack-LOIC-UDP | DoS attacks-LOIC-UDP | Table 3 says "DoS attacks-LOIC-UDP", the files and Table 2 "DDOS attack-LOIC-UDP"; Table 3's name is canonical |
+  | Brute Force -Web | Brute Force-Web | space before the hyphen removed, as Table 3 |
+  | Brute Force -XSS | Brute Force-XSS | not in Table 3 (rounds to 0); Table 2's spelling |
+  | SQL Injection | SQL Injection | not in Table 3 (rounds to 0); Table 2's spelling |
+
+  `attack_type` and `attack_category` are category dtypes with these fixed category sets (identical dtype in
+  every chunk, so concatenated chunks keep it).
+- **Sampling is not done by the loader**; S1 is `sample_per_file_streaming` / `sample_global_streaming` (DEV-18
+  Amendment 3), whose rows equal `stratified_sample(within=...)` on the concatenation. Q11's question (do the
+  Table 3 class totals include the 59 header lines?) is answered by the pre-registered checks (section below).
+**Impact on reproduction:** none by itself; the Table 3 / rule results are added below after the run.
+
