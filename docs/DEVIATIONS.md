@@ -700,6 +700,13 @@ Table 6 reconciliation and H-nobalance for UNSW-NB15 (the UNSW part of Q4). Mach
   reading of the paper's cleaning is an open question (not tested here).
 
 
+### Amendment to DEV-19 (Amendment 1, session 18; `[VERIFIED-DATA]`; sidecar `results/logs/data_unsw_nb15_raw_blanks_e873389e0b2acfed.json`; R0-R2 pre-registered in commit 72025d3 before the script was run)
+Raw-blank addendum (Q9, Q7). Keys were K1-K4 of the M2b script (the prompt's "K5, K6" did not exist; the owner ruled it to mean K1-K4, session file). Machine Sukhraj.local, Python 3.14.0, pandas 3.0.6.
+- **R0.** Blank cells occur in exactly `ct_flw_http_mthd` (1,348,143), `ct_ftp_cmd` and `is_ftp_login` (1,429,877 each) and `attack_cat` (2,218,761, the Normal rows); 1,452,842 rows (57.2%) have a blank in a sparse column, none in any other numeric column; no numeric cell is non-numeric or non-finite. Raw file 1 has no blanks, file 2 has 312,799 of 700,000 rows, files 3 and 4 have every row. Identifier columns: `srcip` 43 and `dstip` 47 distinct IPv4 values; `sport`/`dsport` 2,540,036 / 2,539,740 decimal, 6 / 297 hex, 2 / 7 `-`; `stime`/`ltime` finite numeric; none blank. K1/K2 include the six identifier columns, K3/K4 exclude them.
+- **R1: Q9 = none.** P_fill0 and P_keep x K1-K4: 8 of 8 cells NOT-EXACT, totals 2.01-2.05 million, max class deviation 1.9 million (Normal). The two policies are numerically identical: the drop rule removes 0 rows under either, because the three sparse columns hold the only NaN/inf. Dropping the 1,452,842 blank rows (the M2b C4 rule) is therefore not what keeps the raw set from Table 6; the keep-everything alternative is no closer.
+- **R2.** n 2,014,221-2,046,599 and attack share .038-.042 against the F4 window 42,601-42,603 and .5547: out of both everywhere.
+Table 6 is still unexplained. Further hypotheses need their own pre-registered session.
+
 ---
 
 ### DEV-21 · FILL · CIC-IDS2017 schema, header handling, canonical classes, value rules
@@ -770,6 +777,15 @@ paper's figures show (`Destination Port`, ...) equal ours. Open for `preprocess/
 the duplicated `Fwd Header Length` and the 2,867 NaN/inf rows is unknown (the paper says only that NaN and inf were
 removed).
 
+
+### Amendment to DEV-21 (Amendment 1, session 18, planner decision on Q10; docs only, no code changed)
+Q10 (the repeated ` Fwd Header Length` column of CIC-IDS2017) is decided: **both columns stay in S0**
+(`Fwd Header Length` and `Fwd Header Length.1`, and likewise wherever a dataset repeats a column name); the loader does not
+drop by value. The redundancy is removed by the paper's own Pearson > 0.90 correlation filter in `preprocess/`, which must
+leave **exactly one** of the two. Required `preprocess/` test (M3 checklist, `docs/ROADMAP.md`): "both duplicate columns
+survive S0; exactly one survives preprocess; the test asserts it". Not checked yet and not claimed here: whether the two
+columns hold identical values (the filter would then drop one at |r| = 1 whichever scan-order convention is used); that is
+measured when the M3 test is written. Which of the two the paper's Figures 8/9 call "Fwd Header Length" remains unknown.
 
 ---
 

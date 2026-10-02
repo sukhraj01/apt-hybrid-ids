@@ -89,4 +89,56 @@ Option 1. Use keys K1, K2, K3, K4 exactly as defined in data_unsw_nb15.py and th
 
 ## What was done
 
-*(filled in after the run; commit 1 contains only the pre-registration above)*
+- `docs/evidence/data_unsw_nb15_raw_blanks.py` (AI-generated; pre-registered in commit 72025d3, unchanged since): R0 census, 2 policies x K1-K4 on C4, R1/R2. Run once on the Mac (macOS, Python 3.14.0, pandas 3.0.6), 111 s wall, exit 0, with `--write-sidecar`: `results/logs/data_unsw_nb15_raw_blanks_e873389e0b2acfed.json` (manifest 14b00acb7bc47482, script 719f81d3164b5fd3). The five files' SHA-256 matched the provenance record. Its synthetic self-check passed first.
+- `docs/DEVIATIONS.md`: DEV-19 Amendment 1 (this result), DEV-21 Amendment 1 (Q10 decision). `docs/ROADMAP.md`: required M3 preprocess test for Q10. `RESULTS.md`: lines appended. `PROJECT_STATE.md` rewritten, with the Q8 evidence table.
+- Decisions I made myself (§2b rule 5): ran on the Mac (data already there, hashes verified by the script); the "rule of one cell" is M2b's A2(K) (keep CAT7, then dedupe), pre-registered before the run; the three sparse columns are excluded from the drop rule entirely under P_keep.
+
+## Findings
+
+- **Q9: none.** Neither policy reproduces Table 6; all 8 cells are NOT-EXACT, off by about 1.9 million in Normal. The blank policy is not what separates Table 6 from the raw set.
+- **The two policies are numerically identical in every cell.** The drop rule removes **0 rows** under either policy (the three sparse columns hold the only NaN/inf in the 47 feature columns), and no two rows differ only by blank vs 0, so the keys cannot tell the policies apart. Only 4,014 rows go (Backdoor 2,329, Shellcode 1,511, Worms 174, absent from Table 6). K1 and K2 give identical counts (the label is a function of the features within a duplicate group), K3/K4 differ slightly (K3 merges rows across the identifier columns).
+- **R0.** Blank cells exist in exactly four columns: `ct_flw_http_mthd` 1,348,143, `ct_ftp_cmd` 1,429,877, `is_ftp_login` 1,429,877 and `attack_cat` 2,218,761 (= the Normal rows, the loader's blank-is-Normal rule). 1,452,842 rows (57.2%) have a blank in at least one of the three; no row has a blank in any other numeric column; no numeric column has a non-numeric or non-finite token. The blank pattern is almost all-or-nothing (all three blank 1,325,178; `ct_ftp_cmd`+`is_ftp_login` only 104,699; `ct_flw_http_mthd` only 22,965; none 1,087,202). By file: UNSW-NB15_1 has **no** blanks (0 of 700,001), file 2 312,799 of 700,000, files 3 and 4 every row (700,000 and 440,043). By label: 1,153,774 normal and 299,068 attack rows. So the blanks are a property of how files 2-4 were exported, not of the traffic.
+- **Identifier columns, fully characterised (Q7).** `srcip` 43 distinct and `dstip` 47 distinct, all dotted-quad IPv4, no blank. `sport` 64,600 distinct: 2,540,036 decimal, 6 hex, 2 dash; `dsport` 64,630 distinct: 2,539,740 decimal, 297 hex, 7 dash; no blank. `stime` 85,348 and `ltime` 85,361 distinct, numeric and finite, no blank. K1/K2 include all six; K3/K4 exclude all six. No other columns have blanks, non-numeric or non-finite tokens (`proto` 135, `state` 16, `service` 13 distinct tokens, no blank; `service` uses `-` for 1,246,395 rows).
+- Dead end: none beyond the negative result; follow-ups (e.g. sampling on top of these cells, a partition+raw hybrid) are open questions, not run (family closed).
+
+## Numbers
+
+All also in `RESULTS.md`. R1 (paper_reported Table 6: Generic 39,496, Normal 19,488, Exploits 16,187, DoS 1,791, Fuzzers 1,731, Reconnaissance 1,703, Analysis 564, total 80,960):
+
+| Cell | Status | max abs class dev | Total | Generic | Normal | Exploits | DoS | Fuzzers | Recon | Analysis |
+|---|---|---|---|---|---|---|---|---|---|---|
+| P_fill0 x K1 | NOT-EXACT | 1,940,283 | 2,046,599 | 23,712 | 1,959,771 | 25,814 | 4,436 | 20,128 | 11,909 | 829 |
+| P_fill0 x K2 | NOT-EXACT | 1,940,283 | 2,046,599 | 23,712 | 1,959,771 | 25,814 | 4,436 | 20,128 | 11,909 | 829 |
+| P_fill0 x K3 | NOT-EXACT | 1,918,647 | 2,014,221 | 17,308 | 1,938,135 | 25,776 | 4,353 | 19,169 | 8,672 | 808 |
+| P_fill0 x K4 | NOT-EXACT | 1,918,867 | 2,014,682 | 17,308 | 1,938,355 | 25,776 | 4,353 | 19,410 | 8,672 | 808 |
+| P_keep x K1 | NOT-EXACT | 1,940,283 | 2,046,599 | 23,712 | 1,959,771 | 25,814 | 4,436 | 20,128 | 11,909 | 829 |
+| P_keep x K2 | NOT-EXACT | 1,940,283 | 2,046,599 | 23,712 | 1,959,771 | 25,814 | 4,436 | 20,128 | 11,909 | 829 |
+| P_keep x K3 | NOT-EXACT | 1,918,647 | 2,014,221 | 17,308 | 1,938,135 | 25,776 | 4,353 | 19,169 | 8,672 | 808 |
+| P_keep x K4 | NOT-EXACT | 1,918,867 | 2,014,682 | 17,308 | 1,938,355 | 25,776 | 4,353 | 19,410 | 8,672 | 808 |
+
+R2 (F4 window n in [42,601, 42,603], share .5547 +- .01): every cell is out of both. n = 2,046,599 (K1/K2) or 2,014,221 / 2,014,682 (K3/K4), gap to the window about 1.97-2.00 million; attack share .0424 (K1/K2), .0378 (K3), .0379 (K4).
+
+## Deviations opened or changed
+
+DEV-19 Amendment 1 (Q9 result, R0 census); DEV-21 Amendment 1 (Q10 decision, docs only).
+
+---
+
+## Handover
+
+**State after:** Q9 answered (none); the raw identifier columns and the sparse columns are fully characterised; Q10 decided and recorded; Table 6 is still unexplained by any source, rule or blank policy tried; Q8 is still the planner's.
+
+**Next task:** the planner decides Q8 (source for `paper_mode`) using the evidence table in PROJECT_STATE.md and the Q7 modelling choice (drop vs encode the identifier columns in preprocess), then M3: `preprocess/` + `balance/` + `split/` with the pre-registered H-ST test (Q2, Q4) and the Q10 preprocess test.
+
+**New blockers:** none.
+
+**Questions opened / closed:** Q9 closed (none). Q7 closed as an evidence question (identifier columns characterised); the drop-or-encode modelling choice moves to the M3 design decision together with Q8. Q10 closed (docs; test required in M3).
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines
+- [x] `RESULTS.md` appended, one line per run
+- [x] `docs/ROADMAP.md` boxes ticked (the Q10 test item added; nothing in M3 is done)
+- [x] `docs/DEVIATIONS.md` updated if the paper was departed from
+- [x] Committed, message explains *why*

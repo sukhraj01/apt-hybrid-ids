@@ -68,6 +68,8 @@ divergence.
 
 - [ ] `preprocess/cleaning.py`, `preprocess/labels.py`, `preprocess/scaling.py`
 - [ ] `balance/smote_tomek.py` — `fit_resample` only, no `mode` parameter; the `paper_mode`/`honest_mode` run order lives in `bench/harness.py` (DEV-01, ARCHITECTURE D3)
+- [ ] Required `preprocess/` test (Q10, DEV-21 Am. 1): both `Fwd Header Length` columns survive S0; exactly one survives
+      preprocess (the Pearson > 0.90 filter); the test asserts it
 - [ ] `split/splitters.py` — `paper_mode_split` (DEV-02), `honest_mode_folds` (DEV-13)
 - [ ] Tests: binary-label aggregation correctness, `paper_mode` balance-before-split order is
       verifiably different data from `honest_mode`'s balance-after-split, CSE-CIC-IDS2018's

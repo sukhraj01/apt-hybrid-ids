@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); M2c done (CIC-IDS2017 acquired s14, loader + checks D0-D3 s15); M2d done (CSE-CIC-IDS2018 acquired s16, streaming loader + checks D0-D3 s17); loader contract Q6 closed (s12) · **Sessions completed:** 17
+**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); M2c done (CIC-IDS2017 acquired s14, loader + checks D0-D3 s15); M2d done (CSE-CIC-IDS2018 acquired s16, streaming loader + checks D0-D3 s17); loader contract Q6 closed (s12); UNSW raw-blank addendum s18 (Q9 = none, Q7 characterised, Q10 decided) · **Sessions completed:** 18
 
 ---
 
@@ -24,7 +24,9 @@ confirmed, Table 6 is **not reproduced** by any rule in the fixed family, and H-
 UNSW as it was for NSL-KDD. CSE-CIC-IDS2018's ten processed CSVs were acquired from the official public S3 bucket (session 16); its streaming loader and
 pre-registered checks ran in session 17: Table 3 is **reproduced exactly** at S1 by all four rules (both scopes, both roundings;
 the data cannot discriminate the scopes), Table 2 matches in 31/31 cells, and the 59 repeated header lines explain the whole gap
-between the Table 2 sum and the data rows. `.git` is verified intact (fsck clean, no lock
+between the Table 2 sum and the data rows. The UNSW raw-blank addendum (session 18) is negative: neither blank policy (fill 0 or keep NaN) times
+any of the four M2b keys reproduces Table 6 (8/8 cells NOT-EXACT, about 2.0 million rows each); the drop rule removes no row under either policy.
+`.git` is verified intact (fsck clean, no lock
 files); `CLAUDE.md` §2b now holds the owner's working agreement (scoped prompts, read-only planning
 chats, no workarounds, record anomalies first, decision rights, data provenance rule) and §4 step 4 requires a tree/lock check recorded
 at every session start.
@@ -43,10 +45,10 @@ at every session start.
   The sklearn `ceil(0.3 n)` rule behind DEV-10's n ranges is `[VERIFIED]`; that the paper used
   `train_test_split` is still an assumption.
 - **DEV-14:** test sets are not all ~50/50 (NSL .463, UNSW .555); neither is explained by deduplication (Q4).
-- **DEV-19:** UNSW-NB15 has two sources (`DatasetConfig.source` = `"partition"` | `"raw"`, required); raw has
+- **DEV-19 (+ Am. 1):** the raw set's blanks are confined to `ct_flw_http_mthd`, `ct_ftp_cmd`, `is_ftp_login` (1.35-1.43 M rows each; raw file 1 has none, files 3 and 4 every row) and `attack_cat` (= Normal). UNSW-NB15 has two sources (`DatasetConfig.source` = `"partition"` | `"raw"`, required); raw has
   3 boundary-repeat rows dropped, 5 column aliases, blank numeric cells, hex ports; `attack_category` has ten
   names (`Backdoors` -> `Backdoor`, whitespace stripped).
-- **DEV-21:** CIC-IDS2017 headers are stripped of one leading space only; `Fwd Header Length` is repeated in the
+- **DEV-21 (+ Am. 1, Q10 decided):** both `Fwd Header Length` columns stay in S0; the Pearson > 0.90 filter must leave exactly one (M3 test required). CIC-IDS2017 headers are stripped of one leading space only; `Fwd Header Length` is repeated in the
   files (second column becomes `Fwd Header Length.1`, Q10); three web-attack labels hold U+FFFD (mapped to
   Table 4's `Web Attack-...` names); all 78 features are float64; 2,867 rows hold NaN/inf (Flow Bytes/s, Flow Packets/s).
 - **DEV-22 / DEV-18 Am. 3:** CSE-CIC-IDS2018 is streamed (`iter_source_chunks`, `chunk_source`; `load()` refuses above
@@ -85,10 +87,10 @@ at every session start.
 
 ## Next task
 
-**The planner chooses between two sessions** (neither started): (a) the **UNSW raw-blank addendum** (Q9: is dropping every row with a
-blank in a sparse numeric column a faithful reading of "remove NaN"), only as its own pre-registered session; (b) **M3: `preprocess/` +
-`balance/`**, including the pre-registered H-ST test with the real SMOTETomek (Q2, Q4), which needs the planner's answers to **Q7, Q8,
-Q10** first. All four loaders and their S1 checks are done.
+**M3: `preprocess/` + `balance/` + `split/`**, including the pre-registered H-ST test with the real SMOTETomek (Q2, Q4) and the required Q10 test
+(ROADMAP M3). It needs the planner's answers to **Q8** (UNSW source for `paper_mode`; evidence table below) and the **Q7 modelling choice**
+(drop, or encode, the six UNSW raw identifier columns in preprocess; all six are fully characterised, see Q7). All four loaders and their S1 checks
+are done; the UNSW raw-blank addendum is done.
 Working ada host: `ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`; files quota 3000,
 space quota 25000M. In zsh write `${H}:path` for scp targets. Mac to ada: plain scp ~170-300 KB/s, but `ssh -C`/`rsync` over
 `ssh -C` reached ~5-10 MB/s on CSV (session 16). Mac free disk 7.7 GiB. The full CSE-CIC-IDS2018 pass runs fine on the Mac
@@ -113,10 +115,21 @@ None.
 | Q3 | Is a from-scratch CNN/ANN/MLP (DEV-05) acceptable as "reasonable defaults", or does it need its own justification section? | M6 design, M8 report | ask the user/instructor before M6 |
 | Q4 | NSL-KDD (.463) and UNSW-NB15 (.555) test prevalence is >= 9 sigma off 0.5. `[HYPOTHESIS]` H-nobalance (final `n` = deduplicated size, no balancing) is **REFUTED for NSL-KDD** (sessions 9-10: n 59,292-59,406, share .48) **and for UNSW-NB15** (session 13, D2: 24 pipelines over the partition and raw sets, n 53,456 to 1.09M vs target 42,601-42,603, shares .01-.68 vs .555; DEV-10 Am. 3). The prevalence anomaly is unexplained. Open `[HYPOTHESIS]` **H-ST**: the residual is produced by SMOTETomek on the sampled set; test at M3, pre-registered, no earlier. CIC-IDS2017 arithmetic (session 15, D3; target n in [89,051, 89,053], prevalence .50221): S1 n = 56,614 (share .1970); clean-then-sample n = 50,416, 2 x Benign = 83,802; sample-then-clean (seeds 0-19) n = 54,746-54,914, 2 x Benign = 89,418-89,626, i.e. 365-573 rows above the window. Unexplained, not tested. CSE-CIC-IDS2018 (session 17, D3, seeds 0-19; target n in [51,941, 51,943], prevalence .498): sample-then-clean n = 30,612-30,698 (Benign 26,094-26,193, attack 4,485-4,534, Fig 7 reading about 26.4k / 4.6k), 2 x Benign = 52,188-52,386, i.e. 245-445 above the window; unexplained, not tested | M3 for H-ST | H-ST at M3 |
 | Q5 | Which `combo` version did the paper use? (0.1.3 source was read; the paper gives none) | M5 | re-verify `predict()` semantics at M5 |
-| Q7 | UNSW-NB15 raw source: keep or drop the identifier columns `srcip, sport, dstip, dsport, stime, ltime`? They stay ordinary columns in S0 (they may be shortcut features, cf. DEV-08; `sport`/`dsport` are strings with hex and `-`). The partition source has none of them | `preprocess/` | planner, before M3 |
-| Q8 | Which UNSW source should `paper_mode` use, `partition` or `raw`? Evidence (D0/D1, session 13): partition = 175,341 + 82,332 rows, attack share .6806 / .5506 (combined .6391), no NaN, 10 categories; raw = 2,540,044 rows, attack share .1265, 57% of rows have a blank in `ct_flw_http_mthd` / `ct_ftp_cmd` / `is_ftp_login` (the pre-registered NaN rule drops 1,452,842 rows, leaving attack share .02). Table 6 (80,960 rows, Generic > Normal) matches neither: D1 NOT-FOUND for C1-C4. Table 6 is an S1-like count of unknown origin | M3 | planner |
-| Q9 | Is dropping every row with a blank in a sparse numeric column (the C4 NaN rule) a faithful reading of the paper's "remove NaN"? Not tested; follow-up only as a separately pre-registered session | M3 | planner |
-| Q10 | CIC-IDS2017 repeats ` Fwd Header Length` (columns 35 and 56); the loader keeps both (`Fwd Header Length.1`). Are the two columns identical, and should `preprocess/` drop one before correlation filtering (which would drop it anyway if identical)? What did the paper do (Figure 8/9 name one)? Not checked | `features/` | planner, before M3 |
+| Q7 | UNSW raw identifier columns (`srcip, sport, dstip, dsport, stime, ltime`): drop or encode in `preprocess/`? Evidence closed (session 18, R0): `srcip` 43 / `dstip` 47 distinct IPv4, `sport` / `dsport` 64.6k distinct (6 / 297 hex, 2 / 7 `-`, rest decimal), `stime` / `ltime` 85k distinct finite numbers, none blank; they stay ordinary S0 columns; K1/K2 include them, K3/K4 do not. Only the modelling choice remains (shortcut risk, cf. DEV-08); the partition source has none | `preprocess/` | planner, with Q8, before M3 |
+| Q8 | Which UNSW source should `paper_mode` use, `partition` or `raw`? Evidence table below | M3 | planner |
+
+### Q8 evidence (UNSW source for `paper_mode`; no decision taken, `[VERIFIED-DATA]`, sessions 13 and 18)
+
+| Candidate | Rows (S0) | Attack share | D0 recalled counts | D1 Table 6 (closest miss, info only) | D2 n / share vs F4 (42,601-42,603 / .5547) | R1 (Table 6) | R2 |
+|---|---|---|---|---|---|---|---|
+| partition train (C1) | 175,341 | .6806 | 10/10 equal | NOT-FOUND; max abs 14,920 (f .6144) | A0 172,332; dedupe 99,317-99,663 (share .478); out | n/a (no raw blanks) | n/a |
+| partition test (C2) | 82,332 | .5506 | 10/10 equal | NOT-FOUND; A0 max abs 20,625 | A0 81,327 (.545); dedupe 53,456-53,475 (.360); out | n/a | n/a |
+| partition both (C3) | 257,673 | .6391 | (sum of C1, C2) | NOT-FOUND; max abs 16,633 (per-file f .3884) | A0 253,659; dedupe 151,484-152,141 (.436); out | n/a | n/a |
+| raw, NaN-drop (C4, M2b) | 2,540,044 | .1265 | 10/10 equal | NOT-FOUND; max abs 39,083 (f .0549) | drops 1,452,842 rows; n 1.01-1.09 M, share .011-.020; out | n/a | n/a |
+| raw, P_fill0 / P_keep x K1-K4 | 2,540,044 (0 rows dropped; 2,536,030 in CAT7) | .0424 (K1/K2), .0378 / .0379 (K3/K4) after dedupe | same as above | not part of D1 | not part of D2 | **NOT-EXACT 8/8**; total 2.01-2.05 M, max class dev 1.9 M (Normal) | n 2.01-2.05 M, out of window and tolerance |
+
+Table 6 has Generic > Normal (39,496 / 19,488); only the partition files' class mix is of that order (train Generic 40,000, Normal 56,000).
+Raw is 87% Normal and 57% blank-sparse, and the blanks follow the file (file 1 none, files 3-4 all). Neither source matches Table 6 or F4.
 
 ## Carried debt
 

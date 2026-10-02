@@ -1,0 +1,1188 @@
+{
+  "Q9_verdict": "none",
+  "R0": {
+    "blank_BLANK_COLS_rows_by_label": {
+      "0": 1153774,
+      "1": 299068
+    },
+    "blank_pattern_over_BLANK_COLS": {
+      "-|-|-": 1087202,
+      "-|ct_ftp_cmd|is_ftp_login": 104699,
+      "ct_flw_http_mthd|-|-": 22965,
+      "ct_flw_http_mthd|ct_ftp_cmd|is_ftp_login": 1325178
+    },
+    "boundary_dropped": 3,
+    "columns": {
+      "ackdat": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "attack_cat": {
+        "blank_cells": 2218761,
+        "token_classes": {
+          "blank": 2218761,
+          "other": 321283
+        },
+        "type": "attack_cat"
+      },
+      "ct_dst_ltm": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_dst_sport_ltm": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_dst_src_ltm": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_flw_http_mthd": {
+        "blank_cells": 1348143,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_ftp_cmd": {
+        "blank_cells": 1429877,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_src_dport_ltm": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_src_ltm": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_srv_dst": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_srv_src": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ct_state_ttl": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dbytes": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dinpkt": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "djit": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dload": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dloss": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dmean": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dpkts": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dsport": {
+        "blank_cells": 0,
+        "distinct_values": 64630,
+        "token_classes": {
+          "dash": 7,
+          "decimal": 2539740,
+          "hex": 297
+        },
+        "type": "string"
+      },
+      "dstip": {
+        "blank_cells": 0,
+        "distinct_values": 47,
+        "token_classes": {
+          "ipv4": 2540044
+        },
+        "type": "string"
+      },
+      "dtcpb": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dttl": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dur": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "dwin": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "is_ftp_login": {
+        "blank_cells": 1429877,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "is_sm_ips_ports": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "label": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "ltime": {
+        "blank_cells": 0,
+        "distinct_values": 85361,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "proto": {
+        "blank_cells": 0,
+        "distinct_tokens": 135,
+        "token_classes": {
+          "other": 2540044
+        },
+        "type": "string"
+      },
+      "response_body_len": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "sbytes": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "service": {
+        "blank_cells": 0,
+        "distinct_tokens": 13,
+        "token_classes": {
+          "dash": 1246395,
+          "other": 1293649
+        },
+        "tokens": {
+          "-": 1246395,
+          "dhcp": 172,
+          "dns": 781668,
+          "ftp": 49090,
+          "ftp-data": 125783,
+          "http": 206273,
+          "irc": 31,
+          "pop3": 1533,
+          "radius": 40,
+          "smtp": 81644,
+          "snmp": 113,
+          "ssh": 47160,
+          "ssl": 142
+        },
+        "type": "string"
+      },
+      "sinpkt": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "sjit": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "sload": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "sloss": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "smean": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "spkts": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "sport": {
+        "blank_cells": 0,
+        "distinct_values": 64600,
+        "token_classes": {
+          "dash": 2,
+          "decimal": 2540036,
+          "hex": 6
+        },
+        "type": "string"
+      },
+      "srcip": {
+        "blank_cells": 0,
+        "distinct_values": 43,
+        "token_classes": {
+          "ipv4": 2540044
+        },
+        "type": "string"
+      },
+      "state": {
+        "blank_cells": 0,
+        "distinct_tokens": 16,
+        "token_classes": {
+          "other": 2540044
+        },
+        "tokens": {
+          "ACC": 43,
+          "CLO": 161,
+          "CON": 560588,
+          "ECO": 337,
+          "ECR": 9,
+          "FIN": 1478686,
+          "INT": 490471,
+          "MAS": 8,
+          "PAR": 30,
+          "REQ": 9043,
+          "RST": 528,
+          "TST": 9,
+          "TXD": 7,
+          "URH": 108,
+          "URN": 8,
+          "no": 8
+        },
+        "type": "string"
+      },
+      "stcpb": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "stime": {
+        "blank_cells": 0,
+        "distinct_values": 85348,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "sttl": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "swin": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "synack": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "tcprtt": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      },
+      "trans_depth": {
+        "blank_cells": 0,
+        "non_finite_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "non_numeric_tokens": {
+          "cells": 0,
+          "distinct": {}
+        },
+        "type": "numeric"
+      }
+    },
+    "columns_with_blanks": {
+      "attack_cat": 2218761,
+      "ct_flw_http_mthd": 1348143,
+      "ct_ftp_cmd": 1429877,
+      "is_ftp_login": 1429877
+    },
+    "per_file": {
+      "UNSW-NB15_1": {
+        "blank": {
+          "ct_flw_http_mthd": 0,
+          "ct_ftp_cmd": 0,
+          "is_ftp_login": 0
+        },
+        "rows": 700001,
+        "rows_with_blank_in_BLANK_COLS": 0
+      },
+      "UNSW-NB15_2": {
+        "blank": {
+          "ct_flw_http_mthd": 285256,
+          "ct_ftp_cmd": 307038,
+          "is_ftp_login": 307038
+        },
+        "rows": 700000,
+        "rows_with_blank_in_BLANK_COLS": 312799
+      },
+      "UNSW-NB15_3": {
+        "blank": {
+          "ct_flw_http_mthd": 656404,
+          "ct_ftp_cmd": 689428,
+          "is_ftp_login": 689428
+        },
+        "rows": 700000,
+        "rows_with_blank_in_BLANK_COLS": 700000
+      },
+      "UNSW-NB15_4": {
+        "blank": {
+          "ct_flw_http_mthd": 406483,
+          "ct_ftp_cmd": 433411,
+          "is_ftp_login": 433411
+        },
+        "rows": 440043,
+        "rows_with_blank_in_BLANK_COLS": 440043
+      }
+    },
+    "rows": 2540044,
+    "rows_with_blank_in_another_numeric_column": 0,
+    "rows_with_blank_in_any_BLANK_COL": 1452842
+  },
+  "R1_exact_cells": [],
+  "blank_cols": [
+    "ct_flw_http_mthd",
+    "ct_ftp_cmd",
+    "is_ftp_login"
+  ],
+  "data_sha256": {
+    "NUSW-NB15_features.csv": "c55f19cceebb6360dc50f44f8a5f246ccefbcf8a6c604ac1ad46e643869cafce",
+    "UNSW-NB15_1.csv": "7d851bbeabd27894ce39c8e78835c73341fc946652fb7743b9eff193b55eb511",
+    "UNSW-NB15_2.csv": "6130ad02873cc6069ae695cf2844f2e8c2e9a9a1b7532dd82ab8f202757cacf8",
+    "UNSW-NB15_3.csv": "ae990a96c3dfcd425ce2801aadb1727a34d5e0ae6d8215dbcdae60dedfaef640",
+    "UNSW-NB15_4.csv": "cdf563692d51d405541dd659ddcdad9fa01f001f05fe9fc4b67f00ca12fbc96a"
+  },
+  "frozen_m2b_script_sha256": "234b53550973bda7c60d9b246924f45a2e08af70f7bb68906ab914125717737b",
+  "identifier_columns": [
+    "srcip",
+    "sport",
+    "dstip",
+    "dsport",
+    "stime",
+    "ltime"
+  ],
+  "key_definitions": {
+    "K1": {
+      "columns": [
+        "srcip",
+        "sport",
+        "dstip",
+        "dsport",
+        "proto",
+        "state",
+        "dur",
+        "sbytes",
+        "dbytes",
+        "sttl",
+        "dttl",
+        "sloss",
+        "dloss",
+        "service",
+        "sload",
+        "dload",
+        "spkts",
+        "dpkts",
+        "swin",
+        "dwin",
+        "stcpb",
+        "dtcpb",
+        "smean",
+        "dmean",
+        "trans_depth",
+        "response_body_len",
+        "sjit",
+        "djit",
+        "stime",
+        "ltime",
+        "sinpkt",
+        "dinpkt",
+        "tcprtt",
+        "synack",
+        "ackdat",
+        "is_sm_ips_ports",
+        "ct_state_ttl",
+        "ct_flw_http_mthd",
+        "is_ftp_login",
+        "ct_ftp_cmd",
+        "ct_srv_src",
+        "ct_srv_dst",
+        "ct_dst_ltm",
+        "ct_src_ltm",
+        "ct_src_dport_ltm",
+        "ct_dst_sport_ltm",
+        "ct_dst_src_ltm"
+      ],
+      "with_label": false
+    },
+    "K2": {
+      "columns": [
+        "srcip",
+        "sport",
+        "dstip",
+        "dsport",
+        "proto",
+        "state",
+        "dur",
+        "sbytes",
+        "dbytes",
+        "sttl",
+        "dttl",
+        "sloss",
+        "dloss",
+        "service",
+        "sload",
+        "dload",
+        "spkts",
+        "dpkts",
+        "swin",
+        "dwin",
+        "stcpb",
+        "dtcpb",
+        "smean",
+        "dmean",
+        "trans_depth",
+        "response_body_len",
+        "sjit",
+        "djit",
+        "stime",
+        "ltime",
+        "sinpkt",
+        "dinpkt",
+        "tcprtt",
+        "synack",
+        "ackdat",
+        "is_sm_ips_ports",
+        "ct_state_ttl",
+        "ct_flw_http_mthd",
+        "is_ftp_login",
+        "ct_ftp_cmd",
+        "ct_srv_src",
+        "ct_srv_dst",
+        "ct_dst_ltm",
+        "ct_src_ltm",
+        "ct_src_dport_ltm",
+        "ct_dst_sport_ltm",
+        "ct_dst_src_ltm"
+      ],
+      "with_label": true
+    },
+    "K3": {
+      "columns": [
+        "proto",
+        "state",
+        "dur",
+        "sbytes",
+        "dbytes",
+        "sttl",
+        "dttl",
+        "sloss",
+        "dloss",
+        "service",
+        "sload",
+        "dload",
+        "spkts",
+        "dpkts",
+        "swin",
+        "dwin",
+        "stcpb",
+        "dtcpb",
+        "smean",
+        "dmean",
+        "trans_depth",
+        "response_body_len",
+        "sjit",
+        "djit",
+        "sinpkt",
+        "dinpkt",
+        "tcprtt",
+        "synack",
+        "ackdat",
+        "is_sm_ips_ports",
+        "ct_state_ttl",
+        "ct_flw_http_mthd",
+        "is_ftp_login",
+        "ct_ftp_cmd",
+        "ct_srv_src",
+        "ct_srv_dst",
+        "ct_dst_ltm",
+        "ct_src_ltm",
+        "ct_src_dport_ltm",
+        "ct_dst_sport_ltm",
+        "ct_dst_src_ltm"
+      ],
+      "with_label": false
+    },
+    "K4": {
+      "columns": [
+        "proto",
+        "state",
+        "dur",
+        "sbytes",
+        "dbytes",
+        "sttl",
+        "dttl",
+        "sloss",
+        "dloss",
+        "service",
+        "sload",
+        "dload",
+        "spkts",
+        "dpkts",
+        "swin",
+        "dwin",
+        "stcpb",
+        "dtcpb",
+        "smean",
+        "dmean",
+        "trans_depth",
+        "response_body_len",
+        "sjit",
+        "djit",
+        "sinpkt",
+        "dinpkt",
+        "tcprtt",
+        "synack",
+        "ackdat",
+        "is_sm_ips_ports",
+        "ct_state_ttl",
+        "ct_flw_http_mthd",
+        "is_ftp_login",
+        "ct_ftp_cmd",
+        "ct_srv_src",
+        "ct_srv_dst",
+        "ct_dst_ltm",
+        "ct_src_ltm",
+        "ct_src_dport_ltm",
+        "ct_dst_sport_ltm",
+        "ct_dst_src_ltm"
+      ],
+      "with_label": true
+    }
+  },
+  "machine": {
+    "node": "Sukhraj.local",
+    "platform": "macOS-15.7.1-arm64-arm-64bit-Mach-O"
+  },
+  "manifest_sha256": "14b00acb7bc474822d15000a3824996a4753d74df0f190c717ed72426b99d656",
+  "policies": {
+    "P_fill0": {
+      "cells": {
+        "K1": {
+          "R1_max_abs_class_deviation": 1940283,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1997207,
+          "R2_attack_share": 0.04242550690193829,
+          "R2_n": 2046599,
+          "R2_n_gap_to_window": 2003996,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 829,
+            "DoS": 4436,
+            "Exploits": 25814,
+            "Fuzzers": 20128,
+            "Generic": 23712,
+            "Normal": 1959771,
+            "Reconnaissance": 11909
+          },
+          "diff": {
+            "Analysis": 265,
+            "DoS": 2645,
+            "Exploits": 9627,
+            "Fuzzers": 18397,
+            "Generic": -15784,
+            "Normal": 1940283,
+            "Reconnaissance": 10206
+          },
+          "key": "K1",
+          "policy": "P_fill0",
+          "total": 2046599
+        },
+        "K2": {
+          "R1_max_abs_class_deviation": 1940283,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1997207,
+          "R2_attack_share": 0.04242550690193829,
+          "R2_n": 2046599,
+          "R2_n_gap_to_window": 2003996,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 829,
+            "DoS": 4436,
+            "Exploits": 25814,
+            "Fuzzers": 20128,
+            "Generic": 23712,
+            "Normal": 1959771,
+            "Reconnaissance": 11909
+          },
+          "diff": {
+            "Analysis": 265,
+            "DoS": 2645,
+            "Exploits": 9627,
+            "Fuzzers": 18397,
+            "Generic": -15784,
+            "Normal": 1940283,
+            "Reconnaissance": 10206
+          },
+          "key": "K2",
+          "policy": "P_fill0",
+          "total": 2046599
+        },
+        "K3": {
+          "R1_max_abs_class_deviation": 1918647,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1977637,
+          "R2_attack_share": 0.03777440509258914,
+          "R2_n": 2014221,
+          "R2_n_gap_to_window": 1971618,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 808,
+            "DoS": 4353,
+            "Exploits": 25776,
+            "Fuzzers": 19169,
+            "Generic": 17308,
+            "Normal": 1938135,
+            "Reconnaissance": 8672
+          },
+          "diff": {
+            "Analysis": 244,
+            "DoS": 2562,
+            "Exploits": 9589,
+            "Fuzzers": 17438,
+            "Generic": -22188,
+            "Normal": 1918647,
+            "Reconnaissance": 6969
+          },
+          "key": "K3",
+          "policy": "P_fill0",
+          "total": 2014221
+        },
+        "K4": {
+          "R1_max_abs_class_deviation": 1918867,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1978098,
+          "R2_attack_share": 0.037885383400457245,
+          "R2_n": 2014682,
+          "R2_n_gap_to_window": 1972079,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 808,
+            "DoS": 4353,
+            "Exploits": 25776,
+            "Fuzzers": 19410,
+            "Generic": 17308,
+            "Normal": 1938355,
+            "Reconnaissance": 8672
+          },
+          "diff": {
+            "Analysis": 244,
+            "DoS": 2562,
+            "Exploits": 9589,
+            "Fuzzers": 17679,
+            "Generic": -22188,
+            "Normal": 1918867,
+            "Reconnaissance": 6969
+          },
+          "key": "K4",
+          "policy": "P_fill0",
+          "total": 2014682
+        }
+      },
+      "policy": "P_fill0",
+      "pre_dedupe_cat7": {
+        "Analysis": 2677,
+        "DoS": 16353,
+        "Exploits": 44525,
+        "Fuzzers": 24246,
+        "Generic": 215481,
+        "Normal": 2218761,
+        "Reconnaissance": 13987
+      },
+      "rows_dropped_by_rule": 0,
+      "rows_in": 2540044,
+      "rows_kept_cat7": 2536030
+    },
+    "P_keep": {
+      "cells": {
+        "K1": {
+          "R1_max_abs_class_deviation": 1940283,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1997207,
+          "R2_attack_share": 0.04242550690193829,
+          "R2_n": 2046599,
+          "R2_n_gap_to_window": 2003996,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 829,
+            "DoS": 4436,
+            "Exploits": 25814,
+            "Fuzzers": 20128,
+            "Generic": 23712,
+            "Normal": 1959771,
+            "Reconnaissance": 11909
+          },
+          "diff": {
+            "Analysis": 265,
+            "DoS": 2645,
+            "Exploits": 9627,
+            "Fuzzers": 18397,
+            "Generic": -15784,
+            "Normal": 1940283,
+            "Reconnaissance": 10206
+          },
+          "key": "K1",
+          "policy": "P_keep",
+          "total": 2046599
+        },
+        "K2": {
+          "R1_max_abs_class_deviation": 1940283,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1997207,
+          "R2_attack_share": 0.04242550690193829,
+          "R2_n": 2046599,
+          "R2_n_gap_to_window": 2003996,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 829,
+            "DoS": 4436,
+            "Exploits": 25814,
+            "Fuzzers": 20128,
+            "Generic": 23712,
+            "Normal": 1959771,
+            "Reconnaissance": 11909
+          },
+          "diff": {
+            "Analysis": 265,
+            "DoS": 2645,
+            "Exploits": 9627,
+            "Fuzzers": 18397,
+            "Generic": -15784,
+            "Normal": 1940283,
+            "Reconnaissance": 10206
+          },
+          "key": "K2",
+          "policy": "P_keep",
+          "total": 2046599
+        },
+        "K3": {
+          "R1_max_abs_class_deviation": 1918647,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1977637,
+          "R2_attack_share": 0.03777440509258914,
+          "R2_n": 2014221,
+          "R2_n_gap_to_window": 1971618,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 808,
+            "DoS": 4353,
+            "Exploits": 25776,
+            "Fuzzers": 19169,
+            "Generic": 17308,
+            "Normal": 1938135,
+            "Reconnaissance": 8672
+          },
+          "diff": {
+            "Analysis": 244,
+            "DoS": 2562,
+            "Exploits": 9589,
+            "Fuzzers": 17438,
+            "Generic": -22188,
+            "Normal": 1918647,
+            "Reconnaissance": 6969
+          },
+          "key": "K3",
+          "policy": "P_keep",
+          "total": 2014221
+        },
+        "K4": {
+          "R1_max_abs_class_deviation": 1918867,
+          "R1_status": "NOT-EXACT",
+          "R1_sum_abs_deviation": 1978098,
+          "R2_attack_share": 0.037885383400457245,
+          "R2_n": 2014682,
+          "R2_n_gap_to_window": 1972079,
+          "R2_n_in_window": false,
+          "R2_share_in_tolerance": false,
+          "counts": {
+            "Analysis": 808,
+            "DoS": 4353,
+            "Exploits": 25776,
+            "Fuzzers": 19410,
+            "Generic": 17308,
+            "Normal": 1938355,
+            "Reconnaissance": 8672
+          },
+          "diff": {
+            "Analysis": 244,
+            "DoS": 2562,
+            "Exploits": 9589,
+            "Fuzzers": 17679,
+            "Generic": -22188,
+            "Normal": 1918867,
+            "Reconnaissance": 6969
+          },
+          "key": "K4",
+          "policy": "P_keep",
+          "total": 2014682
+        }
+      },
+      "policy": "P_keep",
+      "pre_dedupe_cat7": {
+        "Analysis": 2677,
+        "DoS": 16353,
+        "Exploits": 44525,
+        "Fuzzers": 24246,
+        "Generic": 215481,
+        "Normal": 2218761,
+        "Reconnaissance": 13987
+      },
+      "rows_dropped_by_rule": 0,
+      "rows_in": 2540044,
+      "rows_kept_cat7": 2536030
+    }
+  },
+  "run_at_utc": "2026-10-02T14:34:23+00:00",
+  "script": "docs/evidence/data_unsw_nb15_raw_blanks.py",
+  "script_sha256": "719f81d3164b5fd3d0aadc49ae23cae9ac0a4886ebc402ca0bb223706726f589",
+  "table6": {
+    "Analysis": 564,
+    "DoS": 1791,
+    "Exploits": 16187,
+    "Fuzzers": 1731,
+    "Generic": 39496,
+    "Normal": 19488,
+    "Reconnaissance": 1703
+  },
+  "tag": "[VERIFIED-DATA]",
+  "versions": {
+    "numpy": "2.5.3",
+    "pandas": "3.0.6",
+    "python": "3.14.0"
+  }
+}
