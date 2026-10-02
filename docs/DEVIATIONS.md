@@ -707,6 +707,20 @@ Raw-blank addendum (Q9, Q7). Keys were K1-K4 of the M2b script (the prompt's "K5
 - **R2.** n 2,014,221-2,046,599 and attack share .038-.042 against the F4 window 42,601-42,603 and .5547: out of both everywhere.
 Table 6 is still unexplained. Further hypotheses need their own pre-registered session.
 
+### Amendment to DEV-19 (Amendment 2, session 19, planner decisions Q8 and Q7; docs only, no code changed)
+- **Q8 decided: `paper_mode` uses the partition files** (`DatasetConfig.source = "partition"`, `UNSW_NB15_training-set.csv` +
+  `UNSW_NB15_testing-set.csv`). The raw source stays selectable as a **sensitivity option only** and is never used for headline
+  numbers. Reasons (planner): neither source reproduces Table 6 (D0/D1/D2 of session 13, R1/R2 of session 18); the partition candidates
+  are nearest to the paper's n (smallest 53,456 vs the F4 window 42,601-42,603); the raw set is ada-only in practice and does not fit
+  the Mac. **Every UNSW result is labelled "Table 6 not reproduced".** This is a choice of the experimental frame, not a claim that
+  the partition files are what the paper used.
+- **Q7 decided: the six raw identifier columns (`srcip`, `dstip`, `sport`, `dsport`, `stime`, `ltime`) are metadata columns for UNSW**:
+  never in the model feature matrix and never in a dedupe key (cf. DEV-08; ARCHITECTURE D6: `metadata_columns` is disjoint from the
+  feature matrix). On the partition path this is vacuous (the partition files have none of the six; `id` is already metadata). For the raw
+  path, **owed**: `unsw_nb15.load_raw` still returns them as ordinary columns (session 13 contract); moving them into `metadata_columns`
+  is a loader change that was outside this session's docs-only Part A, so it must be made, with its test, before any raw-path sensitivity
+  run (recorded in PROJECT_STATE, "Carried debt"). Until then no raw-path number may be produced through `preprocess/`.
+
 ---
 
 ### DEV-21 · FILL · CIC-IDS2017 schema, header handling, canonical classes, value rules

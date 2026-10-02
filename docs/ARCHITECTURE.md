@@ -157,8 +157,8 @@ and raises `data.contract.LoaderError` on malformed input.
 - **Metadata is not data.** `metadata_columns` are never features, never part of a row-dedupe key, never
   seen by any model. `LoadedDataset.feature_columns()` is the **one** way to get the feature list: it
   excludes the binary label, the category, the raw attack-type column and the metadata columns.
-  Row filters (dedupe etc.) compute their key from `feature_columns()` plus the raw label only (rule
-  now; code lands with `preprocess/`).
+  Row filters (dedupe etc.) compute their key from `feature_columns()` plus the binary label only
+  (`preprocess/rows.py`, session 19; never the raw attack-type label).
 - **Columns.** `label` is the binary target (0 = normal, 1 = any attack), `attack_type` the raw
   attack-type string, `attack_category` the coarse category used only for stratification and reporting.
   `natural_positive_rate` is computed from the loaded data itself, not assumed from the paper (DEV-14).
@@ -192,12 +192,12 @@ and raises `data.contract.LoaderError` on malformed input.
 
 ## `preprocess/`
 
+Built in session 19 (M3). The module layout below replaces the earlier plan (`cleaning.py`, `labels.py`, `encoding.py`, `scaling.py`, and `features/correlation.py`, `features/mutual_info.py`): the row filters live in `rows.py`, every fitted step in `features.py`. `preprocess` depends on `util` only and takes column names as arguments (never a loader object).
+
 | Module | Kind (D2) | Contents |
 |---|---|---|
-| `cleaning.py` | stateless | drop `Timestamp`; drop rows with NaN or ±inf; drop exact-duplicate rows (§3.2). `df -> df`, applied before the split in both modes. |
-| `labels.py` | stateless | `aggregate_to_binary(df, label_col) -> Series` — every non-benign class folded into one `anomalous` label (§3.2); this is also where a **multiclass** label is preserved alongside, for the M11 stretch extension (`docs/ROADMAP.md`) without re-reading raw data |
-| `encoding.py` | fitted | `ConstantColumnDropper` and `ProtocolOneHot`, each `fit(X_train, y_train)` / `transform(X)`. The dropper learns which columns are constant **in the training data**; the encoder learns the category set from it (unseen categories in held-out rows encode to all-zero). |
-| `scaling.py` | fitted | `Standardizer`: standard scaling, `fit` learns mean/std on the training data only |
+| `rows.py` | stateless | `drop_nonfinite` (NaN / +-inf in a numeric feature), `drop_duplicates`, `clean_rows` (both, in that order), `dedupe_key(feature_columns, label_column)`. Pure, order- and index-preserving, each returns a `FilterReport` (rows dropped per filter). **Duplicate key = `feature_columns()` + the binary label**; never `source_file`, `Timestamp`, `id`, the category or the raw attack-type label (DEV-18 Am. 2 decision 5). Applied before the split in both modes. Dropping `Timestamp` is the loaders' job (it is a metadata column, never in `feature_columns()`). Binary label aggregation is done by the loaders. |
+| `features.py` | fitted | `OneHotEncoder` (Fig 8, `Protocol_6`; unseen -> all zero; absent columns skipped), `PearsonFilter(0.90)` (drops the later column of a pair above the threshold; ARCHITECTURE `features/` convention), `MutualInfoSelector(k=30)` (label-using; `k = min(k, n_features)`), `Standardizer`. Each has `fit(x, y)` / `transform(x)` and learned state as trailing-underscore attributes. Not built: `ConstantColumnDropper` (M4/M5, honest_mode order). |
 
 **Design decision.** The paper gives no threshold for "how much NaN before a column is dropped
 vs. a row is dropped." Ours: a row with any NaN or infinite value is dropped (not imputed) — the
@@ -213,7 +213,7 @@ fitting it.
 
 | Module | Contents |
 |---|---|
-| `smote_tomek.py` | `SMOTETomekBalancer.fit_resample(X, y) -> (X_res, y_res)`, a thin wrapper over `imblearn`'s `SMOTETomek`. **No `mode` parameter (D3).** It is called on the full data in `paper_mode` and on the training fold only in `honest_mode`; that ordering is `bench/harness.py`'s business (D4). |
+| `smote_tomek.py` | `smote_tomek(x, y, seed) -> (x_res, y_res, BalanceReport)` (built session 19; a function, not a class), a thin wrapper over `imblearn`'s `SMOTETomek` (defaults except `random_state`); the report holds n per class before / after SMOTE / after, the synthetic count, and the Tomek links removed (derived: SMOTE raises both classes to the majority count, `TomekLinks("all")` removes one row per class per link). **No `mode` parameter (D3).** It is called on the full data in `paper_mode` and on the training fold only in `honest_mode`; that ordering is `bench/harness.py`'s business (D4). |
 
 **Design decision (DEV-01).** We do not "fix" `paper_mode` — that would make it stop being a
 reproduction. `paper_mode`'s leaked numbers are reported, labelled, and sit next to

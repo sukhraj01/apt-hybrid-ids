@@ -9,9 +9,9 @@ description = "From-scratch reproduction and honest re-evaluation of the hybrid 
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "scikit-learn",
+    "scikit-learn>=1.9",
     "xgboost",
-    "imbalanced-learn",
+    "imbalanced-learn>=0.14",
     "shap",
     "pandas",
     "numpy",
@@ -50,3 +50,8 @@ select = ["E", "F", "I", "B", "UP", "T20"]
 [tool.mypy]
 strict = true
 files = ["src"]
+
+# scikit-learn and imbalanced-learn ship no type stubs / py.typed; our own code stays strict.
+[[tool.mypy.overrides]]
+module = ["sklearn.*", "imblearn.*"]
+ignore_missing_imports = true
