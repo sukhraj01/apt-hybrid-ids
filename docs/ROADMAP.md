@@ -66,14 +66,14 @@ divergence.
 
 ## M3 — Preprocessing + balancing `[ ]`
 
-- [ ] `preprocess/cleaning.py`, `preprocess/labels.py`, `preprocess/scaling.py`
-- [ ] `balance/smote_tomek.py` — `fit_resample` only, no `mode` parameter; the `paper_mode`/`honest_mode` run order lives in `bench/harness.py` (DEV-01, ARCHITECTURE D3)
-- [ ] Required `preprocess/` test (Q10, DEV-21 Am. 1): both `Fwd Header Length` columns survive S0; exactly one survives
+- [x] `preprocess/rows.py` (stateless row filters) and `preprocess/features.py` (one-hot, Pearson, MI top-k, scaler), session 19; replaces the planned `cleaning.py`/`labels.py`/`scaling.py` (binary labels are made by the loaders); `ConstantColumnDropper` not built
+- [x] `balance/smote_tomek.py` (session 19) — `fit_resample` only, no `mode` parameter; the `paper_mode`/`honest_mode` run order lives in `bench/harness.py` (DEV-01, ARCHITECTURE D3)
+- [x] Required `preprocess/` test (Q10, DEV-21 Am. 1; `tests/unit/test_preprocess_leakage.py`): both `Fwd Header Length` columns survive S0; exactly one survives
       preprocess (the Pearson > 0.90 filter); the test asserts it
 - [ ] `split/splitters.py` — `paper_mode_split` (DEV-02), `honest_mode_folds` (DEV-13)
 - [ ] Tests: binary-label aggregation correctness, `paper_mode` balance-before-split order is
-      verifiably different data from `honest_mode`'s balance-after-split, CSE-CIC-IDS2018's
-      balanced count lands near 25,971/25,971 (Figure 7)
+      verifiably different data from `honest_mode`'s balance-after-split (needs `bench/harness.py`), CSE-CIC-IDS2018's
+      balanced count lands near 25,971/25,971 (Figure 7): **measured** (H-ST, DEV-23): classes equal, 25,736-25,934 per class, 37-235 below; not asserted in a test yet
 - [ ] Tests, leakage invariants (`docs/ARCHITECTURE.md` D6): (i) every fitted step's learned
       state is unchanged when held-out rows are perturbed; (ii) in `honest_mode` no held-out row
       index reaches the resampler; (iii) after row cleaning zero duplicate rows remain; (iv) for

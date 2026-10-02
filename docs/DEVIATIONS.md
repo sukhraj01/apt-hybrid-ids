@@ -484,6 +484,8 @@ and is also reproduced by the per-file rule. The paper's text ("each CSV file") 
 cannot say. Ours: S1 for CSE-CIC-IDS2018 is per-file, `sample_per_file_streaming(..., 0.002, ...)` (the paper's stated
 protocol; it gives the same counts as global).
 
+**Amendment 6 (session 19, pointer only).** The per-file sampling rule of Amendments 3-5 was carried into the H-ST test (DEV-23) as the S1 step of every pipeline; H-ST is **not supported** for any of the three datasets, so the per-file rule explains Tables 3-5 (S1) and nothing downstream of them. For NSL-KDD, `rows.dedupe_key` (features + binary label) finds 629 duplicates in S0 against 610 under the session-9 key (features + raw attack-type); the 19 extra are rows with equal features and equal binary label but different attack types.
+
 ---
 
 ### DEV-17 · FILL · Where `paper_mode` fits selection and scaling
@@ -895,3 +897,24 @@ added after the pre-registered run, `[VERIFIED-DATA]` only where the script meas
 **Impact on reproduction:** Table 3 is reproduced exactly at S1 (the M2 acceptance test); CSE-CIC-IDS2018's post-cleaning size
 (Fig 7) is within a few hundred rows of the reading but the balanced n (F4) is not explained.
 
+---
+
+### DEV-23 · FILL · H-ST: SMOTETomek on the sampled, cleaned data (n_final and class share)
+**Paper:** reports a final (post-balancing) size per dataset only indirectly, through the hybrid's test matrices (F4: n_final in [57,771, 57,773] NSL-KDD, [89,051, 89,053] CIC-IDS2017, [51,941, 51,943] CSE-CIC-IDS2018, and CSE's equal 25,971 / 25,971 in Figure 7 reading), with test prevalences .463 / .502 / .498. It names SMOTETomek and a sample -> clean -> balance -> split order (Fig 1) but no sampler arguments, no seed and no cleaning detail.
+**Ours (session 19; `[VERIFIED-DATA]`; sidecars `results/logs/data_hst_smotetomek_590ae2c1d6504c28.json` (NSL-KDD, CIC-IDS2017) and `..._e508e1d6117c326b.json` (CSE-CIC-IDS2018); H-ST pre-registered in commit f317215 (session file) and cc64496 (script) before any real count; code `src/apt_ids/{preprocess,balance}`, script `docs/evidence/data_hst_smotetomek.py`).** Pipelines: per-file stratified sample (f = 0.4 / 0.02 / 0.002, half_up) -> `rows.clean_rows` (non-finite, then duplicates on features + binary label) -> `smote_tomek` (imbalanced-learn 0.14.2 defaults, `random_state` = the seed) on the full cleaned data, two feature spaces (FS_unscaled: one-hot categoricals; FS_scaled: plus a StandardScaler fitted on the cleaned frame), seeds 0-4 driving sampling and SMOTETomek together. Machine Sukhraj.local (macOS arm64), Python 3.14.0, pandas 3.0.6, numpy 2.5.3, scikit-learn 1.9.1.
+
+| Dataset | Cleaning variant | Feature space | n_final range | Window | Status | B | L | share |
+|---|---|---|---|---|---|---|---|---|
+| NSL-KDD | V1 dedupe, then sample | unscaled / scaled | 61,350-61,372 / 61,370-61,400 | 57,771-57,773 | REFUTED / REFUTED | 30,787 | 101-112 / 87-102 | .5000 |
+| NSL-KDD | V2 sample, then clean | unscaled / scaled | 61,370-61,388 / 61,426-61,454 | 57,771-57,773 | REFUTED / REFUTED | 30,805-30,814 | 112-129 / 79-99 | .5000 |
+| CIC-IDS2017 | D3(a) clean, then sample | unscaled / scaled | 83,416-83,514 / 83,438-83,714 | 89,051-89,053 | REFUTED / REFUTED | 41,901 | 144-193 / 44-182 | .5000 |
+| CIC-IDS2017 | D3(b) sample, then clean | unscaled / scaled | 89,108-89,218 / 89,184-89,402 | 89,051-89,053 | **NEAR / NEAR** | 44,730-44,777 | 168-181 / 40-138 | .5000 |
+| CSE-CIC-IDS2018 | D3 sample, then clean | unscaled / scaled | 51,472-51,622 / 51,742-51,868 | 51,941-51,943 | **NEAR / NEAR** | 26,115-26,172 | 358-379 / 237-257 | .5000 |
+
+- **No cell is SUPPORTED: H-ST is not supported on any dataset.** The two NEAR datasets miss by 55-349 rows above (CIC-IDS2017 D3(b)) and 73-469 rows below (CSE) the window; no individual seed lands inside a window (the windows are 3 rows wide). NEAR is a 1%-of-window criterion fixed in advance, not an explanation.
+- **Class share and test prevalence.** SMOTETomek ends with exactly equal classes in all 50 runs (share .5000; synthetic rows = B minus the attack count before; `n_final = 2B - 2L` verified every run). A stratified 70:30 split of that output has test prevalence .49998-.50003. This is **not** the paper's .463 (NSL-KDD): no SMOTETomek variant can produce a share other than .5, so the NSL-KDD .463 (and UNSW .555, Q4) is not explained by balancing. CIC-IDS2017 (.502) and CSE (.498) sit within .004 of .5 and are compatible, which is no evidence for H-ST (the paper's matrices were not shown to come from a stratified split).
+- **CSE-CIC-IDS2018, Q2 answered.** On the cleaned counts (Benign 26,115-26,172, attack 4,466-4,508 before balancing) the default SMOTETomek gives **two equal classes of 25,736-25,811 (FS_unscaled) or 25,871-25,934 (FS_scaled)**, against the paper's 25,971: equal yes; the count is 37-235 below. SMOTE raises the attack class to B and the default TomekLinks("all") removes L = 237-379 links. Scaling before SMOTETomek changes L by about 100 (fewer links) and moves n_final up by about 20-300; it is a sensitivity check and not part of `paper_mode`.
+- **NSL-KDD arithmetic (observation, not a tested hypothesis).** F4's window / 2 = 28,886, but Table 5's Normal count (before any cleaning) is 30,821; after cleaning B = 30,787-30,814. SMOTETomek raises the attack class to B and removes only L = 79-129 pairs, so n_final is about 61.4k whatever the order. Reaching 57,772 would need L of about 1,800-1,900 links, against the 79-129 observed.
+- **Cleaning counts used (for reference).** NSL-KDD: S0 duplicates 629 (rows.dedupe_key; 610 under the session-9 key), sampled-then-cleaned n 59,295-59,325 (V2), deduped-then-sampled 59,156 (V1). CIC-IDS2017: clean S0 drops 2,867 non-finite and 307,078 duplicates (2,520,798 left), then samples 50,416 (D3(a)); D3(b) samples 56,614 and keeps 54,811-54,851. CSE: sampled 32,464, keeps 30,594-30,677 (drops 167-198 non-finite, 1,600-1,672 duplicates).
+- **Interpretations fixed before the run** (session file): dedupe key = features + binary label (not the raw label); NSL-KDD V1/V2 here sample per file (the session-9 V1/V2 sampled globally); one seed drives both sampling and SMOTETomek (5 runs per cell); NSL-KDD `protocol_type`/`service`/`flag` and CSE `Protocol` are one-hot encoded for FS_unscaled.
+**Impact on reproduction:** `paper_mode` S3 sizes will not land on the paper's n for NSL-KDD (about 61.4k vs 57.8k) and will be close but not equal for CIC-IDS2017 (D3(b), 55-349 high) and CSE (73-469 low); report achieved vs paper counts (`docs/EXPERIMENTS.md`). The paper's n_final and the NSL-KDD / UNSW prevalence remain unexplained; no further hypothesis is pre-registered.

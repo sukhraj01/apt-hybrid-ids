@@ -95,31 +95,61 @@ REPORT (short): commit hashes; Q8/Q7/Q10/Q2 status; the H-ST table (per dataset 
 
 ## What was done
 
-*(filled in as work proceeds)*
+AI-generated (Claude Code, this session); not yet human-edited.
+
+- `docs/DEVIATIONS.md`: DEV-19 Amendment 2 (Q8: UNSW `paper_mode` = partition files; Q7: identifiers are metadata); DEV-16 Amendment 6 (pointer); new DEV-23 (H-ST outcome, table per dataset x variant x feature space). `docs/ARCHITECTURE.md`: `preprocess/` and `balance/` entries rewritten to the built layout, and the dedupe-key sentence corrected from "plus the raw label" to "plus the binary label". `docs/ROADMAP.md` M3 ticks; `docs/EXPERIMENTS.md` Q2 tolerance sentence.
+- `src/apt_ids/preprocess/rows.py`, `preprocess/features.py`, `balance/smote_tomek.py` (commit f317215). `pyproject.toml`: `scikit-learn>=1.9`, `imbalanced-learn>=0.14` (installed 0.14.2) and a mypy override `ignore_missing_imports` for `sklearn.*`, `imblearn.*` (neither ships stubs; our own code stays strict).
+- Tests (all synthetic, 34 new): `test_preprocess_rows.py`, `test_preprocess_features.py`, `test_balance_smote_tomek.py`, `test_preprocess_leakage.py` (incl. the Q10 test). `make lint` clean, mypy strict clean, 357 passed after commit A.
+- `docs/evidence/data_hst_smotetomek.py` + `tests/unit/test_data_hst_script.py` (13 tests, synthetic only), commit cc64496 (unrun on real data), 370 tests pass. Real runs: NSL-KDD + CIC-IDS2017 in one invocation (sidecar `..._590ae2c1d6504c28`), CSE in a second (`..._e508e1d6117c326b`) because CSE verifies and streams 6.9 GB; the sidecar hash includes the dataset list, so there are two sidecars. Both Mac, exit 0.
+- `RESULTS.md` (10 lines), PROJECT_STATE.md rewritten (158 lines), the stale memory note on Q10 updated.
+
+### Library versions (installed in the project venv, Python 3.14.0)
+
+imbalanced-learn 0.14.2, scikit-learn 1.9.1, numpy 2.5.3, pandas 3.0.6.
+
+### Decisions on my own (rule 5)
+
+1. Dedupe key = features + binary label (prompt said "feature_columns() only"; `feature_columns()` excludes the label, DEV-18 Am. 2 decision 5 and M2c/M2d D3 key on features + binary label; ARCHITECTURE's "raw label" wording was wrong and was corrected). Raw label, category, metadata never in the key (tested).
+2. Seeds: one seed drives sampling and SMOTETomek together (5 runs per cell). 3. NSL-KDD V1/V2 sample per file here (session 9's sampled globally); 629 vs 610 S0 duplicates under the two keys (diagnostic only).
+4. One-hot of the categoricals for FS_unscaled (NSL-KDD three string columns; CSE Protocol). 5. `L` is derived from class counts (SMOTE raises both classes to B, TomekLinks("all") removes one row per class per link); tested against explicit SMOTE + TomekLinks runs and checked equal on all 50 real runs.
+6. Module layout `rows.py`/`features.py` per the prompt instead of ARCHITECTURE's cleaning/labels/encoding/scaling and `features/correlation.py`, `mutual_info.py`; ARCHITECTURE updated. No `ConstantColumnDropper` (not in the prompt).
+7. mypy override for untyped third-party packages (above). 8. Two sidecars (above). 9. Left E501 findings in the new evidence script (not covered by `make lint`, carried debt); the script file was not changed after commit cc64496.
 
 ## Findings
 
-*(filled in)*
+- **H-ST is not supported on any dataset** (DEV-23): 0 of 10 cells SUPPORTED; NEAR = CIC-IDS2017 D3(b) (both feature spaces) and CSE (both); everything else REFUTED. NEAR is the pre-registered 1% rule, not an explanation.
+- SMOTETomek (imblearn defaults) always ends with exactly equal classes (share .5000), so it cannot produce NSL-KDD's .463 or UNSW's .555; Q4's prevalence anomaly is not explained by balancing.
+- NSL-KDD cannot reach the window with B about 30.8k (window / 2 = 28,886 < Table 5's pre-cleaning Normal 30,821); the paper's pipeline must differ in some other respect. Not a tested hypothesis.
+- CSE Q2: equal classes of 25,736-25,934, 37-235 below 25,971. CIC-IDS2017 clean-then-sample (D3(a)) is far off (83.4k): the paper's order is sample-then-clean, consistent with Fig 1.
+- FS_scaled gives fewer Tomek links (about 100-120 fewer) than FS_unscaled and a slightly larger n_final; scaling changes which points are nearest neighbours.
+- Q10: on the real data the two `Fwd Header Length` columns are identical in Monday-WorkingHours (529,918 rows, `[OBSERVED-ADHOC]`, one of the eight files, not in a sidecar); the Pearson filter therefore drops the later column at |r| = 1.
+- Dead ends: none. One own-test arithmetic error fixed before commit (a dropped-duplicate count, 29 not 30).
 
 ## Numbers
 
-*(filled in)*
+All also in `RESULTS.md` (10 lines) and DEV-23. Summary: see the DEV-23 table. Windows and prevalences are `paper_reported`; everything else `measured`.
 
 ## Deviations opened or changed
 
-*(filled in)*
+- DEV-19 Amendment 2 (Q8, Q7 decided). DEV-16 Amendment 6 (pointer, 629 vs 610). DEV-23 new (H-ST outcome).
 
 ---
 
 ## Handover *(written last)*
 
-*(filled in)*
+**State after:** preprocess and balance modules exist and are tested; H-ST is run and not supported; Q2, Q7, Q8, Q10 closed; Q4 stays open with no pre-registered hypothesis.
+
+**Next task:** Build `split/splitters.py` (`paper_mode_split` 70:30 stratified, `honest_mode_folds` stratified k-fold; indices only, depends on `util` only) with unit tests for disjointness, stratification and same-seed determinism (ROADMAP M3).
+
+**New blockers:** none.
+
+**Questions opened / closed:** closed Q2, Q7, Q8 (Q10 was already closed; its test now exists). Q4 updated. Nothing opened.
 
 ## Checklist
 
-- [ ] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
-- [ ] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines
-- [ ] `RESULTS.md` appended, one line per run
-- [ ] `docs/ROADMAP.md` boxes ticked
-- [ ] `docs/DEVIATIONS.md` updated if the paper was departed from
-- [ ] Committed, message explains *why*
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines
+- [x] `RESULTS.md` appended, one line per run
+- [x] `docs/ROADMAP.md` boxes ticked
+- [x] `docs/DEVIATIONS.md` updated if the paper was departed from
+- [x] Committed, message explains *why*
