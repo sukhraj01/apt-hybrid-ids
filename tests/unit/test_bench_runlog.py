@@ -16,6 +16,7 @@ from apt_ids.models.registry import PAPER_MODEL_NAMES
 from apt_ids.util.config import ConfigError
 from apt_ids.util.environment import (
     KEY_LIBRARIES,
+    THREAD_ENV_VARS,
     environment_info,
     library_versions,
     torch_threads,
@@ -38,6 +39,7 @@ def test_environment_info_records_python_platform_and_libraries() -> None:
         assert env["libraries"][lib], lib
     json.dumps(env, allow_nan=False)
     assert "node" not in env  # the host name is not recorded
+    assert set(env["thread_env"]) == set(THREAD_ENV_VARS)
 
 
 def test_library_versions_marks_a_missing_distribution_none() -> None:

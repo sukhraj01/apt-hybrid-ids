@@ -28,6 +28,14 @@ KEY_LIBRARIES: tuple[str, ...] = (
 )
 
 
+THREAD_ENV_VARS: tuple[str, ...] = (
+    "OMP_NUM_THREADS",
+    "OPENBLAS_NUM_THREADS",
+    "VECLIB_MAXIMUM_THREADS",
+    "MKL_NUM_THREADS",
+)
+
+
 def library_versions(names: tuple[str, ...] = KEY_LIBRARIES) -> dict[str, str | None]:
     """Installed version of each distribution, ``None`` if it is not installed."""
     out: dict[str, str | None] = {}
@@ -57,4 +65,5 @@ def environment_info() -> dict[str, Any]:
         "cpu_count": os.cpu_count(),
         "libraries": library_versions(),
         "torch_threads": torch_threads(),
+        "thread_env": {name: os.environ.get(name) for name in THREAD_ENV_VARS},
     }
