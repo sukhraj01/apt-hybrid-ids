@@ -150,6 +150,7 @@ No tags — background paragraph, no new technical claims to reproduce.
   57,771–57,773; UNSW-NB15 42,601–42,603) `[PAPER-ARITHMETIC]`. Test prevalence is .498 / .502 /
   **.463 / .555** — NSL-KDD and UNSW-NB15 are ≥ 9σ from 0.5, so default SMOTETomek (which ends
   exactly balanced, `[VERIFIED: tests/unit/test_library_assumptions.py, scikit-learn 1.9.1, imbalanced-learn 0.14.2]`) was not what produced them (Q4, DEV-14).
+- **[FINDING]** *(F5, added 2026-10-02, session 20)* **With imbalanced-learn defaults, SMOTETomek on the full cleaned data always ends with exactly equal classes: share .5000 in all 50 real runs** `[VERIFIED-DATA]` (sidecars `results/logs/data_hst_smotetomek_590ae2c1d6504c28.json` (NSL-KDD, CIC-IDS2017) and `results/logs/data_hst_smotetomek_e508e1d6117c326b.json` (CSE-CIC-IDS2018); DEV-23), while the paper's hybrid test matrices imply test prevalence **.463 (NSL-KDD) and .555 (UNSW-NB15)**, >= 9 sigma from .5 `[PAPER-ARITHMETIC]` (check F4 in `docs/evidence/paper_arithmetic.py`, `f4_prevalence_and_n`). Conclusion, and no more than this: **the paper's balancing step for those two datasets is not default SMOTETomek (imblearn defaults) on the full data; its exact balancing procedure is under-specified.** Scope of the evidence: the 50 runs cover NSL-KDD, CIC-IDS2017 and CSE-CIC-IDS2018; UNSW-NB15 was not run through SMOTETomek, its case rests on the library property (always exactly balanced, `tests/unit/test_library_assumptions.py`) plus the paper's own .555.
 - **[GAP]** Feature selection (Pearson correlation > 90% drop, then mutual-information top-30) is
   described and *illustrated with figures* (Figures 8–9) only for CSE-CIC-IDS2018 and
   CIC-IDS2017. **Section 3.2 never states what feature selection, if any, was applied to NSL-KDD
@@ -333,7 +334,7 @@ paragraph in §2 is not counted).
 |---|---|---|
 | [GAP] | 18 | §3 overview (2), §3 dataset descriptions (4), §3.2 (6), §3.3 (3), §5 (1), §5.2 (2) |
 | [FLAW] | 7 | §3.2 (2: leakage, split-ratio contradiction), §5 (4: duplicated DL rows, F1 error, no CV, no natural prior), §5.2 (1: Dst Port shortcut) |
-| [FINDING*] | 6 | §3 dataset descriptions (1, Table 3 sampling), §5 (1, hard-label AUC) — both resolved `[FINDING]`; §4, §5.1, §5.2 cont'd/Table 11, §6 (4) — `[FINDING-placeholder]` |
+| [FINDING*] | 7 | §3 dataset descriptions (1, Table 3 sampling), §3.2 (1, F5 balancing share), §5 (1, hard-label AUC) — all three resolved `[FINDING]`; §4, §5.1, §5.2 cont'd/Table 11, §6 (4) — `[FINDING-placeholder]` |
 
 Every [GAP] gets a design decision in `docs/ARCHITECTURE.md`. Every [FLAW] gets a `docs/DEVIATIONS.md`
 FIX entry producing both a `paper_mode` and an `honest_mode` result.

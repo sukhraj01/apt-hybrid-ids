@@ -50,7 +50,7 @@ Splitting lives in `split/splitters.py` (`paper_mode_split`, `honest_mode_folds`
 only on `util`. The earlier design put splitting in `eval/cv.py`; that made `honest_mode`
 (split first, then balance) require `balance` to import `eval`, i.e. an upstream module importing
 a downstream one. `eval/cv.py` is removed from the design; `eval` keeps `metrics`, `roc` and
-`run_classifier`. *(The `split/` directory is created at M3, not before.)*
+`run_classifier`. *(`split/` was built in session 20.)*
 
 ### Decision D2 — two kinds of step, one contract
 
@@ -186,7 +186,7 @@ and raises `data.contract.LoaderError` on malformed input.
 
 | Module | Contents |
 |---|---|
-| `splitters.py` | `paper_mode_split(y, train_frac=0.70, seed)` (70:30, DEV-02) and `honest_mode_folds(y, k=5, seeds)` (stratified k-fold, DEV-13). Both return **row indices only** — they never touch features and hold no fitted state. Depends only on `util` (D1). |
+| `splitters.py` | `paper_mode_split(y, seed, test_size=0.3)` (one shuffled, unstratified 70:30 split, `n_test = ceil(0.3 n)`, DEV-24) and `honest_mode_folds(y, seed, k=5)` (stratified k-fold on the unbalanced cleaned data, one seed per call, DEV-13/DEV-25). Both take labels only and return **positional row indices** in a `SplitResult` (sizes and class counts per side) — they never touch features, never balance, and hold no fitted state. Depends only on `util` (D1). |
 
 ---
 
