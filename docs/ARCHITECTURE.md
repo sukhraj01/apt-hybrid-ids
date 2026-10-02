@@ -141,7 +141,7 @@ extension (`docs/ROADMAP.md`, stretch), not implemented.
 | Module | Contents |
 |---|---|
 | `cic_ids2018.py` | loads the 10 CSE-CIC-IDS2018 CSVs (Table 2), `frac=0.002` chunked stratified sampling, drops `Dst IP/Src Port/Src IP/Flow ID` from `02-20-2018.csv` only (§3.2) |
-| `cic_ids2017.py` | loads CIC-IDS2017. **Subsampling method is undocumented in the paper** (`docs/PAPER_NOTES.md` §3 [GAP], DEV-03) — our design: stratified sampling at a fraction chosen so our per-class counts land close to Table 4's, documented achieved-vs-paper counts in `docs/EXPERIMENTS.md` |
+| `cic_ids2017.py` | loads the eight CIC-IDS2017 day files from `raw_dir/MachineLearningCVE/` in a fixed order (S0 only): 78 float64 features under whitespace-stripped names (`Fwd Header Length` appears twice in the files, the second becomes `Fwd Header Length.1`), `attack_type` (raw Label), `attack_category` (15 canonical classes in Table 4 naming), binary `label`, `source_file`. NaN/inf kept. Table 4 = `stratified_sample(..., 0.02, within="source_file")` (DEV-03 Amendment 2, DEV-21) |
 | `nsl_kdd.py` | loads NSL-KDD's standard `KDDTrain+`/`KDDTest+` CSVs (41 features + label; the paper's "42" is read as feature+label, `docs/PAPER_NOTES.md` §3 [GAP]) |
 | `unsw_nb15.py` | loads UNSW-NB15 from `DatasetConfig.source` (**required**): `"partition"` = `UNSW_NB15_training-set.csv` then `UNSW_NB15_testing-set.csv` (header, 45 fields, `id` kept as metadata) or `"raw"` = `UNSW-NB15_1..4.csv` (headerless, 49 fields, names from `NUSW-NB15_features.csv`, boundary repeats dropped, identifier columns left as ordinary columns, Q7). `attack_category` is normalised to ten names (DEV-19). S0 only |
 

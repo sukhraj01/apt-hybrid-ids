@@ -68,7 +68,7 @@ Confusion matrix, Hybrid (Figure 16): TP=7631, TN=7783, FP=41, FN=128 (15,583 te
 
 **Caveat: subsampling method for this dataset is undocumented (DEV-03).** Treat as a weaker
 reproduction target than Table 7.
-*Leading hypothesis (amended 2026-10-01):* Table 4 = `round(0.02 × full class count)`, i.e. `frac = 0.02`, not 0.002 — confirmed by arithmetic for six classes using `[EXTERNAL]` counts, the other nine classes' counts being `[RECALLED]`, unverified. Confirm against the real files at M2 (Q1).
+*Resolved (session 15, `[VERIFIED-DATA]`):* Table 4 = the sum over the eight day files of `round(0.02 × n_{file,class})` (per-file scope, both roundings; global scope misses by one Benign row), reproduced exactly at stage S1 from the real files (DEV-03 Amendment 2). The post-sampling/post-balancing size (89,051 – 89,053) is *not* explained by it (Q4, H-ST).
 
 | Model | Accuracy | Precision | Recall | F1 | TNR | FPR | FNR |
 |---|---|---|---|---|---|---|---|

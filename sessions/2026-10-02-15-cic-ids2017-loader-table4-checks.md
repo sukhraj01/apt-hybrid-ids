@@ -153,4 +153,81 @@ The authoritative text is the docstring of `docs/evidence/data_cic_ids2017.py` a
 
 ## What was done
 
-*(filled in at commit 2)*
+All AI-generated (Claude Code), no human edits yet.
+
+- `src/apt_ids/data/cic_ids2017.py` (new): `load(config, seed)` (S0 only, `raw_dir/MachineLearningCVE/`), `read_header` (strip + `.1`
+  de-duplication, `HeaderInfo`), `mangle_duplicates`, `read_file` (one day file, used by the checks script), `normalise_label`,
+  `LABEL_TO_CATEGORY` (15 raw labels -> canonical names). Preallocated float64 array, files read one at a time.
+- `tests/unit/test_cic_ids2017.py` (16 tests), `tests/unit/test_data_cic_ids2017_script.py` (9 tests, synthetic only),
+  `tests/integration/test_cic_ids2017_real.py` (1 `data` test, structure only).
+- `docs/evidence/data_cic_ids2017.py` (new): D0-D3, pre-registered in commit d9a38c0, run once afterwards.
+- Docs: DEV-21 (new), DEV-03 Amendment 2, DEV-16 Amendment 4, ARCHITECTURE (`cic_ids2017.py` row), EXPERIMENTS (Target 2 note),
+  PAPER_NOTES (two small amendments), ROADMAP (M2c and the loader line ticked), RESULTS.md (+9 lines), PROJECT_STATE (rewritten, 159 lines).
+- Sidecar `results/logs/data_cic_ids2017_b13971f0deee8c64.json` (committed in commit 2).
+
+## Decisions made on my own (CLAUDE.md §2b rule 5)
+
+1. **`config.raw_dir` = `data/raw/cic_ids2017`** (the provenance record's directory); the loader appends `MachineLearningCVE/`. The prompt gave
+   the files' location that way; NSL-KDD/UNSW loaders read `raw_dir` directly, so this is a small difference, documented in DEV-21.
+2. **dtype rule:** every feature float64 in every file (one dtype across files; only float holds NaN/inf; exact for the integers present),
+   parsed with `float_precision="round_trip"`. `attack_type`, `attack_category`, `source_file` are category dtype.
+3. **Canonical names:** `Benign` (Table 4's capitalisation); the web attacks `Web Attack-Brute Force`, `Web Attack-XSS` (Table 4) and
+   `Web Attack-Sql Injection` (my pattern-based name for a class Table 4 lacks). Only the observed U+FFFD spelling is accepted; an en dash
+   or any other variant raises `LoaderError` (none occurs in the data).
+4. **D3 operational definitions** (written into the committed docstring): cleaning = drop NaN/inf rows, then dedupe on `feature_columns()` +
+   binary `label` across files, first occurrence kept; (a) clean then sample (counts by arithmetic, cross-checked against `stratified_sample`
+   for seed 0), (b) sample then clean over seeds 0-19; rows compared by 128-bit blake2b digests of float64 bytes (-0.0 normalised). Rules with
+   identical counts (half_up / half_even) are run once. A blake2b collision over 2.8M rows has probability ~1e-26.
+5. **Before commit 1** I looked at the header and the *distinct* Label strings per file (no counts) to design the mapping; the structure-only
+   `data` test ran before commit 1 (row totals, column lists, category subset). No per-class count existed before the script ran.
+6. **Run once with `--write-sidecar`** (the script's read-only mode was not run first; no re-run). Three small ad-hoc read-only measurements
+   after the run (max finite magnitude, NaN vs inf cell counts, label whitespace) are tagged `[OBSERVED-ADHOC]` in DEV-21, not in the sidecar.
+7. DEV-21 positions: the file repeats ` Fwd Header Length` at 1-based columns 35 and 56.
+
+## Findings
+
+- **D0: the recalled counts were all right** (46/46 cells: 15 global classes, per-file classes, file rows, total). Every attack class sits in
+  one file. 2,867 rows hold NaN or +-inf, all in `Flow Bytes/s` / `Flow Packets/s` (per file: 437 / 264 / 1,297 / 135 / 207 / 122 / 371 / 34).
+- **D1: per-file EXACT (both roundings), global NOT-EXACT (Benign 45,462 vs 45,461).** The pre-registered prediction held in all three
+  components. One integer discriminates: moderate, not strong, confirmation of the post-hoc NSL-KDD finding (DEV-16 Amendment 4).
+- **D2:** per-file matches Table 4 only at f = 0.02 on [0.0100, 0.0400]; global matches nowhere.
+- **D3 (information):** cleaning drops 2,867 NaN/inf rows and 307,078 further duplicates (clean and unique 2,520,798 of 2,830,743). S1 n = 56,614,
+  share .1970. (a) n = 50,416, 2 x Benign = 83,802. (b) n = 54,746-54,914, 2 x Benign = 89,418-89,626. Target n in [89,051, 89,053], prevalence
+  .50221. In (b) 2 x Benign is 365-573 rows above the window; all gaps unexplained, carried to M3 (H-ST). Not a test of H-ST.
+- Unexpected: the repeated `Fwd Header Length` column in the stored header (Q10); the stratified_sample "dropped cells" warning is logged on every
+  call (20 seeds x several rules) and floods stderr; harmless, but a quieter mode might be wanted.
+- Dead ends / traps: (1) `pd.read_csv(header=0)` would silently mangle the repeated name with `.1` anyway; the loader names columns itself so
+  the rule is explicit and tested. (2) A first test fixture put 2 rows in a file it had overwritten (fixture bug, not loader). (3) ruff format
+  re-wrapped the script to 768 lines; `make lint` still does not cover `docs/evidence/`.
+
+## Numbers
+
+All appended to RESULTS.md (9 lines). Tests: 162 unit + 5 `data`-marked (167 collected). Sidecar `data_cic_ids2017_b13971f0deee8c64.json`;
+commit 1 `d9a38c0`. Machine: Sukhraj.local, macOS 15.7.1 arm64, 8 GiB RAM, Python 3.14.0, pandas 3.0.6, numpy 2.5.3; run 40 s, peak RSS 1.5 GB.
+
+## Deviations opened or changed
+
+DEV-21 (new: CIC-IDS2017 schema and loading). DEV-03 Amendment 2 (Table 4 reconciled). DEV-16 Amendment 4 (per-file replication status).
+
+---
+
+## Handover
+
+**State after:** `cic_ids2017.load()` works on the real files; recalled counts are `[VERIFIED-DATA]`; Table 4 is reproduced exactly at S1 by per-file
+f = 0.02; Q1 is closed; the NSL-KDD per-file rule is supported by a pre-registered replication; the CIC-IDS2017 post-sampling size is still unexplained.
+
+**Next task:** planner chooses M2d (CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test, f = 0.002, both scopes and both roundings
+pre-registered; check free disk, ada-side run or freed Mac disk) or the pending UNSW raw-blank addendum (Q9) as its own pre-registered session.
+
+**New blockers:** none.
+
+**Questions opened / closed:** Q1 closed (CIC-IDS2017 part); Q10 opened (duplicated `Fwd Header Length`); Q4 keeps H-ST with the D3 arithmetic.
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes, or they are recorded and explained
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines (159)
+- [x] `RESULTS.md` appended, one line per run (9 lines)
+- [x] `docs/ROADMAP.md` boxes ticked (M2c and the loader line)
+- [x] `docs/DEVIATIONS.md` updated (DEV-21, DEV-03 Am. 2, DEV-16 Am. 4)
+- [x] Committed, message explains *why* (commit 2 hash in the final report)

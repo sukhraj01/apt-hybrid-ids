@@ -102,6 +102,30 @@ are not guaranteed to land on Table 8's exact numbers even with an otherwise fai
   `frac`. Until then this entry's "Ours" (search for the `frac` that best matches) stands, with
   0.02 as the first candidate. Tracked as `PROJECT_STATE.md` Q1.
 
+**Amendment 2 (session 15; `[VERIFIED-DATA]`; sidecar `results/logs/data_cic_ids2017_b13971f0deee8c64.json`;
+criteria D0-D3 pre-registered in commit d9a38c0 before the script was run; `[PDF-CHECKED]` Table 4 re-read from
+the PDF: 45,461 / 4,621 / 3,179 / 2,561 / 206 / 159 / 118 / 116 / 110 / 39 / 30 / 13 / 1, sum 56,614).**
+Table 4 reconciliation; the leading hypothesis of the amendment above is now a measured result for this dataset.
+- **D0, the `[RECALLED]` and `[EXTERNAL]` counts are confirmed.** All 46 cells (15 global classes, 8 files' class
+  counts, 8 file row counts, the total) equal the data; the recalled global counts are `[VERIFIED-DATA]`, i.e.
+  Benign 2,273,097; DoS Hulk 231,073; PortScan 158,930; DDoS 128,027; GoldenEye 10,293; FTP-Patator 7,938;
+  SSH-Patator 5,897; slowloris 5,796; Slowhttptest 5,499; Bot 1,966; Brute Force 1,507; XSS 652; Infiltration 36;
+  Sql Injection 21; Heartbleed 11 (total 2,830,743). Every attack class sits in exactly one day file.
+- **D1, per-file scope EXACT, global scope NOT-EXACT.** At f = 0.02, sum over files of round(0.02 x N_{f,c})
+  equals Table 4 in all 13 classes (total 56,614), under half-up and under half-even (no 0.02 x count is on a .5
+  tie, so they coincide). Global round(0.02 x N_c) differs in exactly one class: Benign 45,462 against 45,461
+  (total 56,615); every attack class agrees between the scopes. Heartbleed (11) and Sql Injection (21) round to
+  0 in their files, which is why Table 4 lacks them (a consequence of the rule, not a separate test). The
+  pre-registered prediction (components and outcome) held. **Caveat, stated in advance: the two scopes differ in
+  ONE integer (the Benign count), so this is moderate, not strong, confirmation** of the per-file rule.
+- **D2, informational.** On f in [0.0100, 0.0400] step 0.0001: per-file scope matches Table 4 exactly only at
+  f = 0.02 (both roundings); global scope at no f.
+- **Ours (replaces the original "best-effort `frac`" design):** S1 for CIC-IDS2017 is
+  `stratified_sample(frame, "attack_category", 0.02, seed, within="source_file", rounding="half_up")` on the S0
+  of `cic_ids2017.load()`, reproducing Table 4 exactly (a pre-cleaning count); `half_even` gives the same counts.
+  `configs/cic_ids2017.yaml` will carry `sample_frac: 0.02` plus the per-file scope. The post-sampling size
+  (D3) is *not* explained: see DEV-10 / Q4 (H-ST).
+
 ---
 
 ### DEV-04 · FILL · Feature selection extended to NSL-KDD and UNSW-NB15
@@ -438,6 +462,18 @@ prediction for CIC-IDS2017's per-day files at M2c, where scope = per file must b
   cleaning, so it is a stage-S1 count (D5), not post-balancing. See the DEV-18 amendment for
   the loader consequence.
 
+**Amendment 4 (session 15, CIC-IDS2017 replication of the post-hoc per-file rule; `[VERIFIED-DATA]`; sidecar
+`results/logs/data_cic_ids2017_b13971f0deee8c64.json`; see DEV-03 Amendment 2).** The pre-registered
+prediction of Amendment 3 was tested on independent data and **held**: on CIC-IDS2017's eight day files, per-file
+scope (sum over files of rounded 0.02 x n_{file,c}) reproduces Table 4 exactly under both roundings, and global
+scope misses by one row (Benign +1). The prediction's three components (attack classes agree between scopes,
+roundings coincide, scopes differ only in Benign) all held. Status of H40-file: **post-hoc in origin, now
+supported by a pre-registered test on a second dataset**, with the stated limit that on CIC-IDS2017 the
+discrimination between scopes is a single integer. On both datasets the paper's Tables 4 and 5 are therefore
+read as pre-cleaning, per-file stratified counts (f = 0.02 and 0.4 respectively). The fractions differ per
+dataset and are not predicted by any common rule; the per-dataset values remain an empirical reading of the
+tables, not a statement in the paper.
+
 ---
 
 ### DEV-17 · FILL · Where `paper_mode` fits selection and scaling
@@ -623,3 +659,74 @@ Table 6 reconciliation and H-nobalance for UNSW-NB15 (the UNSW part of Q4). Mach
   by deduplication of any of these sets, and the n window is not hit. The C4 NaN rule is the planner's
   pre-registered rule, run as written; whether dropping rows for those three sparse columns is a sensible
   reading of the paper's cleaning is an open question (not tested here).
+
+
+---
+
+### DEV-21 · FILL · CIC-IDS2017 schema, header handling, canonical classes, value rules
+**Paper:** names the dataset and Table 4 (13 classes, no files, no columns, no label spelling); Figures 8-9 and 26
+name features as they appear in the CSV headers.
+**Ours (session 15; code `src/apt_ids/data/cic_ids2017.py`; `[VERIFIED-DATA]` where marked = the real files, via the
+loader's checks, the integrity script (session 14) and the session-15 sidecar):**
+- **Files and order.** `config.raw_dir` is `data/raw/cic_ids2017`; the loader reads `MachineLearningCVE/` below it:
+  Monday-WorkingHours, Tuesday-WorkingHours, Wednesday-workingHours, Thursday-WorkingHours-Morning-WebAttacks,
+  Thursday-WorkingHours-Afternoon-Infilteration, Friday-WorkingHours-Morning, Friday-WorkingHours-Afternoon-PortScan,
+  Friday-WorkingHours-Afternoon-DDos (each `<name>.pcap_ISCX.csv`; the spellings "workingHours" and "Infilteration" are
+  as distributed). `source_file` is the file stem (e.g. `Monday-WorkingHours.pcap_ISCX`), category dtype in that
+  order, in `metadata_columns`. Row counts 529,918 / 445,909 / 692,703 / 170,366 / 288,602 / 191,033 / 286,467 /
+  225,745, total 2,830,743 `[VERIFIED-DATA]`. Loader: UTF-8, no BOM, header = first record, every record checked for 79
+  fields (a wrong count raises `LoaderError` naming the line); the 8 headers must be identical or it raises.
+- **Header: stripped, nothing else.** All eight files carry the same 79-field header `[VERIFIED-DATA]`. 65 names have
+  exactly one leading space and 14 have none `[VERIFIED-DATA]` (integrity script, session 14); none has trailing
+  whitespace and none is non-ASCII `[OBSERVED-ADHOC, not in the sidecar]`. The original-to-stripped mapping is `original = " " + stripped` for the 65, identity for
+  the 14 names without a space (1-based positions 5, 11, 15, 21, 26, 31, 37, 44, 57, 62, 63, 67, 71, 75). Case and
+  internal spaces are untouched, so names match the paper's figures. Final names in order (position name): 1
+  Destination Port; 2 Flow Duration; 3 Total Fwd Packets; 4 Total Backward Packets; 5 Total Length of Fwd Packets;
+  6 Total Length of Bwd Packets; 7 Fwd Packet Length Max; 8 Fwd Packet Length Min; 9 Fwd Packet Length Mean; 10 Fwd
+  Packet Length Std; 11 Bwd Packet Length Max; 12 Bwd Packet Length Min; 13 Bwd Packet Length Mean; 14 Bwd Packet
+  Length Std; 15 Flow Bytes/s; 16 Flow Packets/s; 17 Flow IAT Mean; 18 Flow IAT Std; 19 Flow IAT Max; 20 Flow IAT Min;
+  21 Fwd IAT Total; 22 Fwd IAT Mean; 23 Fwd IAT Std; 24 Fwd IAT Max; 25 Fwd IAT Min; 26 Bwd IAT Total; 27 Bwd IAT
+  Mean; 28 Bwd IAT Std; 29 Bwd IAT Max; 30 Bwd IAT Min; 31 Fwd PSH Flags; 32 Bwd PSH Flags; 33 Fwd URG Flags; 34 Bwd
+  URG Flags; 35 Fwd Header Length; 36 Bwd Header Length; 37 Fwd Packets/s; 38 Bwd Packets/s; 39 Min Packet Length; 40
+  Max Packet Length; 41 Packet Length Mean; 42 Packet Length Std; 43 Packet Length Variance; 44 FIN Flag Count; 45
+  SYN Flag Count; 46 RST Flag Count; 47 PSH Flag Count; 48 ACK Flag Count; 49 URG Flag Count; 50 CWE Flag Count; 51
+  ECE Flag Count; 52 Down/Up Ratio; 53 Average Packet Size; 54 Avg Fwd Segment Size; 55 Avg Bwd Segment Size; 56
+  **Fwd Header Length.1**; 57 Fwd Avg Bytes/Bulk; 58 Fwd Avg Packets/Bulk; 59 Fwd Avg Bulk Rate; 60 Bwd Avg
+  Bytes/Bulk; 61 Bwd Avg Packets/Bulk; 62 Bwd Avg Bulk Rate; 63 Subflow Fwd Packets; 64 Subflow Fwd Bytes; 65 Subflow
+  Bwd Packets; 66 Subflow Bwd Bytes; 67 Init_Win_bytes_forward; 68 Init_Win_bytes_backward; 69 act_data_pkt_fwd; 70
+  min_seg_size_forward; 71 Active Mean; 72 Active Std; 73 Active Max; 74 Active Min; 75 Idle Mean; 76 Idle Std; 77
+  Idle Max; 78 Idle Min; 79 Label (replaced, see below).
+- **Name collision found: exactly one.** The file itself repeats ` Fwd Header Length` at 1-based positions 35 and 56
+  (a repeat in the stored header, not created by stripping) `[VERIFIED-DATA]`. By pandas' `.1` rule the second becomes
+  `Fwd Header Length.1`; both columns are kept (whether the two columns hold identical values was not checked). No
+  other name collides before or after stripping. The paper's feature figures use the name "Fwd Header Length"; which
+  of the two it refers to is unknown. The deduplication rule is implemented in `mangle_duplicates` (unit-tested:
+  `.1`, `.2`, skipping a suffixed name that already exists).
+- **Output columns:** the 78 features (positions 1-78 above); `attack_type` = the raw Label, stripped (no raw label has
+  surrounding whitespace in these files `[OBSERVED-ADHOC]`; the strip is a no-op here and is unit-tested);
+  `attack_category` = canonical class; `label` = 0 for BENIGN, 1 otherwise; `source_file`. The original Label
+  column is replaced by `attack_type`. `raw_label_column="attack_type"`, so `feature_columns()` has 78 names.
+- **Canonical class mapping** (raw stripped Label -> Table 4 name; 15 distinct raw labels in the data `[VERIFIED-DATA]`;
+  anything else raises `LoaderError` with the code points): BENIGN -> `Benign` (Table 4's capitalisation); `DoS Hulk`,
+  `PortScan`, `DDoS`, `DoS GoldenEye`, `FTP-Patator`, `SSH-Patator`, `DoS slowloris`, `DoS Slowhttptest`, `Bot`,
+  `Infiltration`, `Heartbleed` -> identical (Table 4 spelling, including the lower-case "slowloris" and the
+  "Slowhttptest" capitalisation; Heartbleed is not in Table 4). Three web-attack labels carry the replacement
+  character: the stored strings are "Web Attack" + U+0020 + **U+FFFD** + U+0020 + "Brute Force" / "XSS" / "Sql
+  Injection" (the file is valid UTF-8 and stores U+FFFD, bytes EF BF BD, so the original en dash is unrecoverable;
+  no U+2013 or other dash variant occurs in the data, and none is accepted) and map to `Web Attack-Brute Force`,
+  `Web Attack-XSS` (Table 4's spelling) and `Web Attack-Sql Injection` (not in Table 4; named by the same pattern,
+  our own choice). 15 canonical classes in all; the 13 of Table 4 plus Heartbleed and Web Attack-Sql Injection.
+- **Values are not cleaned.** All 78 features are float64 in every file (one dtype across the eight files; the only
+  type that holds NaN and inf; parsed with `float_precision="round_trip"`, so every decimal string maps to the nearest
+  double, and the integer-valued columns hold their integers exactly, the largest finite magnitude being 3.2e10,
+  far below 2^53 `[OBSERVED-ADHOC, not in the sidecar]`). The "Infinity" strings parse to +inf. NaN and inf stay: rows
+  with a NaN or +-inf in a feature number 2,867 `[VERIFIED-DATA]` (sidecar D0), all of them in `Flow Bytes/s` and
+  `Flow Packets/s` (+inf in both, NaN only in `Flow Bytes/s`; 1,358 NaN and 4,376 +inf cells, no -inf
+  `[OBSERVED-ADHOC]`). No row is filtered. Cleaning belongs to `preprocess/` (S2).
+- **Sampling is not done by the loader** (`config.sample_frac` is ignored, unit-tested); S1 is DEV-03 Amendment 2.
+- **Memory.** `load()` fills one preallocated (2,830,743 x 78) float64 array (1.77 GB) file by file; the checks script
+  holds one day file at a time (peak RSS 1.5 GB for the whole run `[VERIFIED-DATA]`, sidecar).
+**Impact on reproduction:** none on counts (Table 4 is reproduced, DEV-03 Amendment 2); the feature names the
+paper's figures show (`Destination Port`, ...) equal ours. Open for `preprocess/`/`features/`: how the paper handled
+the duplicated `Fwd Header Length` and the 2,867 NaN/inf rows is unknown (the paper says only that NaN and inf were
+removed).

@@ -44,14 +44,14 @@ PAPER_NOTES.md; every EXPERIMENTS.md number has a RESULTS.md line). **Met.**
 
 - [ ] `data/cic_ids2018.py` — Table 2's 10-file load, `frac=0.002` chunked stratified sampling,
       the `02-20-2018.csv`-only column drop (§3.2)
-- [ ] `data/cic_ids2017.py` — DEV-03's best-effort subsampling, achieved-vs-Table-4 counts logged
+- [x] `data/cic_ids2017.py` — S0-only loader (DEV-21); Table 4 reproduced exactly by per-file f = 0.02 (DEV-03 Amendment 2)
 - [x] `data/nsl_kdd.py`, `data/unsw_nb15.py`
   - [x] M2a — NSL-KDD loader, stratified sampler, pre-registered checks D0-D3 (session 09); per-file check E1-E3 (session 10)
   - [x] Q6 contract (session 12): `source_file`, `metadata_columns`, `feature_columns()`, `stratified_sample(within=, rounding=)`, S0-only loaders
   - [x] M2b — UNSW-NB15: official page check, acquisition under §2b rules 5-6, loader
     - acquisition done (session 11); loader (partition + raw sources, DEV-19) and pre-registered checks D0-D2 done (session 13): recalled counts confirmed, Table 6 NOT reproduced (D1 NOT-FOUND), H-nobalance REFUTED (D2). Still open: which source `paper_mode` uses (Q8), identifier columns (Q7)
-  - [ ] M2c — CIC-IDS2017 acquisition (done, session 14, `[VERIFIED-DATA]`) and loader (DEV-03, Q1); loader provides `source_file`; sampling uses `within=`; both rounding rules pre-registered
-    - pre-registered prediction to test here: per-file scope, not global, reproduces Table 4 (DEV-16 Amendment 3)
+  - [x] M2c — CIC-IDS2017 acquisition (session 14, `[VERIFIED-DATA]`), loader (DEV-21) and pre-registered checks D0-D3 (session 15)
+    - Table 4 reproduced EXACTLY at S1 by per-file scope, f = 0.02, both roundings; global scope misses by one Benign row; the DEV-16 Amendment 3 prediction held (DEV-03 Amendment 2, DEV-16 Amendment 4). Post-sampling size not explained (H-ST, M3)
   - [ ] M2d — CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test; loader provides `source_file`; sampling uses `within=`; both rounding rules pre-registered
 - [ ] All four loaders share one return contract (`docs/ARCHITECTURE.md` §data)
 - [ ] Tests: schema per dataset, achieved sample counts vs. Tables 2–6, natural positive rate

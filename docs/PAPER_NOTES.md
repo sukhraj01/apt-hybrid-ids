@@ -69,6 +69,9 @@ since it is the paper grading itself on criteria it does not fully meet either.
   sampling, frac=0.002" paragraph. We cannot know whether CIC-IDS2017 was subsampled the same way
   (at a different fraction), taken from a specific day's file only, or filtered some other way.
   This is the single biggest reproducibility gap in §3 (DEV-03).
+  *Amended 2026-10-02 (session 15, `[VERIFIED-DATA]`):* closed for the counts: Table 4 is reproduced exactly by
+  the sum over the eight day files of round(0.02 x class count in that file) (DEV-03 Amendment 2); the
+  per-file vs global distinction rests on one Benign row.
   *Amended 2026-10-01 — leading hypothesis:* Table 4 = `round(0.02 × full class count)`, i.e.
   `frac = 0.02`. Six classes match using externally published counts `[EXTERNAL]` (DDoS, DoS Hulk,
   slowloris, Slowhttptest, GoldenEye, Heartbleed→0); the other nine classes' counts are
@@ -92,7 +95,8 @@ since it is the paper grading itself on criteria it does not fully meet either.
   (all five categories, total 59,406) by round-half-up(0.4 × n) applied to `KDDTrain+` and
   `KDDTest+` **separately** and summed; applied to their concatenation it is off by 1 in normal and
   Probe `[VERIFIED-DATA]` (DEV-16 Amendments 2-3, DEV-18 Amendment). The rule was derived after the
-  global test failed, so it stays exploratory until confirmed on CIC-IDS2017 per-day files (M2c).
+  global test failed; its pre-registered test on CIC-IDS2017's per-day files (session 15) held (per-file exact,
+  global off by one Benign row), so it is now supported, not proven (DEV-16 Amendment 4).
   Table 5 is therefore a pre-cleaning, pre-balancing S1 count; the n window below is not
   explained by it (hypothesis H-ST, M3). Earlier text: NSL-KDD's Table 5 ≈ 40% of
   `KDDTrain+ ∪ KDDTest+` was a `[RECALLED]` hypothesis (DEV-16). UNSW-NB15's Table 6 (61,472 attack + 19,488 normal) is **inconsistent with
