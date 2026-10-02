@@ -108,6 +108,10 @@ stateless row filters -> split (stratified k-fold, multiple seeds)
   -> evaluate on the untouched validation fold at its natural prior
 ```
 
+*Amendment (session 22, DEV-29):* the one-hot vocabulary is learned on the full cleaned frame in both
+modes (label-free; the brief places one-hot before the folds), not per fold; Pearson, MI, the scaler
+and SMOTETomek are per fold, on the train fold only. There is no constant-column dropper yet.
+
 The paper's relative order (SMOTETomek on unscaled features, before selection and scaling) is kept
 **deliberately**: it makes the leakage fix (DEV-01) the *only* difference between the modes, so
 any `paper_mode` vs `honest_mode` gap is attributable to it. "SMOTE after scaling" is a candidate
@@ -292,9 +296,9 @@ must, being independently trained), that is direct evidence the paper's identica
 
 | Module | Contents |
 |---|---|
-| `metrics.py` | `ConfusionCounts`, `evaluate(y_true, y_pred, y_score) -> MetricsRow` — Eq. 1–6 plus PR-AUC (DEV-14), the **only** place any of these is computed |
+| `metrics.py` | `ConfusionCounts`, `evaluate(y_true, y_pred, y_score) -> MetricsRow` — Eq. 1–6, `paper_auc` (hard-label, F1), `roc_auc`, PR-AUC (DEV-14, DEV-29), the **only** place any of these is computed; undefined ratios are `None`; `summarize` gives mean / sample std over seeds or folds (built session 22) |
 | `roc.py` | ROC curve points + AUC |
-| `run_classifier.py` | `run_classifier(clf, X_train, y_train, X_test, y_test) -> MetricsRow` — the one loop body for all 14 models × 4 datasets × 2 modes |
+| `run_classifier.py` | `run_classifier(clf, x_train, y_train, x_test, y_test, notes) -> ClassifierRun` (metrics + fit/predict seconds) — the one loop body for all models × datasets × modes; never branches on the model name (built session 22). `roc.py` (curve points) is not built yet |
 
 `eval` does no splitting (D1) and nothing upstream of it imports it.
 
@@ -305,6 +309,7 @@ must, being independently trained), that is direct evidence the paper's identica
 | Module | Contents |
 |---|---|
 | `harness.py` | `run(dataset_config, mode) -> RunResult` — owns the order of operations (D4): in `paper_mode` it runs the stateless filters, `balance`, `split`, then fits every fitted step on the train split; in `honest_mode` it runs the stateless filters, `split`, then per fold fits the encoder, `balance`, the selectors, the scaler and the model on the train fold only. One parametrized function, called 4×2 times (4 datasets × {paper,honest}) from `scripts/`; logs per-class counts at stages S0–S4 (D5) |
+| `study.py`, `runlog.py`, `report.py` (built session 22, DEV-29) | `study.py` loads a frozen study YAML (`configs/nsl_kdd_m5.yaml`) and runs the named runs (`paper-sN`, `honest-U-sN`, `honest-B-sN`) through the harness; `runlog.py` writes one JSON per run to `results/logs/` (config hash, seed, `environment_info()`, git commit, timings, stage counts, per-model metrics, summary); `report.py` turns logs into `RESULTS.md` lines and the gap table (no metric is recomputed). The harness itself is `run_paper_mode(ds, cfg, seed)` / `run_honest_mode(ds, cfg, seed, arm)`, which take an already loaded `LoadedDataset` |
 | `emit.py` | writes `results/tables/table_{7,8,9,10,11}_<dataset>.md`, `results/figures/*.png` (confusion matrix, ROC curve, MI/SHAP bar charts — reproducing Figures 3–27's content, not their exact styling), and appends `RESULTS.md` rows |
 
 **Rule:** `bench/` is the only place that knows about *all* of `data/`, `split/`, `preprocess/`,

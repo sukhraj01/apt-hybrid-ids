@@ -105,10 +105,12 @@ paper's own (Target 5, `docs/EXPERIMENTS.md`), with any divergence explained, no
 - [x] `models/base.py` — the `Classifier` protocol (+ `InputGuard`; session 21)
 - [x] `models/registry.py` — all 10 non-hybrid, non-DL models, library defaults (DEV-05; `baselines.py` became part of the registry; session 21)
 - [x] `models/hybrid.py` — `HybridCombo` (combo 0.1.3, OR rule) and `HybridProbaAvg` (DEV-27, DEV-28; session 21)
-- [ ] `eval/metrics.py`, `eval/roc.py`, `eval/run_classifier.py`
-- [ ] Tests: `eval.metrics` against Eq. 1–6 on hand-constructed confusion matrices (including a
+- [x] `eval/metrics.py`, `eval/run_classifier.py` (session 22, DEV-29); [ ] `eval/roc.py` (curve points, wanted by the figures in M7)
+- [x] Tests: `eval.metrics` against Eq. 1–6 on hand-constructed confusion matrices (including a
       regression test that would have caught DEV-07 — Eq. 4 applied to P=93.84/R=99.66 must not
       equal R)
+
+- [x] First end-to-end run, NSL-KDD, all 15 models, `paper_mode` (3 seeds) + `honest_mode` arms U/B (5 folds), session 22 (45 `measured` lines in `RESULTS.md`; CSE-CIC-IDS2018, CIC-IDS2017, UNSW-NB15 not yet run)
 
 **Exit:** `paper_mode` run on CSE-CIC-IDS2018 produces 11 of Table 7's 14 model rows (everything
 except CNN/ANN/MLP, which wait for M6) with accuracy within a documented tolerance of the paper's
@@ -132,7 +134,7 @@ values, or a logged, understood divergence per model.
 
 ## M7 — Full reproduction + honest re-evaluation `[ ]`
 
-- [ ] `bench/harness.py`, `bench/emit.py`
+- [x] `bench/harness.py` (+ `study.py`, `runlog.py`, `report.py`; session 22) ; [ ] `bench/emit.py`
 - [ ] `make repro` — all four datasets, `paper_mode`, emits Tables 7–10 reproductions +
       Figures 3–27 content (confusion matrices, ROC curves, MI/SHAP bar charts)
 - [ ] `make honest` — DEV-01/02/13/14 combined: leakage-safe split, stratified k-fold with

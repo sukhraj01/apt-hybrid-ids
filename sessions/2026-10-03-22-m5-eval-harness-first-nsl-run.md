@@ -73,3 +73,74 @@ REPORT (short): commit hashes; test count; one table: model | paper_mode (mean±
 **Plumbing check on the real data BEFORE the freeze (counts only, no model, no metric; `--stages-only`):** S0 148,517 rows (77,054 / 71,463); S1 59,406 (30,821 / 28,585) for every seed; S2 59,307 / 59,325 / 59,295 rows for seeds 0 / 1 / 2 (0 non-finite, 99 / 81 / 111 duplicates). S2 matches DEV-23's recorded V2 range (59,295-59,325); S1 matches Table 5's sampled counts (the DEV-16 rule).
 
 **Compute placement (decided before the run):** the Mac (8 cores, 8 GiB) first, three processes in parallel (`honest-B-s0`; `honest-U-s0`; `paper-s0,paper-s1,paper-s2` in sequence), one thread each. ada (login node 20 cores, 45 GiB, Python 3.9.25 only, no project venv, no `nsl_kdd` data) is the fallback if memory pressure or time makes the Mac unusable; moving a model there is logged here, never silent.
+
+## Run record (Part D)
+
+**Where / when:** all five runs on the Mac (no ada needed; three processes in parallel, one thread each, started 2026-10-03 01:48 IST). Wall time: `paper-s0/s1/s2` 8.6 / 8.7 / 9.2 min, `honest-U-s0` 44.7 min, `honest-B-s0` 45.6 min; the whole study took about 46 min of elapsed time (about 117 CPU-minutes). The CNN dominates: 377-413 s per fit (about 32 of the 46 min in each honest arm); SVM 58-64 s and kernel SVM 22-26 s per `paper_mode` fit; every other model is under 10 s. **NOT RUN: none.** All 15 models completed in all 5 runs (75 + 75 + 3 x 15 fits). Run logs: `results/logs/run_nsl_kdd_{paper_paper_seed0,paper_paper_seed1,paper_paper_seed2,honest_U_seed0,honest_B_seed0}_*.json`; 45 `measured` lines appended to `RESULTS.md` (one per model x {paper_mode, arm U, arm B}).
+**Provenance caveat:** every log's `git.dirty` is `true` and `git.commit` is `e63a400` (the freeze commit): at run time the tree held only uncommitted report tooling (`report.py`, its tests, a docs edit), none of the frozen pipeline files (SHA-256 of `configs/nsl_kdd_m5.yaml`, `harness.py`, `run_nsl_kdd.py`, `metrics.py` re-checked after the run: identical to the freeze record).
+**Stage counts:** S0 148,517 (77,054 / 71,463); S1 59,406 (30,821 / 28,585); S2 59,307 / 59,325 / 59,295 (seeds 0 / 1 / 2); S3 61,382 / 61,370 / 61,388 (exactly equal classes); `paper_mode` train / test 42,967 / 18,415 (seed 0), test attack share .498; honest folds test about 11,860 with the natural attack share .480, arm B train 49,092 (balanced), arm U train 47,445.
+
+## Gap summary (per model; means ± std; F1 columns are fractions)
+
+`paper_mode` over 3 seeds, honest arms over 5 folds. "paper_mode - reported" = our `paper_mode` F1 minus the paper's Table 9 F1 (`paper_reported`); "U - paper_mode" and "B - paper_mode" = honest minus `paper_mode` (the inflation estimate; negative means `paper_mode` scored higher). Score-based AUCs are in their own columns and are never compared with `paper_auc (hard-label, F1)`.
+
+| model | paper_mode F1 (measured) | paper_reported F1 | paper_mode - reported | honest U F1 | U - paper_mode | honest B F1 | B - paper_mode | paper_auc (hard-label, F1) paper_mode | roc_auc U | pr_auc U | roc_auc B | pr_auc B |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| knn | 0.9890±0.0007 | 0.9467 | +0.0423 | 0.9855±0.0014 | -0.0035 | 0.9856±0.0013 | -0.0034 | 0.9890±0.0006 | 0.9963±0.0005 | 0.9945±0.0006 | 0.9957±0.0004 | 0.9936±0.0005 |
+| decision_tree | 0.9935±0.0006 | 0.9876 | +0.0059 | 0.9909±0.0009 | -0.0026 | 0.9912±0.0008 | -0.0023 | 0.9935±0.0006 | 0.9915±0.0009 | 0.9863±0.0018 | 0.9917±0.0008 | 0.9870±0.0016 |
+| svm | 0.9359±0.0019 | 0.8574 | +0.0785 | 0.9371±0.0024 | +0.0012 | 0.9380±0.0016 | +0.0021 | 0.9372±0.0019 | 0.9840±0.0005 | 0.9842±0.0005 | 0.9843±0.0005 | 0.9840±0.0007 |
+| random_forest | 0.9957±0.0007 | 0.9908 | +0.0049 | 0.9938±0.0002 | -0.0019 | 0.9937±0.0005 | -0.0020 | 0.9957±0.0007 | 0.9996±0.0001 | 0.9994±0.0003 | 0.9994±0.0001 | 0.9992±0.0002 |
+| xgboost | 0.9959±0.0008 | 0.9881 | +0.0078 | 0.9947±0.0005 | -0.0012 | 0.9943±0.0005 | -0.0016 | 0.9959±0.0008 | 0.9998±0.0000 | 0.9998±0.0000 | 0.9998±0.0000 | 0.9998±0.0000 |
+| gradient_boosting | 0.9889±0.0009 | 0.9310 | +0.0579 | 0.9836±0.0021 | -0.0053 | 0.9849±0.0016 | -0.0040 | 0.9889±0.0009 | 0.9986±0.0001 | 0.9985±0.0001 | 0.9985±0.0001 | 0.9984±0.0001 |
+| kernel_svm | 0.9789±0.0014 | 0.8865 | +0.0924 | 0.9736±0.0040 | -0.0054 | 0.9744±0.0045 | -0.0046 | 0.9790±0.0013 | 0.9956±0.0007 | 0.9954±0.0006 | 0.9958±0.0009 | 0.9954±0.0014 |
+| adaboost | 0.9533±0.0035 | 0.9306 | +0.0227 | 0.9505±0.0038 | -0.0027 | 0.9499±0.0027 | -0.0033 | 0.9536±0.0036 | 0.9914±0.0010 | 0.9912±0.0010 | 0.9916±0.0006 | 0.9913±0.0006 |
+| naive_bayes | 0.9163±0.0030 | 0.8329 | +0.0834 | 0.9121±0.0051 | -0.0041 | 0.9113±0.0018 | -0.0050 | 0.9177±0.0034 | 0.9654±0.0036 | 0.9556±0.0048 | 0.9660±0.0026 | 0.9555±0.0046 |
+| logistic_regression | 0.9380±0.0038 | 0.8593 | +0.0787 | 0.9374±0.0018 | -0.0006 | 0.9390±0.0012 | +0.0010 | 0.9391±0.0038 | 0.9864±0.0002 | 0.9866±0.0001 | 0.9864±0.0003 | 0.9866±0.0002 |
+| hybrid_combo | 0.9891±0.0013 | 0.9918 | -0.0027 | 0.9893±0.0011 | +0.0002 | 0.9877±0.0003 | -0.0014 | 0.9890±0.0013 | 0.9993±0.0002 | 0.9992±0.0002 | 0.9991±0.0002 | 0.9991±0.0001 |
+| cnn | 0.9834±0.0005 | 0.9822 | +0.0012 | 0.9835±0.0009 | +0.0000 | 0.9834±0.0017 | -0.0001 | 0.9835±0.0005 | 0.9981±0.0003 | 0.9979±0.0004 | 0.9980±0.0005 | 0.9979±0.0006 |
+| ann | 0.9874±0.0017 | 0.9773 | +0.0101 | 0.9851±0.0014 | -0.0023 | 0.9799±0.0055 | -0.0075 | 0.9874±0.0017 | 0.9986±0.0003 | 0.9985±0.0002 | 0.9981±0.0006 | 0.9980±0.0007 |
+| mlp | 0.9894±0.0007 | 0.9798 | +0.0096 | 0.9868±0.0003 | -0.0025 | 0.9823±0.0042 | -0.0070 | 0.9894±0.0006 | 0.9988±0.0003 | 0.9986±0.0004 | 0.9984±0.0006 | 0.9982±0.0006 |
+| hybrid_proba_avg | 0.9953±0.0006 | n/a | n/a | 0.9937±0.0009 | -0.0016 | 0.9936±0.0007 | -0.0017 | 0.9953±0.0006 | 0.9993±0.0002 | 0.9992±0.0002 | 0.9991±0.0002 | 0.9991±0.0001 |
+
+**Reading, and only what the numbers show:**
+- `paper_mode` measured F1 is **higher** than Table 9's F1 for 13 of the 14 models the paper reports (kernel SVM +0.092, naive Bayes +0.083, logistic regression +0.079, SVM +0.079, gradient boosting +0.058, KNN +0.042 are the largest); `hybrid_combo` is the one row below (-0.0027). Nothing here is a reproduction of Table 9: the numbers differ, the test set differs in size (ours 18.4k vs the paper's 17,332) and in attack share (.498 vs .463; F5), and the library defaults, seeds and cleaning detail are ours (DEV-05/23).
+- Honest minus `paper_mode` F1 is small and mostly negative: from -0.0075 (ANN, arm B) to +0.0021 (SVM, arm B); tree and boosting models lose about 0.001-0.005, the linear models (SVM, logistic regression) about 0, `hybrid_combo` +0.0002 (U) / -0.0014 (B). The largest losses are the two small networks in arm B (ANN -0.0075, MLP -0.0070, fold std up to 0.0055), then kernel SVM and gradient boosting (-0.004 to -0.005). The honest test fold keeps the natural attack share (.480) rather than .498, so part of any gap is a prevalence change, not only leakage; this run cannot separate the two.
+- `hybrid_combo` does **not** beat random forest or XGBoost on F1 in any of the three groups (paper_mode .9891 vs .9957 / .9959); its recall (.9963) is higher and its specificity (.9818) lower than theirs, the shape the OR rule predicts (DEV-27). `hybrid_proba_avg` (.9953) sits with RF/XGBoost. The paper's claim that the hybrid is best is not supported by these measurements; no more than that is claimed.
+- Caveats: **F1** the paper's AUC is hard-label balanced accuracy, so `paper_auc` equals `(TPR+TNR)/2` by construction and tracks accuracy here; `roc_auc` / `pr_auc` are a different quantity (for `hybrid_combo` they come from combo's `predict_proba`, which disagrees with its `predict`, so its `roc_auc` is not comparable with its `paper_auc`). **F2** the CNN/ANN/MLP rows are our own measurements with documented defaults (DEV-26); the paper's DL rows are identical across tables and impossible, so the DL "paper_mode - reported" values compare against numbers that cannot be right. **F5** the paper's own balancing is not default SMOTETomek, so our S3 is exactly balanced and its test prevalence about .5 whereas the paper's was .463.
+- One seed (honest) and three seeds (paper) is what was registered; stds are over seeds or folds, not an interval on the paper's own protocol.
+
+## Findings
+
+- The pipeline worked end to end on the first real run: 5 runs, 375 model fits, no model failed, no retry, no spec change after the freeze (the frozen files' hashes are unchanged).
+- The brief's "V1" label contradicts its own order (decision 1); S2 of 59,295-59,325 equals DEV-23's V2 range, as expected.
+- `StratifiedKFold` on S2 gives a test attack share of .480 (5,700 / 11,862); arm U and arm B share identical folds and test rows, so U vs B differences are due only to training-fold balancing.
+- Dead ends: none this session. Not built (out of scope, listed so they are not retried as bugs): `eval/roc.py` curve points, `bench/emit.py`, a constant-column dropper, SHAP.
+
+## Numbers
+
+45 `measured` lines in `RESULTS.md` under "Measured — NSL-KDD, M5 first end-to-end run"; the table above is derived from the same logs by `scripts/report_nsl_kdd.py` (`bench/report.py`, 4 tests).
+
+## Deviations opened or changed
+
+DEV-29 (metrics and run orders; written before the code). No amendment needed after the run.
+
+---
+
+## Handover
+
+**State after:** `eval/metrics.py`, `eval/run_classifier.py`, `bench/{harness,study,runlog,report}.py`, `util/environment.py` exist and are tested (516 tests, `make lint` covers `scripts/` too); NSL-KDD has measured numbers in both modes (RESULTS.md). The harness takes a `LoadedDataset`, so the other three datasets need a loader call, a study YAML and a run script, not new pipeline code.
+
+**Next task:** M5b: run the same frozen pipeline on UNSW-NB15 (source `partition`, DEV-19 Am. 2, labelled "Table 6 not reproduced"): add `configs/unsw_nb15_m5.yaml` and `scripts/run_unsw_nb15.py`, pre-register it in the session file and commit it before running, run all 15 models x (`paper_mode` seeds 0-2, `honest_mode` arms U and B, 5 folds) on the Mac or on ada (data is on both), append `RESULTS.md` lines and a gap summary against Table 10 (flag Table 10's DEV-07 LR and KNN rows and F2).
+
+**New blockers:** none.
+
+**Questions opened / closed:** none opened; Q4 stays time-boxed (the run adds one data point: our `paper_mode` test share is .498, not the paper's .463, consistent with F5).
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes
+- [x] `PROJECT_STATE.md` rewritten (not appended) and still under 200 lines
+- [x] `RESULTS.md` appended, one line per run
+- [x] `docs/ROADMAP.md` boxes ticked
+- [x] `docs/DEVIATIONS.md` updated (DEV-29)
+- [x] Committed, message explains *why*

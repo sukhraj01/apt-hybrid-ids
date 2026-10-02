@@ -1,0 +1,69 @@
+"""bench.report: RESULTS lines, paper_reported parsing and the gap table on synthetic logs."""
+
+from __future__ import annotations
+
+import json
+from pathlib import Path
+
+import pytest
+from bench_fixtures import config, make_dataset
+
+from apt_ids.bench import harness
+from apt_ids.bench.report import (
+    gap_rows,
+    gap_table_markdown,
+    group_logs,
+    load_logs,
+    paper_reported,
+    results_lines,
+)
+from apt_ids.bench.runlog import write_run_log
+
+REPO = Path(__file__).resolve().parents[2]
+
+
+@pytest.fixture(scope="module")
+def logs(tmp_path_factory: pytest.TempPathFactory) -> list[dict[str, object]]:
+    d = tmp_path_factory.mktemp("logs")
+    ds, cfg = make_dataset(), config(("decision_tree", "hybrid_combo"), n_folds=3)
+    for seed in (0, 1):
+        write_run_log(harness.run_paper_mode(ds, cfg, seed), d, {}, {})
+    for arm in ("U", "B"):
+        write_run_log(harness.run_honest_mode(ds, cfg, 0, arm), d, {}, {})  # type: ignore[arg-type]
+    return load_logs(d, "synthetic")  # type: ignore[return-value]
+
+
+def test_logs_group_into_paper_and_the_two_arms(logs: list[dict[str, object]]) -> None:
+    g = group_logs(logs)  # type: ignore[arg-type]
+    assert [len(g[k]) for k in ("paper", "honest-U", "honest-B")] == [2, 1, 1]
+
+
+def test_results_lines_one_per_group_and_model_with_run_ids(logs: list[dict[str, object]]) -> None:
+    lines = results_lines(logs, "synthetic", "2026-10-03")  # type: ignore[arg-type]
+    assert len(lines) == 3 * 2
+    paper_line = next(ln for ln in lines if "decision_tree paper_mode" in ln)
+    assert paper_line.count("run_synthetic_paper_paper_seed") == 2 and "+" in paper_line
+    assert "| measured |" in paper_line and "f1=" in paper_line and "±" in paper_line
+    combo = next(ln for ln in lines if "hybrid_combo honest_mode arm U" in ln)
+    assert "F1/DEV-28" in combo
+    for ln in lines:
+        assert len(ln.split(" | ")) == 7  # the RESULTS.md column contract
+
+
+def test_paper_reported_parses_the_real_table_9() -> None:
+    rep = paper_reported(REPO / "RESULTS.md", "nsl-kdd")
+    assert rep["random-forest"]["f1"] == pytest.approx(0.9908)
+    assert rep["hybrid-rf-xgb"]["f1"] == pytest.approx(0.9918)
+    assert "random-forest-prose" not in rep and len(rep) == 14
+
+
+def test_gap_table_has_one_row_per_model_and_keeps_aucs_apart(
+    logs: list[dict[str, object]],
+) -> None:
+    rows = gap_rows(logs, {"decision-tree": {"f1": 0.9876}, "hybrid-rf-xgb": {"f1": 0.9918}})  # type: ignore[arg-type]
+    table = gap_table_markdown(rows)
+    assert table.count("\n") == 1 + 2  # header, separator, two models
+    assert "paper_auc (hard-label, F1)" in table and "roc_auc U" in table
+    first = next(r for r in rows if r["model"] == "decision_tree")
+    assert first["paper_reported_f1"] == 0.9876
+    assert json.dumps(first["paper"]["f1"].as_dict())
