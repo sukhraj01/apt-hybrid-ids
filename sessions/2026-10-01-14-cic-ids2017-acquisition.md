@@ -95,24 +95,37 @@ decisions on your own, anything unexpected.
 
 ---
 
+## Prompts, continued
+
+```
+2.
+i have downloaded it its in the download folder please first bring it in the directory then do whatever you need to do to finish the task
+```
+(typed as: "i have downloaded it its in the download folder please first bring it in the directory then do whtever you need to do to finish the task")
+
+---
+
 ## What was done
 
-Nothing was downloaded, extracted, hashed or committed as data. The session stopped under rule 5(e) / the prompt's own stop clause after trying both sources.
+Attempt 1 (2026-10-01T15:10Z): the LINK failed on ada and on the Mac (`HTTP/1.1 403 Forbidden`, text/html, body `Registration required.`, 22 bytes, no redirect; a server-issued anonymous `Token` cookie was not used, value redacted). The FALLBACK FILE was absent. The session stopped and committed a stop record (5e27ad6). Dead end: unauthenticated GET/HEAD cannot work.
 
-- **LINK on ada** (`ssh -o BatchMode=yes sukhraj.singh@ada-gw1.iiit.ac.in`, 2026-10-01T15:10Z): `curl -I -L` and `curl -L` both returned `HTTP/1.1 403 Forbidden`, `Content-Type: text/html; charset=UTF-8`, `Server: Apache/2.4.41 (Ubuntu)`, `Cache-Control: no-store`, and a `Set-Cookie: Token=[REDACTED]` (server-issued anonymous session cookie, 24 h, Secure/HttpOnly). Body: 22 bytes, exactly `Registration required.` No redirect.
-- **LINK on the Mac** (15:10:11Z): identical response (403, same headers, same 22-byte body).
-- **FALLBACK FILE** `~/Downloads/MachineLearningCSV.zip`: absent. Also searched `~/Downloads` and `~/Desktop` (depth 2) for `*MachineLearning*`, `.crdownload`, `.part`, `.download`: nothing.
-- Registration is evidently bound to the user's browser session (the server wants a registered session token), not to the plain URL. Reusing the server-issued `Token` cookie would not be a registered one, and taking the user's browser cookie is forbidden, so no further approach was tried. No form was touched.
+Attempt 2 (2026-10-02, after the owner's message; tree clean, no locks, HEAD 5e27ad6): the FALLBACK FILE `~/Downloads/MachineLearningCSV.zip` was present and complete (235,102,953 B, mtime 2026-10-02T14:23:29+0530, starts `PK\x03\x04`, no `.crdownload`). The LINK was therefore not retried; the zip was the source.
+- `unzip -t`: no errors; `unzip -l`: 9 entries, no absolute or `..` paths. Layout: root folder `MachineLearningCVE/` (not MachineLearningCSV) with the eight expected CSVs, 884,645,759 bytes uncompressed. Wednesday's name is `workingHours` (lower case) and Thursday afternoon is `Infilteration`, as distributed.
+- Archive SHA-256 `c3f26274b36c837ccf28ffd2dbf4582941c30b3ee70a635c6e5b2f87c4727928`; Downloads copy and `data/raw/cic_ids2017/_source/` copy identical (`cp -p`, original left in place; this is the only "transfer", no ada leg, so hashing was on one machine). 8 extracted CSVs hashed (in the provenance JSON). `chmod -R a-w`; `git check-ignore -v` shows `.gitignore:16:data/raw/*` for the zip and a CSV.
+- Official page re-read (HTTP/2 200, saved as `data/raw/cic_ids2017/_official_page/unb.ca_ids-2017_2026-10-02.html`, git-ignored): licence and ICISSP 2018 citation copied verbatim into the provenance JSON and README. No explicit redistribution grant.
+- Created: `docs/evidence/provenance/cic_ids2017.json`, `docs/evidence/cic_ids2017_integrity.py` (stdlib, read-only default, `--write-sidecar`), sidecar `results/logs/cic_ids2017_integrity_1581bc0c97259e7a.json`. Modified: README Datasets, `docs/ROADMAP.md` (M2c note), `PROJECT_STATE.md` (rewritten, 154 lines). All AI-generated.
+- Script ran once with `--write-sidecar` (exit 0), then twice without: exit 0 each, `git status` showed only the new files, no change from the runs. `make lint && make test`: clean, 142 passed.
 
 ## Findings
 
-- The "plain file-selector URL with no token" premise is false: the URL alone is gated (403 `Registration required.`), consistent with session 11's observation of a registration form.
-- Dead end recorded: unauthenticated GET/HEAD from either machine will not work; do not retry it.
-- Mac free disk 9.9 GiB (was 2.9 GiB at session 13's end, because the user freed space or the earlier figure was `df /`).
+- All 8 CSVs: valid UTF-8 (no fallback needed), no BOM, LF only, no quote or width problems; 79 columns, one identical header in every file. **65 of the 79 header names have a leading space** (e.g. ` Destination Port`, ` Label`); nothing was stripped. The loader must decide how to normalise (record as a DEV entry when it does).
+- Physical lines equal csv records in every file (no multi-line quoted fields). Lines per file: Friday-DDos 225,746; Friday-PortScan 286,468; Friday-Morning 191,034; Monday 529,919; Thursday-Infilteration 288,603; Thursday-WebAttacks 170,367; Tuesday 445,910; Wednesday 692,704. Sum 2,830,751 = 2,830,743 data rows + 8 headers: **equals the RECALLED 2,830,743** (no mismatch).
+- Premise correction: the LINK is not a plain public URL; it needs the registered browser session.
+- No class or label distribution was computed (left to the next session).
 
 ## Numbers
 
-None measured (no RESULTS.md line).
+None beyond the integrity counts above (no benchmark; no RESULTS.md line).
 
 ## Deviations opened or changed
 
@@ -122,24 +135,26 @@ None.
 
 ## Handover
 
-**State after:** unchanged data layer; CIC-IDS2017 still not acquired. Only this session file and the PROJECT_STATE blocker line changed.
+**State after:** CIC-IDS2017 `MachineLearningCSV.zip` is acquired, `[VERIFIED-DATA]` (official-gated, one source, no publisher checksum), on the Mac only; integrity script exit 0.
 
-**Next task:** re-run this acquisition prompt once `~/Downloads/MachineLearningCSV.zip` exists as a complete file (no `.crdownload`), or once the owner has put the zip on ada at a stated path (then FALLBACK FILE = that path); everything else in the prompt is unchanged. Alternative: M2d CSE-CIC-IDS2018 on ada.
+**Next task:** CIC-IDS2017 loader and pre-registered checks (M2c): `data/cic_ids2017.py` (S0 only, `source_file`, headers kept as stored) plus a pre-registered, unrun checks script committed first; test per-file against global scope at frac 0.02 under both rounding rules (DEV-16 Am. 3 prediction).
 
-**New blockers:** owner must download the zip in a registered browser session (the link needs that session).
+**New blockers:** none.
 
-**Questions opened / closed:** none.
+**Questions opened / closed:** Q1 still open (needs the M2c checks). The "CIC-IDS2017 cannot be acquired" blocker is closed.
 
 ## Checklist
 
 - [x] Start-of-session tree and .git lock check recorded; no out-of-band changes
-- [x] `PROJECT_STATE.md` blocker line and session count updated (still under 200 lines)
-- [ ] `RESULTS.md` appended, one line per run (no runs)
-- [ ] `docs/ROADMAP.md` boxes ticked (nothing completed)
-- [ ] `docs/DEVIATIONS.md` updated (no deviation)
-- [x] Committed (session file + PROJECT_STATE only), message explains why
+- [x] `PROJECT_STATE.md` rewritten (not appended), 154 lines
+- [x] `RESULTS.md` appended, one line per run: no benchmark runs, nothing to append
+- [x] `docs/ROADMAP.md` boxes: M2c acquisition noted; box stays unticked until the loader exists
+- [x] `docs/DEVIATIONS.md`: no departure from the paper
+- [x] Committed, message explains why
 
 ## Decisions on my own
 
-- Tried ada first, then the Mac, as instructed; used GET and HEAD without a cookie jar and redacted the server's `Token` value.
-- Committed the stop record so the dead end is not retried; did not push.
+- Used the owner's complete Downloads zip rather than retrying the gated LINK (the prompt's fallback order); copied, not moved.
+- Did all work on the Mac (13 GiB free; ~0.9 GiB extracted); no ada copy made.
+- Provenance JSON generated by a script from the files on disk (hashes, sizes, CRC32, line counts), not typed by hand.
+- Left the ROADMAP M2c box unticked and added an acquisition-done note.

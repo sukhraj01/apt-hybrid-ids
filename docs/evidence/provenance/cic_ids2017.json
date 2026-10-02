@@ -1,0 +1,140 @@
+{
+  "dataset": "CIC-IDS2017",
+  "acquired_by_session": "sessions/2026-10-01-14-cic-ids2017-acquisition.md",
+  "origin_status": "official-gated (registration form on cicresearch.ca completed by the owner in a browser; one source; no publisher checksum published; no second independent copy; Wayback not consulted for the data)",
+  "official_page": {
+    "url": "https://www.unb.ca/cic/datasets/ids-2017.html",
+    "status": "live",
+    "live_http_status": 200,
+    "checked_utc": "2026-10-02T08:55:47Z (approx.)",
+    "saved_copy": "data/raw/cic_ids2017/_official_page/unb.ca_ids-2017_2026-10-02.html (git-ignored)",
+    "saved_copy_sha256": "7bec2e72649fff7a0b301f2958ff91cdccb9161131534fafafee2b2ce8087521",
+    "download_link_text": "Download this dataset -> http://cicresearch.ca/CICDataset/CIC-IDS-2017/"
+  },
+  "download_host": "cicresearch.ca",
+  "download_link": "https://cicresearch.ca/CICDataset/CIC-IDS-2017/download.php?file=CIC-IDS-2017%2FCSVs%2FMachineLearningCSV.zip",
+  "download_link_probe": {
+    "utc": "2026-10-01T15:10Z",
+    "machines": [
+      "ada-gw1",
+      "mac"
+    ],
+    "result": "HTTP/1.1 403 Forbidden, text/html; charset=UTF-8, body 'Registration required.' (22 bytes), no redirect; server set an anonymous Token cookie (not used, value not recorded). The link is gated without the registered browser session."
+  },
+  "licence_quote": "The CICIDS2017 dataset consists of labeled network flows, including full packet payloads in pcap format, the corresponding profiles and the labeled flows (GeneratedLabelledFlows.zip) and CSV files for machine and deep learning purpose (MachineLearningCSV.zip) are publicly available for researchers. If you are using our dataset, you should cite our related paper which outlining the details of the dataset and its underlying principles:",
+  "licence_notes": "Page grants no explicit redistribution right: 'publicly available for researchers', citation required. Treated as no redistribution grant; data/raw/ stays git-ignored (CLAUDE.md section 2).",
+  "required_citation": "Iman Sharafaldin, Arash Habibi Lashkari, and Ali A. Ghorbani, “Toward Generating a New Intrusion Detection Dataset and Intrusion Traffic Characterization”, 4th International Conference on Information Systems Security and Privacy (ICISSP), Portugal, January 2018.",
+  "candidates": [
+    {
+      "id": "official:cicresearch.ca-download.php",
+      "decision": "ACCEPTED (official host, gated)",
+      "detail": "File downloaded by the owner through the registered browser session into ~/Downloads/MachineLearningCSV.zip (mtime 2026-10-02T14:23:29+0530); copied (cp -p, original left in place) by the session. Not fetched by the session itself."
+    }
+  ],
+  "archive": {
+    "name": "MachineLearningCSV.zip",
+    "directory": "data/raw/cic_ids2017/_source",
+    "size": 235102953,
+    "sha256": "c3f26274b36c837ccf28ffd2dbf4582941c30b3ee70a635c6e5b2f87c4727928",
+    "source_file_mtime_local": "2026-10-02T14:23:29+0530",
+    "unzip_t": "No errors detected in compressed data",
+    "absolute_or_dotdot_paths": false,
+    "layout": [
+      "MachineLearningCVE/",
+      "MachineLearningCVE/Wednesday-workingHours.pcap_ISCX.csv",
+      "MachineLearningCVE/Tuesday-WorkingHours.pcap_ISCX.csv",
+      "MachineLearningCVE/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+      "MachineLearningCVE/Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+      "MachineLearningCVE/Monday-WorkingHours.pcap_ISCX.csv",
+      "MachineLearningCVE/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+      "MachineLearningCVE/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+      "MachineLearningCVE/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv"
+    ]
+  },
+  "accepted_set": {
+    "directory": "data/raw/cic_ids2017",
+    "files": [
+      {
+        "name": "Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Friday-WorkingHours-Afternoon-DDos.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 77123859,
+        "zip_member_size": 77123859,
+        "zip_member_crc32": "57439907",
+        "sha256": "6ff1580f5f81c0ae28a26f7631721018577f5f7c5e0feac28b795fcfe7b411ee",
+        "lines": 225746
+      },
+      {
+        "name": "Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Friday-WorkingHours-Afternoon-PortScan.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 76906168,
+        "zip_member_size": 76906168,
+        "zip_member_crc32": "41de7382",
+        "sha256": "ca1824c51bfbb7b3c72290a11be04366ba8815878c6a1cc5c44cb1cee269e99b",
+        "lines": 286468
+      },
+      {
+        "name": "Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Friday-WorkingHours-Morning.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 58316725,
+        "zip_member_size": 58316725,
+        "zip_member_crc32": "e2fba72a",
+        "sha256": "53a41c24d570ea83b7ac55b2e94df94e7a8216aeb80a2af0246b6bc8bb543000",
+        "lines": 191034
+      },
+      {
+        "name": "Monday-WorkingHours.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Monday-WorkingHours.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 176927918,
+        "zip_member_size": 176927918,
+        "zip_member_crc32": "64f755ee",
+        "sha256": "852c4beb34eda186f32561fa79df7a0747e92e1a6535b01270820dd9ffe17f34",
+        "lines": 529919
+      },
+      {
+        "name": "Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Thursday-WorkingHours-Afternoon-Infilteration.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 83102436,
+        "zip_member_size": 83102436,
+        "zip_member_crc32": "848513ce",
+        "sha256": "6bcda3857c2504676034e3ea57762d38393cc734cb377a726bd5cb153961b1b5",
+        "lines": 288603
+      },
+      {
+        "name": "Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Thursday-WorkingHours-Morning-WebAttacks.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 52023263,
+        "zip_member_size": 52023263,
+        "zip_member_crc32": "845b14a0",
+        "sha256": "d67066211fb1689c78406f1506f4c44704ecb92088353d5c96d96d6474eb819d",
+        "lines": 170367
+      },
+      {
+        "name": "Tuesday-WorkingHours.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Tuesday-WorkingHours.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 135078995,
+        "zip_member_size": 135078995,
+        "zip_member_crc32": "363470ea",
+        "sha256": "52b8692ae8c7d2ed04671fe2b98335693c0a92c7ab157d8c8b534d6523080851",
+        "lines": 445910
+      },
+      {
+        "name": "Wednesday-workingHours.pcap_ISCX.csv",
+        "relpath": "MachineLearningCVE/Wednesday-workingHours.pcap_ISCX.csv",
+        "kind": "daily_csv",
+        "size": 225166395,
+        "zip_member_size": 225166395,
+        "zip_member_crc32": "e1f2470a",
+        "sha256": "893c27dc968bf7a8adef1689f90be55ca4a4dc3088fb63d6ff247ac56856df2a",
+        "lines": 692704
+      }
+    ],
+    "note": "Zip root folder is MachineLearningCVE/ (not MachineLearningCSV). 8 CSVs; the Wednesday file name has lower-case 'workingHours' and the Thursday afternoon one is spelled 'Infilteration', both as distributed."
+  }
+}

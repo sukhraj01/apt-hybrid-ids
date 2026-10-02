@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-01 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); loader contract Q6 closed (s12) · **Sessions completed:** 14
+**Last updated:** 2026-10-02 · **Milestone:** M1 done; M2a done (NSL-KDD, sessions 9-10); M2b done (UNSW-NB15 acquired s11, loader + checks D0-D2 s13); M2c acquisition done (s14); loader contract Q6 closed (s12) · **Sessions completed:** 14
 
 ---
 
@@ -60,38 +60,35 @@ at every session start.
 | `docs/evidence/data_nsl_kdd.py` | done, ran once | D0-D3 pre-registered in commit 14cffb7, sidecar `results/logs/data_nsl_kdd_9a5aae96ebc45771.json`; 107 unit tests + 2 `data`-marked tests (structure; Table 5 via `within="source_file"`), in `tests/integration/`, run with `pytest tests/integration -m data` |
 | `docs/evidence/data_nsl_kdd_perfile.py` | done, ran once | E1-E3 pre-registered in commit 7cedbdf, sidecar `results/logs/data_nsl_kdd_perfile_ed44a12351a2742b.json`; E1 EXACT (post-hoc rule) |
 | `docs/evidence/data_unsw_nb15.py` | done, ran once | D0-D2 pre-registered in commit a5369c9, sidecar `results/logs/data_unsw_nb15_87aca3c544ef6aad.json` (Mac); D0 30/30 cells equal, D1 NOT-FOUND, D2 REFUTED (DEV-10 Am. 3). 142 unit tests + 4 `data`-marked tests (`tests/integration/`, structure only) |
+| `data/raw/cic_ids2017/` | acquired `[VERIFIED-DATA]` (session 14) | `_source/MachineLearningCSV.zip` + 8 CSVs in `MachineLearningCVE/`, read-only, git-ignored; origin_status official-gated, one source, no publisher checksum. `docs/evidence/cic_ids2017_integrity.py` exit 0 (sidecar `results/logs/cic_ids2017_integrity_1581bc0c97259e7a.json`): all hashes/structure OK, 2,830,743 data rows = recalled, all utf-8, one identical 79-column header. Mac only (ada has no copy) |
 | Every other `src/apt_ids/*` package | **not started** | empty packages; M2b-M7 per `docs/ROADMAP.md` |
 | `data/raw/nsl_kdd/` | acquired `[VERIFIED-DATA]` | 4 `.txt` files, read-only; `docs/evidence/nsl_kdd_integrity.py` exit 0 (sidecar `results/logs/nsl_kdd_integrity_0e9e90d54ec8d71d.json`). `[VERIFIED-DATA]` class counts (session 9) equal the recalled ones. origin_status MIXED: Test+, Test-21, Train+_20Percent official-archived (Wayback of nsl.cs.unb.ca) + 4-5 GitHub copies; **Train+ mirror-corroborated only** (5 identical GitHub copies). Official 2019 `NSL-KDD.zip` never archived. Recalled line counts 125,973 / 22,544 **matched** (no recalled_mismatch). |
 | `data/raw/unsw_nb15/` | acquired `[VERIFIED-DATA]` | official-live (anonymous SharePoint share linked from the official page). All 11 files are now on the Mac (the 4 raw CSVs were copied in session 13, SHA-256 equal to the provenance record; Mac free disk then 2.9 GiB) **and** on ada `/home2/sukhraj.singh/apt-ids-data/unsw_nb15/`. `docs/evidence/unsw_nb15_integrity.py` exit 0 (`--host mac`, `--host ada --base DIR`). Licence: academic use, no redistribution grant, cite 5 papers (README) |
 
 ## Next task
 
-**Planner decides** between two sessions (neither needs the other):
+**CIC-IDS2017 loader and pre-registered checks (M2c).** `data/cic_ids2017.py` (S0 only, `source_file` metadata,
+header names kept as stored, 65 of 79 names carry leading spaces) plus a pre-registered, UNRUN checks script
+committed before it runs. Pre-registered prediction already in `docs/ROADMAP.md` / DEV-16 Am. 3: per-file scope
+(`stratified_sample(within="source_file")`) at `frac` 0.02 reproduces Table 4; global scope does not. Test both
+scopes x both rounding rules (round-half-up and sklearn-style), report all four. Label/class distributions have
+NOT been computed yet; the first look at them is that session's pre-registered check.
 
-- **M2d CSE-CIC-IDS2018** (the only exact-match target, Table 3 = `round(0.002 x class total)`): public S3
-  bucket, 6.41 GiB, cannot live on the Mac (2.9 GiB free). Needs an ada-side run (sync code, never data or
-  git state; ada has ~30 GB free) or freed Mac disk.
-- **M2c CIC-IDS2017** (confirms or kills the per-file scope hypothesis of DEV-16 Am. 3): registration form,
-  blocked on the owner's decision (see Blockers).
-
-Decisions the planner owes before `preprocess/`/`balance/`: **Q7** and the **UNSW source for `paper_mode`**
-(Open questions). Working ada host: `ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`;
-files quota 3000 (~570 used), space quota 25000M (~340 MB used by UNSW data). In zsh write `${H}:path` for
-scp targets. Mac to ada transfer is slow (~170 KB/s with scp, ~350 KB/s through `ssh ... gzip -c | gunzip`).
+Alternative, independent: **M2d CSE-CIC-IDS2018** (Table 3 exact target; public S3, 6.41 GiB, ada-side run).
+Decisions the planner owes before `preprocess/`/`balance/`: **Q7** and the **UNSW source for `paper_mode`** (Q8).
+Working ada host: `ssh -o BatchMode=yes -o ConnectTimeout=15 sukhraj.singh@ada-gw1.iiit.ac.in`; files quota 3000,
+space quota 25000M. In zsh write `${H}:path` for scp targets. Mac to ada transfer is slow (~170 KB/s scp).
+Mac free disk at end of session 14: 13 GiB (`df -h data`).
 
 ## Blockers
 
-- **CIC-IDS2017 acquisition attempt (session 14) failed**: the official LINK returns 403 `Registration required.` to a plain client (ada and Mac), and `~/Downloads/MachineLearningCSV.zip` does not exist. Owner must download the zip in the registered browser session and either leave it at that path or put it on ada; then re-run the session-14 prompt (see its Handover). Original note: its official "Download this dataset" link is a
-  registration form (name, e-mail, organisation, job title, country); rule 5(c) applies. Owner decision
-  needed before M2c (options: owner registers and supplies the files; or a rule 6 route from public
-  mirrors; recommended default: owner registers once, downloads `MachineLearningCSV.zip`, puts it on ada).
-  Not blocking M2d.
+None. (CIC-IDS2017's registration gate was passed by the owner in session 14.)
 
 ### Official pages observed 2026-10-01 (session 11, nothing downloaded)
 
 | Dataset | Page | Availability | Mechanism | Licence | Wayback |
 |---|---|---|---|---|---|
-| CIC-IDS2017 | unb.ca/cic/datasets/ids-2017.html live | **gated** (registration form at cicresearch.ca) | form, then unobserved | "publicly available for researchers", cite ICISSP 2018 paper | page yes (2017-12 .. 2026-09) |
+| CIC-IDS2017 | unb.ca/cic/datasets/ids-2017.html live | **gated** (registration; owner registered, session 14) | download.php answers 403 without the registered session | "publicly available for researchers", cite ICISSP 2018 paper | page yes (2017-12 .. 2026-09) |
 | CSE-CIC-IDS2018 | unb.ca/cic/datasets/ids-2018.html live | **live, ungated** | `aws s3 sync --no-sign-request s3://cse-cic-ids2018/`; unauthenticated listing works: 10 processed CSVs, 6.41 GiB | redistribute/mirror allowed with citation + link to AWS page | page yes (2018-09 .. 2026-07) |
 
 ## Open questions

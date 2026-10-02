@@ -50,7 +50,7 @@ PAPER_NOTES.md; every EXPERIMENTS.md number has a RESULTS.md line). **Met.**
   - [x] Q6 contract (session 12): `source_file`, `metadata_columns`, `feature_columns()`, `stratified_sample(within=, rounding=)`, S0-only loaders
   - [x] M2b — UNSW-NB15: official page check, acquisition under §2b rules 5-6, loader
     - acquisition done (session 11); loader (partition + raw sources, DEV-19) and pre-registered checks D0-D2 done (session 13): recalled counts confirmed, Table 6 NOT reproduced (D1 NOT-FOUND), H-nobalance REFUTED (D2). Still open: which source `paper_mode` uses (Q8), identifier columns (Q7)
-  - [ ] M2c — CIC-IDS2017 acquisition and loader (DEV-03, Q1); loader provides `source_file`; sampling uses `within=`; both rounding rules pre-registered
+  - [ ] M2c — CIC-IDS2017 acquisition (done, session 14, `[VERIFIED-DATA]`) and loader (DEV-03, Q1); loader provides `source_file`; sampling uses `within=`; both rounding rules pre-registered
     - pre-registered prediction to test here: per-file scope, not global, reproduces Table 4 (DEV-16 Amendment 3)
   - [ ] M2d — CSE-CIC-IDS2018 chunked loader and the Table 3 exact-count test; loader provides `source_file`; sampling uses `within=`; both rounding rules pre-registered
 - [ ] All four loaders share one return contract (`docs/ARCHITECTURE.md` §data)
