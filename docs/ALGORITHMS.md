@@ -16,13 +16,13 @@ Every module that implements a paper step carries a docstring reference. Keep th
 
 | Lines | Step | Implementation |
 |---|---|---|
-| 1–2 | Initialize `classifiers = [RandomForestClassifier(), XGBClassifier()]` | `HybridRFXGB.__init__()` constructs both base estimators with the hyperparameters below |
-| — | `Hyb_model = SimpleClassifierAggregator(classifiers, method='average')` | `HybridRFXGB` itself *is* the aggregator. **`paper_mode` default = combo's `predict()` behaviour:** hard-label mean of the two estimators thresholded at 0.5, i.e. an OR for two estimators `[SOURCE-READ combo 0.1.3]` (DEV-09 amendment). Soft voting over `predict_proba` is a documented variant (`aggregation="soft"`) |
+| 1–2 | Initialize `classifiers = [RandomForestClassifier(), XGBClassifier()]` | `models.hybrid.make_hybrid_base_models()` constructs both base estimators with the hyperparameters below |
+| — | `Hyb_model = SimpleClassifierAggregator(classifiers, method='average')` | `HybridCombo` (`hybrid_combo`) wraps the real combo 0.1.3 `SimpleClassifierAggregator`. **`paper_mode` = combo's `predict()` behaviour:** hard-label mean of the two estimators thresholded at 0.5, i.e. an OR for two estimators `[SOURCE-READ combo 0.1.3]`, pinned by test (DEV-09 amendment, DEV-27/28). Soft voting is the separate registry entry `hybrid_proba_avg` (`HybridProbaAvg`), not a flag |
 | — | `100 ← Number of Trees`, `1.0 ← Learning rate`, `4 ← Max depth` | `HYBRID_N_ESTIMATORS=100`, `HYBRID_XGB_LEARNING_RATE=1.0`, `HYBRID_MAX_DEPTH=4` module constants |
 | Input | `(traindata, testdata) ← splitdata(80:20)` | **contradicts prose's 70:30; we use 70:30** — `docs/DEVIATIONS.md` DEV-02 |
-| Input | `split ← BaggingBoosting(traindata)` | not a distinct call — `HybridRFXGB.fit()` fits both base learners on the same `traindata`, no further splitting |
-| Input | `Hyb_model.fit(traindata)` | `HybridRFXGB.fit(X_train, y_train)` |
-| Output | `test_predicted ← Hyb_model.predict(testdata)` | `HybridRFXGB.predict(X_test)` for hard labels (the paper's "AUC" is computed from these, DEV-15); `.predict_proba(X_test)` for the score-based ROC-AUC/PR-AUC reported in `honest_mode` only |
+| Input | `split ← BaggingBoosting(traindata)` | not a distinct call — `HybridCombo.fit()` fits both base learners on the same `traindata`, no further splitting |
+| Input | `Hyb_model.fit(traindata)` | `HybridCombo.fit(X_train, y_train)` |
+| Output | `test_predicted ← Hyb_model.predict(testdata)` | `HybridCombo.predict(X_test)` for hard labels (the paper's "AUC" is computed from these, DEV-15); `.predict_proba(X_test)` for the score-based ROC-AUC/PR-AUC reported in `honest_mode` only |
 | Output | `Score`, `confusion_matrix`, `precision`, `Recall`, `F1_score`, `Support` (`average='binary'`) | `eval.metrics.evaluate(y_test, y_pred, y_score) -> MetricsRow` — single call site, see `docs/NOTATION.md` |
 
 **Structural note.** Algorithm 1 is the only one of the "14 models" in Tables 7–10 that gets a
@@ -30,7 +30,7 @@ numbered algorithm. The other 13 (KNN, DT, SVM, RF alone, XGBoost alone, Gradien
 Kernel SVM, AdaBoost, Naive Bayes, Logistic Regression, CNN, ANN, MLP) are described only by name
 in §3.3/§5 with no pseudocode and, for most, no hyperparameters (`docs/PAPER_NOTES.md` §3.3
 [GAP], DEV-05). We still give every one of them the exact same fit/predict/evaluate contract as
-`HybridRFXGB`, via `models/base.py`'s `Classifier` protocol, so `eval.run_classifier()` is the
+`HybridCombo`, via `models/base.py`'s `Classifier` protocol, so `eval.run_classifier()` is the
 one and only loop that produces every row of Tables 7–10 — see "Structural duplication" below.
 
 ---
@@ -50,7 +50,7 @@ stage is duplicated per-dataset.
 | 5. SMOTETomek balancing | `imbalanced-learn`'s `SMOTETomek`, applied **before** the split in `paper_mode`, **after** the split (train fold only) in `honest_mode` | `balance.smote_tomek.SMOTETomekBalancer.fit_resample(X, y)` — no `mode` parameter; the paper/honest order lives in `bench.harness` (ARCHITECTURE D3/D4), one pipeline, not two (CLAUDE.md §7) |
 | 6. Train/test split | 70:30 (`paper_mode`, DEV-02); stratified k-fold (`honest_mode`, DEV-13) | `split.splitters.paper_mode_split()`, `split.splitters.honest_mode_folds()` |
 | 7. Feature extraction + standardization | Pearson correlation >90% drop, then mutual-information top-30 (CSE-CIC-IDS2018, CIC-IDS2017 only per paper; extended to all four per DEV-04); standard scaling | `features.correlation.drop_correlated()`, `features.mutual_info.select_top_n()`, `preprocess.scaling.standardize()` |
-| 8. Build classifiers | 10 sklearn baselines + hybrid + 3 DL baselines | `models.baselines.ALL`, `models.hybrid.HybridRFXGB`, `models.deep.{CNN,ANN,MLP}` |
+| 8. Build classifiers | 10 sklearn baselines + hybrid + 3 DL baselines | `models.registry.REGISTRY` (`create(name, config, seed)`; DEV-26, DEV-27) |
 | 9. Evaluation | Eq. 1–6, confusion matrix, ROC/AUC; SHAP post-hoc (§5.2) | `eval.metrics.evaluate()`, `eval.roc.roc_curve_and_auc()`, `features.shap_importance.explain()` |
 
 **Structural duplication — factor once.** Stages 1–9 above are run **four times**, once per
@@ -66,7 +66,7 @@ confusion-matrix-plus-ROC presentation, repeated four times) — the repetition 
 **Second duplication — the 14-model evaluation loop.** Within one dataset, Tables 7–10 each run
 the same fit → predict → score → record sequence for 14 different classifier objects. This is
 `eval.run_classifier(clf, X_train, y_train, X_test, y_test) -> MetricsRow`, called once per
-classifier in `models.baselines.ALL + [models.hybrid.HybridRFXGB()] + models.deep.ALL`. No
+classifier name in `models.registry.PAPER_MODEL_NAMES` (`create(name, ...)`). No
 classifier-specific branch belongs in the evaluation loop; anything classifier-specific
 (hyperparameters, DEV-05's filled-in defaults) lives in `models/`, not `eval/`.
 

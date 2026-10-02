@@ -934,7 +934,7 @@ added after the pre-registered run, `[VERIFIED-DATA]` only where the script meas
 **Paper:** Tables 7-10 list CNN, ANN and MLP, byte-identical across all four tables (DEV-06, F2) and internally impossible (DEV-06 Amendment). §5.1 gives only: "200 epochs", and that the 70% training part is split again 80:20 into training and validation "for the model's training and validation into epochs" `[PDF-CHECKED]` (text of §5.1, first bullet). No layer count, unit count, kernel size, activation, optimiser, learning rate, batch size, loss or stopping rule is given anywhere `[PDF-CHECKED]`; the paper names no DL framework.
 **Ours (session 21, planner decision):** Q3 is answered **yes**: the three DL baselines are implemented (`models/deep.py`), so the registry holds all 14 paper models. Their numbers are **our own `measured` results, never a reproduction** of the paper's DL rows; every report shows `measured` next to `paper_reported` with the F2 / DEV-06 note. No architecture search and no tuning against the paper's numbers.
 Backend (tactical choice): **PyTorch, CPU only**, seeded per model (`torch.manual_seed`, a seeded `torch.Generator` for batch order and the validation split). It is the `dl` optional dependency group in `pyproject.toml` (CLAUDE.md §6: kept apart from the core ML set); `make setup` installs `.[dev,dl]` because the DL tests run in the default `make test`. Torch version is recorded in `constraints.txt`.
-Values (one place: the frozen dataclass `DeepConfig` / `DEEP_DEFAULTS` in `models/deep.py`; the repository has no YAML model config and DEV-05's `configs/model_defaults.yaml` was never built, so the dataclass is the pinned config):
+Values (one place: the frozen dataclass `DeepConfig` / `DEEP_DEFAULTS` in `models/deep_config.py`, torch-free; the repository has no YAML model config and DEV-05's `configs/model_defaults.yaml` was never built, so the dataclass is the pinned config):
 
 | Value | Source | Value used | One-line justification |
 |---|---|---|---|
@@ -947,7 +947,9 @@ Values (one place: the frozen dataclass `DeepConfig` / `DEEP_DEFAULTS` in `model
 | use of the validation split | paper under-specifies ("regulate the training process, avoid over-fitting") | all 200 epochs run; the weights of the epoch with the lowest validation loss are restored | the least invasive reading of "regulate"; no early stop, so the 200 epochs are really run |
 | ANN | paper under-specifies | Dense(32) -> output (one hidden layer) | "shallow" is the only distinction between ANN and MLP the names give |
 | MLP | paper under-specifies | Dense(64) -> Dense(32) -> output | multi-layer, still small |
-| CNN | paper under-specifies | features as a 1-channel sequence: Conv1d(1,16,3) -> ReLU -> Conv1d(16,32,3) -> ReLU -> global max pool -> Dense(32) -> output | smallest 1-D CNN with two conv layers |
+| CNN | paper under-specifies | features as a 1-channel sequence: Conv1d(1,16,3, same padding) -> ReLU -> Conv1d(16,32,3, same padding) -> ReLU -> global max pool -> Dense(32) -> output | smallest 1-D CNN with two conv layers |
+
+Runtime note (session 21): torch runs with **one intra-op thread** (`torch.set_num_threads(1)` in `models/deep.py`). With xgboost imported first, multi-threaded torch segfaults on macOS arm64 (two OpenMP runtimes, xgboost's and torch's `libomp`, in one process; reproduced in isolation, fixed by one thread, `OMP_NUM_THREADS=1` has the same effect); one thread also fixes the float reduction order, so a seeded run repeats exactly.
 
 Identical architecture and hyper-parameters across the four datasets (only the input width differs), as DEV-05 required. **Impact on reproduction:** none claimed; independently trained DL models on four different datasets must give four different metric sets, which is itself the direct test of DEV-06.
 

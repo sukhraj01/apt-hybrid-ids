@@ -45,17 +45,17 @@ do not repeat it here.
 
 | Paper identifier | Meaning | Code |
 |---|---|---|
-| `Hyb_model` | the hybrid aggregator instance | `models.hybrid.HybridRFXGB` |
-| `RF_XGBoost()` | constructor label in the pseudocode comment | `models.hybrid.HybridRFXGB.__init__` |
-| `classifiers = [RandomForestClassifier(), XGBClassifier()]` | the two base learners | `models.hybrid.HybridRFXGB.base_estimators` |
-| `SimpleClassifierAggregator(classifiers, method='average')` | `combo` package's aggregator. `predict()` averages hard labels and thresholds at 0.5 (= OR for two estimators) `[SOURCE-READ combo 0.1.3]`; `predict_proba()` averages probabilities — DEV-09 amendment (supersedes the earlier soft-vote reading in `docs/PAPER_NOTES.md` §3.3) | `models.hybrid.HybridRFXGB.predict()` = combo hard-label mean ≥ 0.5 in `paper_mode`; `.predict_proba()` (soft average) is the variant and feeds `honest_mode`'s score-based metrics |
+| `Hyb_model` | the hybrid aggregator instance | `models.hybrid.HybridCombo` |
+| `RF_XGBoost()` | constructor label in the pseudocode comment | `models.hybrid.HybridCombo.__init__` |
+| `classifiers = [RandomForestClassifier(), XGBClassifier()]` | the two base learners | `models.hybrid.HybridCombo.base_models` |
+| `SimpleClassifierAggregator(classifiers, method='average')` | `combo` package's aggregator. `predict()` averages hard labels and thresholds at 0.5 (= OR for two estimators) `[SOURCE-READ combo 0.1.3]`; `predict_proba()` averages probabilities — DEV-09 amendment (supersedes the earlier soft-vote reading in `docs/PAPER_NOTES.md` §3.3) | `models.hybrid.HybridCombo.predict()` = combo hard-label mean ≥ 0.5 in `paper_mode`; `.predict_proba()` (soft average) is the variant and feeds `honest_mode`'s score-based metrics |
 | `100 ← Number of Trees` | `n_estimators` for both base learners | `models.hybrid.HYBRID_N_ESTIMATORS = 100` |
 | `1.0 ← Learning rate` | `learning_rate`, meaningful for `XGBClassifier` only | `models.hybrid.HYBRID_XGB_LEARNING_RATE = 1.0` |
 | `4 ← Max depth` | `max_depth` for both base learners | `models.hybrid.HYBRID_MAX_DEPTH = 4` |
 | `splitdata(traindata, testdata)` | train/test split — **ratio contradicted between prose (70:30) and this pseudocode (80:20)**, see DEV-02 | `split.splitters.paper_mode_split()`, default `train_frac=0.70` |
-| `BaggingBoosting(traindata)` | not a distinct procedure — reads as shorthand for "fit RF (bagging) and XGBoost (boosting) on traindata" (`docs/PAPER_NOTES.md` §3.3) | no separate code identifier; `HybridRFXGB.fit()` does both |
-| `Hyb_model.fit(traindata)` | train the hybrid model | `HybridRFXGB.fit(X_train, y_train)` |
-| `test_predicted ← Hyb_model.predict(testdata)` | inference | `HybridRFXGB.predict(X_test)` |
+| `BaggingBoosting(traindata)` | not a distinct procedure — reads as shorthand for "fit RF (bagging) and XGBoost (boosting) on traindata" (`docs/PAPER_NOTES.md` §3.3) | no separate code identifier; `HybridCombo.fit()` does both |
+| `Hyb_model.fit(traindata)` | train the hybrid model | `HybridCombo.fit(X_train, y_train)` |
+| `test_predicted ← Hyb_model.predict(testdata)` | inference | `HybridCombo.predict(X_test)` |
 | `Score(test_predicted)` | accuracy | `eval.metrics.accuracy()` |
 | `confusion_matrix(test_predicted)` | confusion matrix | `eval.metrics.confusion_counts()` |
 | `precision/Recall/F1_score/Support(..., average='binary')` | binary-averaged metrics | `eval.metrics.precision/recall/f1()` — binary by construction, since the paper's label is always the single aggregated "anomalous" class (`docs/PAPER_NOTES.md` §3.2) |

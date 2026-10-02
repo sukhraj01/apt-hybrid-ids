@@ -264,10 +264,12 @@ datasets it covers, not a universal constant.
 
 | Module | Contents |
 |---|---|
-| `base.py` | `Classifier` protocol: `fit(X, y)`, `predict(X)`, `predict_proba(X)`. Every model below implements it, including the DL ones — this is what lets `eval.run_classifier()` be one function (`docs/ALGORITHMS.md` "Structural duplication") |
-| `baselines.py` | the 10 non-hybrid, non-DL comparison models: KNN, Decision Tree, SVM, Random Forest (alone), XGBoost (alone), Gradient Boosting, Kernel SVM, AdaBoost, Naive Bayes, Logistic Regression |
-| `hybrid.py` | `HybridRFXGB` — Algorithm 1 |
-| `deep.py` | `CNN`, `ANN`, `MLP` — the three deep-learning baselines (§5.1, "200 epochs," no other architecture detail given) |
+| `base.py` | `Classifier` protocol: `fit(X, y)`, `predict(X)`, `predict_proba(X)` (labels in {0,1}, `(n, 2)` probabilities). `InputGuard` rejects non-numeric columns, columns the caller lists as forbidden (metadata/label), non-finite values, labels other than 0/1 and a `predict` frame whose columns differ from `fit`. `EstimatorClassifier` adapts a scikit-learn-style estimator. Every model below implements it, including the DL ones — this is what lets `eval.run_classifier()` be one function (`docs/ALGORITHMS.md` "Structural duplication") |
+| `registry.py` | `REGISTRY` (name -> `ModelSpec`), `PAPER_MODEL_NAMES` (the 14), `create(name, ModelConfig, seed)`; the ten baselines are defined here with library defaults (`svm` = linear kernel, `kernel_svm` = rbf, `naive_bayes` = Gaussian). `ModelConfig` carries `n_jobs`, `forbidden_columns` and the `DeepConfig` |
+| `hybrid.py` | `HybridCombo` (`hybrid_combo`, paper-faithful: combo `SimpleClassifierAggregator`, OR rule) and `HybridProbaAvg` (`hybrid_proba_avg`, honest variant) — Algorithm 1, DEV-27/28 |
+| `deep.py`, `deep_config.py` | `DeepClassifier` (`cnn`, `ann`, `mlp`; PyTorch, CPU, `dl` extra) and the torch-free `DeepConfig` / `DEEP_DEFAULTS` (DEV-26) |
+
+`models/` imports no `preprocess`, `eval` or `bench` code: models see finished numeric matrices only.
 
 **Design decision (DEV-05 — baseline hyperparameters).** None of the 10 baselines' hyperparameters
 are stated (KNN's `k`, DT's `max_depth`, SVM's kernel/`C`, Kernel-SVM's kernel, Gradient
@@ -279,8 +281,7 @@ change our reproduction (sklearn's own defaults have changed across versions bef
 
 **Design decision (DEV-05 — DL architecture).** CNN/ANN/MLP get no layer counts, units,
 activation, optimizer, or learning rate — only "200 epochs" is given. We design a small, fixed
-architecture per model type (documented in `models/deep.py`'s module docstring once built) sized
-to the smallest dataset's feature count, with the same architecture reused unchanged across all
+architecture per model type (documented in `models/deep_config.py`, DEV-26) with the same architecture reused unchanged across all
 four datasets — which is itself a implicit test of DEV-06's finding: if our own from-scratch
 CNN/ANN/MLP produce four genuinely different sets of numbers across the four datasets (as they
 must, being independently trained), that is direct evidence the paper's identical rows were not.
