@@ -67,3 +67,23 @@ def test_gap_table_has_one_row_per_model_and_keeps_aucs_apart(
     first = next(r for r in rows if r["model"] == "decision_tree")
     assert first["paper_reported_f1"] == 0.9876
     assert json.dumps(first["paper"]["f1"].as_dict())
+
+
+def test_a_model_not_run_in_some_folds_shows_its_converged_fold_count(
+    logs: list[dict[str, object]],
+) -> None:
+    import copy
+
+    patched = copy.deepcopy(logs)
+    arm_u = next(lg for lg in patched if lg["mode"] == "honest" and lg["arm"] == "U")
+    reason = "SvcNotConverged: libsvm did not converge within 10^8 iterations (seed 0)"
+    for fold in arm_u["folds"][:1]:  # type: ignore[index]
+        for m in fold["models"]:
+            if m["model"] == "decision_tree":
+                m.update(status="NOT RUN", error=reason, metrics=None)
+    lines = results_lines(patched, "synthetic", "2026-10-03")  # type: ignore[arg-type]
+    line = next(ln for ln in lines if "decision_tree honest_mode arm U" in ln)
+    assert "converged 2/3 folds; NOT RUN in 1: " + reason in line
+    row = next(r for r in gap_rows(patched, {}) if r["model"] == "decision_tree")  # type: ignore[arg-type]
+    table = gap_table_markdown([row])
+    assert "(2/3 folds)" in table

@@ -7,7 +7,9 @@ each uses the **library default** (scikit-learn 1.9 / xgboost 3.4, versions pinn
 ``constraints.txt``) plus ``random_state`` = the seed, with two exceptions that the names force:
 
 * ``svm`` is ``SVC(kernel="linear")`` and ``kernel_svm`` is ``SVC(kernel="rbf")`` (the library
-  default kernel). Both set ``probability=True`` so ``predict_proba`` exists (Platt scaling).
+  default kernel). Both set ``probability=True`` so ``predict_proba`` exists (Platt scaling), and
+  both run with ``max_iter`` = 10^8: a fit that reaches the cap is NOT RUN (``models/svc.py``,
+  DEV-30).
 * ``naive_bayes`` is ``GaussianNB`` (the inputs are continuous, standardised columns).
 
 Hybrids take Algorithm 1's values (``models/hybrid.py``); the DL baselines take ``DeepConfig``
@@ -23,13 +25,13 @@ from sklearn.ensemble import AdaBoostClassifier, GradientBoostingClassifier, Ran
 from sklearn.linear_model import LogisticRegression
 from sklearn.naive_bayes import GaussianNB
 from sklearn.neighbors import KNeighborsClassifier
-from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
 from xgboost import XGBClassifier
 
 from apt_ids.models.base import Classifier, EstimatorClassifier
 from apt_ids.models.deep_config import DEEP_DEFAULTS, DeepConfig
 from apt_ids.models.hybrid import HybridCombo, HybridProbaAvg
+from apt_ids.models.svc import CappedSvc
 
 _DL_HINT = 'the DL baselines need PyTorch: pip install -e ".[dl]"'
 
@@ -58,6 +60,13 @@ class ModelSpec:
 def _est(build: Callable[[int, int], object]) -> Factory:
     def make(cfg: ModelConfig, seed: int) -> Classifier:
         return EstimatorClassifier(build(seed, cfg.n_jobs), cfg.forbidden_columns)
+
+    return make
+
+
+def _svc(kernel: str) -> Factory:
+    def make(cfg: ModelConfig, seed: int) -> Classifier:
+        return CappedSvc(kernel, seed, cfg.forbidden_columns)
 
     return make
 
@@ -93,7 +102,7 @@ _SPECS: tuple[ModelSpec, ...] = (
         "svm",
         "scikit-learn",
         True,
-        _est(lambda s, j: SVC(kernel="linear", probability=True, random_state=s)),
+        _svc("linear"),
     ),
     ModelSpec(
         "random_forest",
@@ -114,7 +123,7 @@ _SPECS: tuple[ModelSpec, ...] = (
         "kernel_svm",
         "scikit-learn",
         True,
-        _est(lambda s, j: SVC(kernel="rbf", probability=True, random_state=s)),
+        _svc("rbf"),
     ),
     ModelSpec(
         "adaboost", "scikit-learn", True, _est(lambda s, j: AdaBoostClassifier(random_state=s))

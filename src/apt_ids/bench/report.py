@@ -152,7 +152,10 @@ def results_lines(logs: Sequence[dict[str, Any]], dataset_slug: str, date: str) 
             fit = mean_seconds(glogs, model)
             notes = [f"fit_s={fit:.1f}" if fit is not None else "fit_s=n/a"]
             if ok < tried:
-                notes.append(f"NOT RUN in {tried - ok} of {tried}")
+                notes.append(
+                    f"converged {ok}/{tried} {unit}; NOT RUN in {tried - ok}: "
+                    + "; ".join(not_run(glogs, model))
+                )
             if model in DL_MODELS:
                 notes.append("F2: our own DL measurement, not the paper's identical rows")
             if model == "hybrid_combo":
@@ -171,8 +174,9 @@ def gap_rows(
     groups = group_logs(logs)
     rows: list[dict[str, Any]] = []
     for model in model_names([lg for g in groups.values() for lg in g]):
-        row: dict[str, Any] = {"model": model}
+        row: dict[str, Any] = {"model": model, "counts": {}}
         for g in GROUPS:
+            row["counts"][g] = n_runs(groups[g], model) if groups[g] else None
             row[g] = (
                 {m: metric_summary(groups[g], model, m) for m in METRIC_NAMES}
                 if groups[g]
@@ -187,6 +191,15 @@ def gap_rows(
 def _mean(row: dict[str, Any], group: str, metric: str) -> float | None:
     cell = row[group]
     return None if cell is None else cell[metric].mean
+
+
+def _cell(row: dict[str, Any], group: str, metric: str) -> str:
+    """``mean±std`` over the folds that produced metrics, suffixed ``(k/n)`` when some did not."""
+    c = row[group]
+    if c is None or c[metric].mean is None:
+        return "NOT RUN"
+    ok, tried = row["counts"][group]
+    return fmt(c[metric]) + ("" if ok == tried else f" ({ok}/{tried} folds)")
 
 
 def _delta(a: float | None, b: float | None) -> str:
@@ -207,8 +220,7 @@ def gap_table_markdown(rows: Sequence[dict[str, Any]]) -> str:
         paper_f1 = _mean(r, "paper", "f1")
 
         def cell(g: str, m: str, row: dict[str, Any] = r) -> str:
-            c = row[g]
-            return "NOT RUN" if c is None or c[m].mean is None else fmt(c[m])
+            return _cell(row, g, m)
 
         out.append(
             f"| {r['model']} | {cell('paper', 'f1')} | {'n/a' if rep is None else f'{rep:.4f}'} "
@@ -259,8 +271,7 @@ def brief_table_markdown(rows: Sequence[dict[str, Any]]) -> str:
     for r in rows:
 
         def cell(g: str, m: str, row: dict[str, Any] = r) -> str:
-            c = row[g]
-            return "NOT RUN" if c is None or c[m].mean is None else fmt(c[m])
+            return _cell(row, g, m)
 
         rep = r["paper_reported_f1"]
         out.append(
