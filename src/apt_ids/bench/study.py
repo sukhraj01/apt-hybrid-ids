@@ -47,7 +47,13 @@ _STUDY_KEYS = frozenset(
         "honest_seed",
         "honest_arms",
         "models",
+        "sampling",
+        "keep_source_files",
+        "keep_categories",
     }
+)
+_OPTIONAL_KEYS = frozenset(
+    {"within_column", "rounding", "n_jobs", "sampling", "keep_source_files", "keep_categories"}
 )
 
 
@@ -77,6 +83,22 @@ def _int_list(data: dict[str, Any], key: str) -> tuple[int, ...]:
     return tuple(cast(list[int], value))
 
 
+def _name_list(data: dict[str, Any], key: str) -> tuple[str, ...] | None:
+    """An optional non-empty list of distinct names; ``None`` when the key is absent."""
+    if key not in data:
+        return None
+    value = data[key]
+    ok = (
+        isinstance(value, list)
+        and value
+        and all(isinstance(v, str) and v for v in value)
+        and len(set(value)) == len(value)
+    )
+    if not ok:
+        raise ConfigError(f"{key}: must be a non-empty list of distinct names, got {value!r}")
+    return tuple(cast(list[str], value))
+
+
 def load_study_config(path: Path) -> StudyConfig:
     """Load and validate a study YAML. Raises :class:`ConfigError` naming the offending key."""
     try:
@@ -89,13 +111,18 @@ def load_study_config(path: Path) -> StudyConfig:
     unknown = sorted(set(data) - _STUDY_KEYS)
     if unknown:
         raise ConfigError(f"config: unknown key(s) {unknown}; allowed: {sorted(_STUDY_KEYS)}")
-    missing = sorted(_STUDY_KEYS - {"within_column", "rounding", "n_jobs"} - set(data))
+    missing = sorted(_STUDY_KEYS - _OPTIONAL_KEYS - set(data))
     if missing:
         raise ConfigError(f"config: missing required key(s) {missing}")
 
     dataset = parse_dataset_config(data["dataset"])
-    if dataset.sample_frac is None:
-        raise ConfigError("dataset.sample_frac: required for a study")
+    sampling = data.get("sampling", True)
+    if not isinstance(sampling, bool):
+        raise ConfigError(f"sampling: must be true or false, got {sampling!r}")
+    if sampling and dataset.sample_frac is None:
+        raise ConfigError("dataset.sample_frac: required for a study with sampling")
+    if not sampling and dataset.sample_frac is not None:
+        raise ConfigError("dataset.sample_frac: must be null when sampling is false")
     models = data["models"]
     if not (isinstance(models, list) and models and all(isinstance(m, str) for m in models)):
         raise ConfigError(f"models: must be a non-empty list of names, got {models!r}")
@@ -118,7 +145,7 @@ def load_study_config(path: Path) -> StudyConfig:
         raise ConfigError(f"within_column: must be a string or null, got {within!r}")
     pipeline = PipelineConfig(
         dataset=dataset.name,
-        sample_frac=dataset.sample_frac,
+        sample_frac=dataset.sample_frac if sampling else None,
         model_names=tuple(models),
         within_column=within,
         rounding=cast(Rounding, rounding),
@@ -127,6 +154,8 @@ def load_study_config(path: Path) -> StudyConfig:
         test_size=float(data["test_size"]),
         n_folds=int(data["n_folds"]),
         n_jobs=int(data.get("n_jobs", 1)),
+        keep_source_files=_name_list(data, "keep_source_files"),
+        keep_categories=_name_list(data, "keep_categories"),
     )
     return StudyConfig(
         dataset=dataset,
@@ -152,11 +181,12 @@ def run_study(
 ) -> list[Path]:
     """Run ``runs`` in order and write one log per run to ``out_dir``; returns the log paths."""
     env = environment_info()
+    git = git_info(repo_root)  # read once: the logs written below must not make later logs dirty
     paths: list[Path] = []
     for run in runs:
         _log.info("study run %s starting", run)
         result = run_one(study, ds, run)
-        paths.append(write_run_log(result, out_dir, env, git_info(repo_root)))
+        paths.append(write_run_log(result, out_dir, env, git))
     return paths
 
 

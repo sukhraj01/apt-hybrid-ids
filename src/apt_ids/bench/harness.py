@@ -43,13 +43,15 @@ from apt_ids.preprocess.features import (
     PearsonFilter,
     Standardizer,
 )
-from apt_ids.preprocess.rows import clean_rows
+from apt_ids.preprocess.rows import clean_rows, restrict_rows
 from apt_ids.split.splitters import honest_mode_folds, paper_mode_split
 from apt_ids.util.config import Mode
 from apt_ids.util.logging import get_logger
 from apt_ids.util.serialization import config_hash
 
 _log = get_logger(__name__)
+
+SOURCE_FILE_COLUMN = "source_file"  # the loaders' file-provenance metadata column
 
 Arm = Literal["paper", "U", "B"]
 
@@ -62,12 +64,16 @@ class PipelineConfig:
     """Every number the run orders use; hashed into the run's config hash (DEV-29).
 
     ``within_column`` is the loader's file-provenance column the sampler works within (NSL-KDD:
-    ``source_file``, DEV-16); ``None`` samples over the whole frame. ``model_names`` is the ordered
-    list of registry names to run.
+    ``source_file``, DEV-16); ``None`` samples over the whole frame. ``sample_frac`` ``None`` means
+    no sampling step at all (UNSW-NB15, DEV-30). ``keep_source_files`` / ``keep_categories``
+    restrict S0 to those ``source_file`` / category values before sampling (DEV-30); ``None`` keeps
+    everything and is left out of the hashed config (``run_config_dict``), so a config without
+    them hashes as it did before they existed. ``model_names`` is the ordered list of registry
+    names to run.
     """
 
     dataset: str
-    sample_frac: float
+    sample_frac: float | None
     model_names: tuple[str, ...]
     within_column: str | None = "source_file"
     rounding: Rounding = "half_up"
@@ -76,6 +82,12 @@ class PipelineConfig:
     test_size: float = 0.3
     n_folds: int = 5
     n_jobs: int = 1
+    keep_source_files: tuple[str, ...] | None = None
+    keep_categories: tuple[str, ...] | None = None
+
+
+# PipelineConfig fields that exist only when set; absent from the hashed config otherwise (DEV-30).
+_OPTIONAL_HASHED = ("keep_source_files", "keep_categories")
 
 
 @dataclass(frozen=True)
@@ -194,8 +206,12 @@ def run_config_dict(
     cfg: PipelineConfig, mode: Mode, arm: Arm, seed: int, model_cfg: ModelConfig
 ) -> dict[str, Any]:
     """The hashed configuration of one run (no machine-specific path)."""
+    pipeline = asdict(cfg)
+    for key in _OPTIONAL_HASHED:
+        if pipeline[key] is None:
+            del pipeline[key]
     return {
-        "pipeline": asdict(cfg),
+        "pipeline": pipeline,
         "mode": mode,
         "arm": arm,
         "seed": seed,
@@ -208,28 +224,40 @@ def _model_config(ds: LoadedDataset, cfg: PipelineConfig) -> ModelConfig:
 
 
 def prepare_s2(ds: LoadedDataset, cfg: PipelineConfig, seed: int) -> PreparedData:
-    """S0 -> sample (S1) -> stateless row filters (S2) -> one-hot: mode-free, label-free fitting.
+    """S0 -> [restrict] -> sample (S1) -> stateless row filters (S2) -> one-hot.
 
-    Implements paper Fig. 1 "Data Sampling" / "Data Cleaning" stages and the Fig. 8 one-hot
-    encoding. The one-hot vocabulary is taken from the cleaned frame (DEV-29, decision 3).
+    Mode-free, label-free fitting. Implements paper Fig. 1 "Data Sampling" / "Data Cleaning"
+    stages and the Fig. 8 one-hot encoding. The one-hot vocabulary is taken from the cleaned frame
+    (DEV-29, decision 3). A ``keep_*`` restriction adds the stage ``S0_restricted``; with
+    ``sample_frac`` ``None`` there is no sampling and ``S1`` equals its input (DEV-30).
     """
     seconds: dict[str, float] = {}
     stages = [_stage("S0", ds.frame, ds)]
+    frame = ds.frame
+    if cfg.keep_source_files is not None:
+        frame = restrict_rows(frame, SOURCE_FILE_COLUMN, cfg.keep_source_files).frame
+    if cfg.keep_categories is not None:
+        frame = restrict_rows(frame, ds.category_column, cfg.keep_categories).frame
+    if frame is not ds.frame:
+        stages.append(_stage("S0_restricted", frame, ds))
     t0 = time.perf_counter()
-    sampled = stratified_sample(
-        ds.frame,
-        ds.category_column,
-        cfg.sample_frac,
-        seed,
-        within=cfg.within_column,
-        rounding=cfg.rounding,
-    )
+    if cfg.sample_frac is None:
+        sampled_frame = frame
+    else:
+        sampled_frame = stratified_sample(
+            frame,
+            ds.category_column,
+            cfg.sample_frac,
+            seed,
+            within=cfg.within_column,
+            rounding=cfg.rounding,
+        ).frame
     seconds["sample"] = time.perf_counter() - t0
-    stages.append(_stage("S1", sampled.frame, ds))
+    stages.append(_stage("S1", sampled_frame, ds))
 
     features = ds.feature_columns()
     t0 = time.perf_counter()
-    cleaned = clean_rows(sampled.frame, features, ds.label_column)
+    cleaned = clean_rows(sampled_frame, features, ds.label_column)
     seconds["clean"] = time.perf_counter() - t0
     frame = cleaned.frame
     stages.append(_stage("S2", frame, ds))

@@ -219,3 +219,55 @@ def gap_table_markdown(rows: Sequence[dict[str, Any]]) -> str:
             f"| {cell('honest-B', 'roc_auc')} | {cell('honest-B', 'pr_auc')} |"
         )
     return "\n".join(out)
+
+
+class DirtyLogError(ValueError):
+    """A run log was made from a dirty (or unknown) git tree and may not enter ``RESULTS.md``."""
+
+
+def require_clean_logs(logs: Sequence[dict[str, Any]]) -> None:
+    """Raise :class:`DirtyLogError` unless every log has ``git.dirty`` exactly ``False``."""
+    bad = [log["run_id"] for log in logs if log.get("git", {}).get("dirty") is not False]
+    if bad:
+        raise DirtyLogError(f"run logs not made from a clean git tree: {bad}")
+
+
+def attack_share_of_test_sets(logs: Sequence[dict[str, Any]]) -> float | None:
+    """Attack share (label 1) of the test rows of ``logs``, pooled over every fold of every log."""
+    pos = tot = 0
+    for log in logs:
+        for fold in log["folds"]:
+            counts = fold["test_label_counts"]
+            pos += counts.get("1", 0)
+            tot += sum(counts.values())
+    return pos / tot if tot else None
+
+
+def wall_seconds(logs: Sequence[dict[str, Any]]) -> dict[str, float]:
+    """Total wall seconds of each log, by run id (``seconds_total``)."""
+    return {log["run_id"]: float(log["seconds_total"]) for log in logs}
+
+
+def brief_table_markdown(rows: Sequence[dict[str, Any]]) -> str:
+    """The REPORT table: paper_mode F1/roc_auc, arm U and arm B F1/roc_auc/pr_auc, paper F1."""
+    head = (
+        "| model | paper_mode F1 | paper_mode roc_auc | U F1 | U roc_auc | U pr_auc "
+        "| B F1 | B roc_auc | B pr_auc | paper_reported F1 |\n"
+        "|---|---|---|---|---|---|---|---|---|---|"
+    )
+    out = [head]
+    for r in rows:
+
+        def cell(g: str, m: str, row: dict[str, Any] = r) -> str:
+            c = row[g]
+            return "NOT RUN" if c is None or c[m].mean is None else fmt(c[m])
+
+        rep = r["paper_reported_f1"]
+        out.append(
+            f"| {r['model']} | {cell('paper', 'f1')} | {cell('paper', 'roc_auc')} "
+            f"| {cell('honest-U', 'f1')} | {cell('honest-U', 'roc_auc')} "
+            f"| {cell('honest-U', 'pr_auc')} | {cell('honest-B', 'f1')} "
+            f"| {cell('honest-B', 'roc_auc')} | {cell('honest-B', 'pr_auc')} "
+            f"| {'n/a' if rep is None else f'{rep:.4f}'} |"
+        )
+    return "\n".join(out)

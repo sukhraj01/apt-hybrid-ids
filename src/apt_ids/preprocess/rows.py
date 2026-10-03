@@ -70,6 +70,24 @@ def _require_columns(frame: pd.DataFrame, columns: Sequence[str], who: str) -> N
         raise KeyError(f"{who}: columns not in frame: {missing}")
 
 
+def restrict_rows(frame: pd.DataFrame, column: str, keep: Sequence[str]) -> CleanResult:
+    """Keep only the rows whose ``column`` value is in ``keep`` (a fixed, data-independent rule).
+
+    Used to select a source file or the classes a paper table lists (DEV-30); it learns nothing
+    from the data. Row order and index labels are preserved. A name in ``keep`` that never occurs
+    is an error, so a misspelt class cannot silently shrink the frame to nothing.
+    """
+    _require_columns(frame, [column], "restrict_rows")
+    values = frame[column].astype(str)
+    absent = sorted(set(keep) - set(values.unique()))
+    if absent:
+        raise ValueError(f"restrict_rows: {column!r} has no row equal to {absent}")
+    out = frame.loc[values.isin(list(keep)).to_numpy()]
+    report = FilterReport(f"restrict:{column}", len(frame), len(frame) - len(out))
+    _log.info("restrict_rows(%s): dropped %d of %d rows", column, report.rows_dropped, len(frame))
+    return CleanResult(out, (report,))
+
+
 def drop_nonfinite(frame: pd.DataFrame, feature_columns: Sequence[str]) -> CleanResult:
     """Drop every row with NaN or +-inf in a numeric feature column.
 
