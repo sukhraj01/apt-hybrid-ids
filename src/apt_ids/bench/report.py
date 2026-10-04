@@ -282,3 +282,25 @@ def brief_table_markdown(rows: Sequence[dict[str, Any]]) -> str:
             f"| {'n/a' if rep is None else f'{rep:.4f}'} |"
         )
     return "\n".join(out)
+
+
+def mi_top(log: dict[str, Any], k: int = 10, fold: int = 0) -> list[tuple[int, str, float]]:
+    """(rank, column, MI score) of the ``k`` best-ranked columns of one fold of one run log.
+
+    The ranking is over the columns the Pearson filter kept (DEV-31); empty for a log that has
+    no ``mi_ranking`` (a log written before it was recorded).
+    """
+    ranking = log["folds"][fold]["features"].get("mi_ranking", [])
+    return [(i + 1, name, float(score)) for i, (name, score) in enumerate(ranking[:k])]
+
+
+def mi_rank_of(log: dict[str, Any], column: str, fold: int = 0) -> tuple[int, int] | None:
+    """(1-based MI rank of ``column``, number of ranked columns) in one fold; ``None`` if absent."""
+    names = [n for n, _ in log["folds"][fold]["features"].get("mi_ranking", [])]
+    return (names.index(column) + 1, len(names)) if column in names else None
+
+
+def surviving_columns(log: dict[str, Any], prefix: str, fold: int = 0) -> list[str]:
+    """Ranked (Pearson-kept) columns of one fold whose name starts with ``prefix``."""
+    names = [n for n, _ in log["folds"][fold]["features"].get("mi_ranking", [])]
+    return [n for n in names if n.startswith(prefix)]

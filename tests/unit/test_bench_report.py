@@ -14,8 +14,11 @@ from apt_ids.bench.report import (
     gap_table_markdown,
     group_logs,
     load_logs,
+    mi_rank_of,
+    mi_top,
     paper_reported,
     results_lines,
+    surviving_columns,
 )
 from apt_ids.bench.runlog import write_run_log
 
@@ -87,3 +90,23 @@ def test_a_model_not_run_in_some_folds_shows_its_converged_fold_count(
     row = next(r for r in gap_rows(patched, {}) if r["model"] == "decision_tree")  # type: ignore[arg-type]
     table = gap_table_markdown([row])
     assert "(2/3 folds)" in table
+
+
+def test_mi_top_reads_the_ranking_best_first_from_the_run_log(
+    logs: list[dict[str, object]],
+) -> None:
+    log = group_logs(logs)["paper"][0]  # type: ignore[arg-type]
+    top = mi_top(log, 3)  # type: ignore[arg-type]
+    assert [r for r, _, _ in top] == [1, 2, 3]
+    scores = [v for _, _, v in top]
+    assert scores == sorted(scores, reverse=True)
+    names = [n for n, _ in log["folds"][0]["features"]["mi_ranking"]]  # type: ignore[index]
+    assert [n for _, n, _ in top] == names[:3]
+    assert mi_rank_of(log, names[1]) == (2, len(names))  # type: ignore[arg-type]
+    assert mi_rank_of(log, "no_such_column") is None  # type: ignore[arg-type]
+    assert surviving_columns(log, "f") == [n for n in names if n.startswith("f")]  # type: ignore[arg-type]
+
+
+def test_a_log_without_a_ranking_gives_an_empty_top_list() -> None:
+    old = {"folds": [{"features": {"n_input": 3, "pearson_dropped": [], "selected": []}}]}
+    assert mi_top(old) == [] and mi_rank_of(old, "x") is None and surviving_columns(old, "x") == []

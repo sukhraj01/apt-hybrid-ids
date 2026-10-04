@@ -21,9 +21,12 @@ from apt_ids.bench.report import (
     gap_table_markdown,
     group_logs,
     load_logs,
+    mi_rank_of,
+    mi_top,
     paper_reported,
     require_clean_logs,
     results_lines,
+    surviving_columns,
     wall_seconds,
 )
 from apt_ids.util.logging import configure_logging, get_logger
@@ -71,6 +74,15 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.write(
             f"test attack share {group}: {'n/a' if prev is None else f'{prev:.4f}'}; "
             f"wall seconds {wall_seconds(glogs)}\n"
+        )
+    for log in group_logs(logs)["paper"]:
+        top = ", ".join(f"{r}. {n} ({v:.4f})" for r, n, v in mi_top(log, 10))
+        rank = mi_rank_of(log, "Destination Port")
+        sys.stdout.write(
+            f"paper_mode seed {log['seed']} MI top-10 (train, after Pearson): {top or 'n/a'}; "
+            f"Destination Port rank {'n/a' if rank is None else f'{rank[0]} of {rank[1]}'}; "
+            f"Pearson dropped {log['folds'][0]['features']['pearson_dropped']}; "
+            f"Fwd Header Length kept {surviving_columns(log, 'Fwd Header Length')}\n"
         )
     if args.append_results:
         with open(args.results, "a", encoding="utf-8") as fh:
