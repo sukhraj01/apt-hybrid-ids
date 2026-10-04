@@ -7,11 +7,12 @@ from dataclasses import replace
 from pathlib import Path
 
 from apt_ids.bench.study import StudyConfig
-from apt_ids.data import nsl_kdd, unsw_nb15
+from apt_ids.data import cic_ids2017, nsl_kdd, unsw_nb15
 from apt_ids.data.contract import LoadedDataset
 from apt_ids.util.config import ConfigError, DatasetConfig
 
 LOADERS: dict[str, Callable[[DatasetConfig, int], LoadedDataset]] = {
+    "cic_ids2017": cic_ids2017.load,
     "nsl_kdd": nsl_kdd.load,
     "unsw_nb15": unsw_nb15.load,
 }

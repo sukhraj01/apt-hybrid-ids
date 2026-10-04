@@ -32,6 +32,10 @@ ROOT = Path(__file__).resolve().parent.parent
 _log = get_logger("report_study")
 # dataset name -> (RESULTS.md slug, header of the appended block)
 DATASETS = {
+    "cic_ids2017": (
+        "cic-ids2017",
+        "\n## Measured — CIC-IDS2017 (Destination Port still a feature), M5c, DEV-31\n",
+    ),
     "unsw_nb15": (
         "unsw-nb15",
         "\n## Measured — UNSW-NB15 (partition C2, Table 6 NOT reproduced), M5b, DEV-30\n",

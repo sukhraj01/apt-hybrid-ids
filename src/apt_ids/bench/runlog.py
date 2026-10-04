@@ -71,6 +71,7 @@ def _fold_dict(f: FoldResult) -> dict[str, Any]:
             "n_input": f.features.n_input,
             "pearson_dropped": list(f.features.pearson_dropped),
             "selected": list(f.features.selected),
+            "mi_ranking": [[name, score] for name, score in f.features.mi_ranking],
         },
         "step_seconds": f.step_seconds,
         "models": [_outcome_dict(o) for o in f.models],

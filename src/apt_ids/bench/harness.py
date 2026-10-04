@@ -102,11 +102,16 @@ class StageCount:
 
 @dataclass(frozen=True)
 class FeatureReport:
-    """What the fitted feature steps learned on the train rows of one fold."""
+    """What the fitted feature steps learned on the train rows of one fold.
+
+    ``mi_ranking`` is every Pearson-kept column with its mutual-information score, best first
+    (DEV-31); empty only for a report built without one.
+    """
 
     n_input: int
     pearson_dropped: tuple[str, ...]
     selected: tuple[str, ...]
+    mi_ranking: tuple[tuple[str, float], ...] = ()
 
 
 @dataclass(frozen=True)
@@ -303,7 +308,9 @@ def _fit_features_and_score(
     x_tr, x_te = scaler.transform(xb_train), scaler.transform(xb_test)
     seconds["scale"] = time.perf_counter() - t0
 
-    report = FeatureReport(n_input, pearson.drop_columns_, mi.selected_columns_)
+    assert mi.scores_ is not None  # fitted above
+    ranking = tuple((name, float(mi.scores_[name])) for name in mi.ranking_)
+    report = FeatureReport(n_input, pearson.drop_columns_, mi.selected_columns_, ranking)
     outcomes: list[ModelOutcome] = []
     for name in cfg.model_names:
         outcomes.append(_run_model(name, model_cfg, seed, x_tr, y_train, x_te, y_test))

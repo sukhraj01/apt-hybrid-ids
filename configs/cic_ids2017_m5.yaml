@@ -1,0 +1,37 @@
+# M5c CIC-IDS2017 end-to-end run: the frozen pipeline spec (docs/DEVIATIONS.md DEV-31).
+# Committed BEFORE any real-data number exists. Every key is read by apt_ids.bench.study; an
+# unknown key is an error. No tuning, no extra seeds, no extra arms (DEV-29 decision 8, DEV-31).
+# Destination Port (CIC-IDS2017's name for the brief's "Dst Port") stays a FEATURE (DEV-08).
+dataset:
+  name: cic_ids2017
+  raw_dir: data/raw/cic_ids2017
+  sample_frac: 0.02         # DEV-16 / DEV-21: Table 4 = per-file round_half_up(0.02 n), exact
+
+within_column: source_file  # sample within each of the eight day files
+rounding: half_up
+# No one-hot key: the 78-feature MachineLearningCVE S0 has NO Protocol column and no non-numeric
+# feature, so the paper's Fig. 8 Protocol one-hot has nothing to encode (DEV-31 item 3).
+corr_threshold: 0.90        # paper §3.2 Pearson filter
+mi_k: 30                    # paper §3.2 mutual-information top 30 (DEV-04)
+test_size: 0.3              # paper_mode split (DEV-24)
+n_folds: 5                  # honest_mode folds (DEV-25)
+n_jobs: 1
+paper_seeds: [0, 1, 2]
+honest_seed: 0
+honest_arms: [U, B]         # U = no balancing, B = SMOTETomek on the train fold only
+models:
+  - knn
+  - decision_tree
+  - svm
+  - random_forest
+  - xgboost
+  - gradient_boosting
+  - kernel_svm
+  - adaboost
+  - naive_bayes
+  - logistic_regression
+  - hybrid_combo
+  - cnn
+  - ann
+  - mlp
+  - hybrid_proba_avg
