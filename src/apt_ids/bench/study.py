@@ -50,10 +50,19 @@ _STUDY_KEYS = frozenset(
         "sampling",
         "keep_source_files",
         "keep_categories",
+        "one_hot_columns",
     }
 )
 _OPTIONAL_KEYS = frozenset(
-    {"within_column", "rounding", "n_jobs", "sampling", "keep_source_files", "keep_categories"}
+    {
+        "within_column",
+        "rounding",
+        "n_jobs",
+        "sampling",
+        "keep_source_files",
+        "keep_categories",
+        "one_hot_columns",
+    }
 )
 
 
@@ -72,6 +81,20 @@ class StudyConfig:
         return (
             *(f"paper-s{s}" for s in self.paper_seeds),
             *(f"honest-{a}-s{self.honest_seed}" for a in self.honest_arms),
+        )
+
+    def seeds_of(self, runs: tuple[str, ...]) -> tuple[int, ...]:
+        """The distinct seeds the named runs use (a streamed dataset samples only these)."""
+        unknown = [r for r in runs if r not in self.run_ids()]
+        if unknown:
+            raise KeyError(f"unknown run(s) {unknown}; this study has {list(self.run_ids())}")
+        return tuple(
+            sorted(
+                {
+                    int(r.removeprefix("paper-s")) if r.startswith("paper-s") else self.honest_seed
+                    for r in runs
+                }
+            )
         )
 
 
@@ -156,6 +179,7 @@ def load_study_config(path: Path) -> StudyConfig:
         n_jobs=int(data.get("n_jobs", 1)),
         keep_source_files=_name_list(data, "keep_source_files"),
         keep_categories=_name_list(data, "keep_categories"),
+        one_hot_columns=_name_list(data, "one_hot_columns"),
     )
     return StudyConfig(
         dataset=dataset,

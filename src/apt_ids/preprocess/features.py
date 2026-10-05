@@ -50,6 +50,7 @@ class OneHotEncoder:
     def __init__(self, columns: Sequence[str]) -> None:
         self.columns = tuple(columns)
         self.categories_: dict[str, list[object]] = {}
+        self.encoded_names_: dict[str, tuple[str, ...]] = {}
         self.skipped_columns_: tuple[str, ...] = ()
         self._fitted = False
 
@@ -57,6 +58,10 @@ class OneHotEncoder:
         present = [c for c in self.columns if c in x.columns]
         self.skipped_columns_ = tuple(c for c in self.columns if c not in x.columns)
         self.categories_ = {c: sorted(x[c].dropna().unique().tolist()) for c in present}
+        self.encoded_names_ = {
+            c: tuple(f"{c}_{_category_label(cat)}" for cat in cats)
+            for c, cats in self.categories_.items()
+        }
         self._fitted = True
         return self
 

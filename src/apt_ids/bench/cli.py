@@ -11,9 +11,16 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from apt_ids.bench.guard import DirtyTreeError, require_clean_tree
+from apt_ids.bench.guard import (
+    DEFAULT_MIN_FREE_GIB,
+    DirtyTreeError,
+    DiskSpaceError,
+    check_free_space,
+    require_clean_tree,
+)
+from apt_ids.bench.harness import prepare_s2
 from apt_ids.bench.loaders import load_study_dataset
-from apt_ids.bench.study import load_study_config, run_study, stage_counts
+from apt_ids.bench.study import load_study_config, run_study
 from apt_ids.util.logging import configure_logging, get_logger
 
 _log = get_logger("run_study")
@@ -30,6 +37,12 @@ def main(argv: list[str] | None, *, root: Path, default_config: Path, descriptio
     parser.add_argument("--runs", default=None, help="comma-separated run ids (default: all)")
     parser.add_argument("--stages-only", action="store_true", help="S0-S2 counts only")
     parser.add_argument(
+        "--min-free-gib",
+        type=float,
+        default=DEFAULT_MIN_FREE_GIB,
+        help="refuse a model run when the --out-dir volume has less free space (GiB)",
+    )
+    parser.add_argument(
         "--allow-dirty",
         action="store_true",
         help="plumbing checks only: run on a dirty git tree (never recorded in RESULTS.md)",
@@ -41,21 +54,30 @@ def main(argv: list[str] | None, *, root: Path, default_config: Path, descriptio
     if not args.stages_only:
         try:
             require_clean_tree(root, args.allow_dirty)
+            check_free_space(args.out_dir, args.min_free_gib)
         except DirtyTreeError as exc:
             _log.error("%s", exc)
             return 2
+        except DiskSpaceError as exc:
+            _log.error("%s", exc)
+            return 3
+    else:
+        check_free_space(args.out_dir, args.min_free_gib, enforce=False)
+    runs = tuple(args.runs.split(",")) if args.runs else study.run_ids()
     raw_dir = args.data_dir or (root / study.dataset.raw_dir)
-    ds = load_study_dataset(study, raw_dir)
 
     if args.stages_only:
+        ds = load_study_dataset(study, raw_dir, study.paper_seeds)
         for seed in study.paper_seeds:
-            for stage in stage_counts(study, ds, seed):
+            prep = prepare_s2(ds, study.pipeline, seed)
+            for stage in prep.stages:
                 _log.info(
                     "seed %d %s n=%d label=%s", seed, stage.stage, stage.n, stage.label_counts
                 )
+            _log.info("seed %d one-hot: %s", seed, prep.one_hot or "none")
         return 0
 
-    runs = tuple(args.runs.split(",")) if args.runs else study.run_ids()
+    ds = load_study_dataset(study, raw_dir, study.seeds_of(runs))
     for path in run_study(study, ds, runs, args.out_dir, root):
         _log.info("log: %s", path)
     return 0

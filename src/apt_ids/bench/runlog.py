@@ -96,6 +96,7 @@ def run_log_payload(
         model: {metric: s.as_dict() for metric, s in metrics.items()}
         for model, metrics in result.summary().items()
     }
+    one_hot = {col: list(names) for col, names in result.one_hot.items()}
     return {
         "schema_version": SCHEMA_VERSION,
         "run_id": run_id(result),
@@ -113,6 +114,7 @@ def run_log_payload(
         "not_run": result.not_run(),
         "folds": [_fold_dict(f) for f in result.folds],
         "summary": summary,
+        **({"one_hot": one_hot} if one_hot else {}),
     }
 
 

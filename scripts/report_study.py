@@ -32,9 +32,15 @@ from apt_ids.bench.report import (
 from apt_ids.util.logging import configure_logging, get_logger
 
 ROOT = Path(__file__).resolve().parent.parent
+# the dataset's name for the destination-port feature (DEV-08): reported descriptively
+PORT_COLUMN = {"cse_cic_ids2018": "Dst Port"}
 _log = get_logger("report_study")
 # dataset name -> (RESULTS.md slug, header of the appended block)
 DATASETS = {
+    "cse_cic_ids2018": (
+        "cse-cic-ids2018",
+        "\n## Measured — CSE-CIC-IDS2018 (Dst Port still in, Protocol one-hot), M5d, DEV-32\n",
+    ),
     "cic_ids2017": (
         "cic-ids2017",
         "\n## Measured — CIC-IDS2017 (Destination Port still a feature), M5c, DEV-31\n",
@@ -77,12 +83,19 @@ def main(argv: list[str] | None = None) -> int:
         )
     for log in group_logs(logs)["paper"]:
         top = ", ".join(f"{r}. {n} ({v:.4f})" for r, n, v in mi_top(log, 10))
-        rank = mi_rank_of(log, "Destination Port")
+        port = PORT_COLUMN.get(args.dataset, "Destination Port")
+        rank = mi_rank_of(log, port)
         sys.stdout.write(
             f"paper_mode seed {log['seed']} MI top-10 (train, after Pearson): {top or 'n/a'}; "
-            f"Destination Port rank {'n/a' if rank is None else f'{rank[0]} of {rank[1]}'}; "
-            f"Pearson dropped {log['folds'][0]['features']['pearson_dropped']}; "
-            f"Fwd Header Length kept {surviving_columns(log, 'Fwd Header Length')}\n"
+            f"{port} rank {'n/a' if rank is None else f'{rank[0]} of {rank[1]}'}; "
+            f"Pearson dropped {log['folds'][0]['features']['pearson_dropped']}"
+            + (
+                f"; Fwd Header Length kept {surviving_columns(log, 'Fwd Header Length')}"
+                if args.dataset == "cic_ids2017"
+                else ""
+            )
+            + (f"; one-hot {log['one_hot']}" if "one_hot" in log else "")
+            + "\n"
         )
     if args.append_results:
         with open(args.results, "a", encoding="utf-8") as fh:

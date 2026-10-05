@@ -27,6 +27,7 @@ from typing import Any, Literal
 import pandas as pd
 
 from apt_ids.balance.smote_tomek import BalanceReport, smote_tomek
+from apt_ids.bench.streaming import PresampledDataset
 from apt_ids.data.contract import LoadedDataset
 from apt_ids.data.sampling import Rounding, stratified_sample
 from apt_ids.eval.metrics import (
@@ -45,7 +46,7 @@ from apt_ids.preprocess.features import (
 )
 from apt_ids.preprocess.rows import clean_rows, restrict_rows
 from apt_ids.split.splitters import honest_mode_folds, paper_mode_split
-from apt_ids.util.config import Mode
+from apt_ids.util.config import ConfigError, Mode
 from apt_ids.util.logging import get_logger
 from apt_ids.util.serialization import config_hash
 
@@ -68,8 +69,10 @@ class PipelineConfig:
     no sampling step at all (UNSW-NB15, DEV-30). ``keep_source_files`` / ``keep_categories``
     restrict S0 to those ``source_file`` / category values before sampling (DEV-30); ``None`` keeps
     everything and is left out of the hashed config (``run_config_dict``), so a config without
-    them hashes as it did before they existed. ``model_names`` is the ordered list of registry
-    names to run.
+    them hashes as it did before they existed. ``one_hot_columns`` names feature columns that are
+    one-hot encoded although numeric (CSE-CIC-IDS2018's ``Protocol``, DEV-32); each must be a
+    feature column of the dataset, and ``None`` is likewise left out of the hash.
+    ``model_names`` is the ordered list of registry names to run.
     """
 
     dataset: str
@@ -84,10 +87,11 @@ class PipelineConfig:
     n_jobs: int = 1
     keep_source_files: tuple[str, ...] | None = None
     keep_categories: tuple[str, ...] | None = None
+    one_hot_columns: tuple[str, ...] | None = None
 
 
 # PipelineConfig fields that exist only when set; absent from the hashed config otherwise (DEV-30).
-_OPTIONAL_HASHED = ("keep_source_files", "keep_categories")
+_OPTIONAL_HASHED = ("keep_source_files", "keep_categories", "one_hot_columns")
 
 
 @dataclass(frozen=True)
@@ -154,6 +158,7 @@ class RunResult:
     folds: tuple[FoldResult, ...]
     seconds: float
     step_seconds: dict[str, float] = field(default_factory=dict)
+    one_hot: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
     def summary(self) -> dict[str, dict[str, MetricSummary]]:
         """Per model, mean/std of every metric over this run's folds (one fold: std is ``None``)."""
@@ -181,6 +186,7 @@ class PreparedData:
     y: pd.Series
     stages: tuple[StageCount, ...]
     step_seconds: dict[str, float]
+    one_hot: dict[str, tuple[str, ...]] = field(default_factory=dict)
 
 
 # ----------------------------------------------------------------------------------- helpers
@@ -234,46 +240,63 @@ def prepare_s2(ds: LoadedDataset, cfg: PipelineConfig, seed: int) -> PreparedDat
     Mode-free, label-free fitting. Implements paper Fig. 1 "Data Sampling" / "Data Cleaning"
     stages and the Fig. 8 one-hot encoding. The one-hot vocabulary is taken from the cleaned frame
     (DEV-29, decision 3). A ``keep_*`` restriction adds the stage ``S0_restricted``; with
-    ``sample_frac`` ``None`` there is no sampling and ``S1`` equals its input (DEV-30).
+    ``sample_frac`` ``None`` there is no sampling and ``S1`` equals its input (DEV-30). A
+    :class:`PresampledDataset` (CSE-CIC-IDS2018, DEV-32) brings S1 for this seed already drawn by
+    the streaming sampler and its S0 counts from the stream; nothing before S1 is recomputed.
+    Numeric columns named in ``cfg.one_hot_columns`` are encoded too and must be feature columns.
     """
     seconds: dict[str, float] = {}
-    stages = [_stage("S0", ds.frame, ds)]
-    frame = ds.frame
-    if cfg.keep_source_files is not None:
-        frame = restrict_rows(frame, SOURCE_FILE_COLUMN, cfg.keep_source_files).frame
-    if cfg.keep_categories is not None:
-        frame = restrict_rows(frame, ds.category_column, cfg.keep_categories).frame
-    if frame is not ds.frame:
-        stages.append(_stage("S0_restricted", frame, ds))
-    t0 = time.perf_counter()
-    if cfg.sample_frac is None:
-        sampled_frame = frame
-    else:
-        sampled_frame = stratified_sample(
-            frame,
-            ds.category_column,
-            cfg.sample_frac,
-            seed,
-            within=cfg.within_column,
-            rounding=cfg.rounding,
-        ).frame
-    seconds["sample"] = time.perf_counter() - t0
-    stages.append(_stage("S1", sampled_frame, ds))
-
     features = ds.feature_columns()
+    named = cfg.one_hot_columns or ()
+    absent = [c for c in named if c not in features]
+    if absent:
+        raise ConfigError(f"one_hot_columns: {absent} are not feature columns of {cfg.dataset!r}")
+    if isinstance(ds, PresampledDataset):
+        if cfg.keep_source_files is not None or cfg.keep_categories is not None:
+            raise ConfigError("a presampled (streamed) dataset cannot be restricted by keep_*")
+        if cfg.sample_frac is None:
+            raise ConfigError("a presampled (streamed) dataset needs sample_frac")
+        ds.require_sampling(cfg.sample_frac, cfg.within_column, cfg.rounding)
+        stages = [StageCount("S0", ds.s0_rows, ds.s0_label_counts, ds.s0_category_counts)]
+        frame = ds.s1_for(seed)
+        seconds["sample"] = ds.sample_seconds
+    else:
+        stages = [_stage("S0", ds.frame, ds)]
+        frame = ds.frame
+        if cfg.keep_source_files is not None:
+            frame = restrict_rows(frame, SOURCE_FILE_COLUMN, cfg.keep_source_files).frame
+        if cfg.keep_categories is not None:
+            frame = restrict_rows(frame, ds.category_column, cfg.keep_categories).frame
+        if frame is not ds.frame:
+            stages.append(_stage("S0_restricted", frame, ds))
+        t0 = time.perf_counter()
+        if cfg.sample_frac is not None:
+            frame = stratified_sample(
+                frame,
+                ds.category_column,
+                cfg.sample_frac,
+                seed,
+                within=cfg.within_column,
+                rounding=cfg.rounding,
+            ).frame
+        seconds["sample"] = time.perf_counter() - t0
+    stages.append(_stage("S1", frame, ds))
+
     t0 = time.perf_counter()
-    cleaned = clean_rows(sampled_frame, features, ds.label_column)
+    cleaned = clean_rows(frame, features, ds.label_column)
     seconds["clean"] = time.perf_counter() - t0
     frame = cleaned.frame
     stages.append(_stage("S2", frame, ds))
 
-    categorical = [c for c in features if not pd.api.types.is_numeric_dtype(frame[c])]
+    categorical = [c for c in features if c in named or not pd.api.types.is_numeric_dtype(frame[c])]
     t0 = time.perf_counter()
-    encoded = OneHotEncoder(categorical).fit(frame[features]).transform(frame[features])
+    encoder = OneHotEncoder(categorical).fit(frame[features])
+    encoded = encoder.transform(frame[features])
     seconds["one_hot"] = time.perf_counter() - t0
     x = encoded.astype("float64")
     y = frame[ds.label_column].astype("int64")
-    return PreparedData(x, y, tuple(stages), seconds)
+    one_hot = {c: tuple(names) for c, names in encoder.encoded_names_.items() if c in named}
+    return PreparedData(x, y, tuple(stages), seconds, one_hot)
 
 
 def _fit_features_and_score(
@@ -419,6 +442,7 @@ def run_paper_mode(ds: LoadedDataset, cfg: PipelineConfig, seed: int) -> RunResu
         (fold,),
         time.perf_counter() - t_start,
         seconds,
+        prep.one_hot,
     )
 
 
@@ -463,6 +487,7 @@ def run_honest_mode(
         tuple(folds),
         time.perf_counter() - t_start,
         seconds,
+        prep.one_hot,
     )
 
 
