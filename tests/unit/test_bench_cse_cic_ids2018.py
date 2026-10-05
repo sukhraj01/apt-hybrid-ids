@@ -456,3 +456,37 @@ def test_stages_only_logs_the_free_space_but_is_never_refused(
     assert code == 0
     assert "free space on the output volume" in caplog.text
     assert "one-hot: {'Protocol': ('Protocol_0', 'Protocol_6', 'Protocol_17')}" in caplog.text
+
+
+def test_the_run_script_documents_the_frozen_spec() -> None:
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "run_cse_cic_ids2018", REPO / "scripts" / "run_cse_cic_ids2018.py"
+    )
+    assert spec is not None and spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    doc = module.__doc__ or ""
+    for fragment in (
+        "PRE-REGISTERED",
+        "DEV-32",
+        "STREAMED",
+        "f = 0.002",
+        "SAMPLE THEN",
+        "CLEAN",
+        "Protocol",
+        "one_hot_columns",
+        "FULL data",
+        "TRAIN split only",
+        "TRAIN fold only",
+        "Timestamp",
+        "10^8 libsvm",
+        "RUN GUARD",
+        "DISK GUARD",
+        "--min-free-gib",
+        "max_memory_gib",
+        "No tuning",
+    ):
+        assert fragment in doc, fragment
+    assert module.ROOT == REPO
