@@ -81,6 +81,10 @@ class ScalarDiff:
         return abs(self.new - self.old)
 
 
+def _is_count(d: ScalarDiff) -> bool:
+    return d.name.startswith("confusion.")
+
+
 @dataclass(frozen=True)
 class Comparison:
     """New curve log versus its earlier ``run_*`` log (same config hash, same seed, fold 0)."""
@@ -95,7 +99,14 @@ class Comparison:
 
     @property
     def max_abs(self) -> float:
-        vals = [d.abs_diff for d in self.diffs if d.abs_diff is not None]
+        """Largest absolute difference of a metric (the ten of ``METRIC_NAMES``, not a count)."""
+        vals = [d.abs_diff for d in self.diffs if d.abs_diff is not None and not _is_count(d)]
+        return max(vals, default=0.0)
+
+    @property
+    def max_count_diff(self) -> float:
+        """Largest absolute difference of a confusion count (reported; not gated cross-platform)."""
+        vals = [d.abs_diff for d in self.diffs if d.abs_diff is not None and _is_count(d)]
         return max(vals, default=0.0)
 
     @property
@@ -104,8 +115,13 @@ class Comparison:
         out = []
         for d in self.diffs:
             a = d.abs_diff
-            if a is None or (a > 0.0 if self.exact_required else a > CROSS_PLATFORM_CEILING):
+            if a is None:
                 out.append(d)
+            elif self.exact_required:
+                if a > 0.0:
+                    out.append(d)
+            elif not _is_count(d) and a > CROSS_PLATFORM_CEILING:
+                out.append(d)  # DEV-34 Am. 2: the ceiling is for the ten metrics, not for counts
         return tuple(out)
 
     @property
@@ -177,7 +193,7 @@ def compare_logs(
 def summary_row(dataset: str, cmp: Comparison) -> dict[str, object]:
     """One CSV row of the gate: counts, worst difference (and where) and the verdict."""
     worst = max(
-        (d for d in cmp.diffs if d.abs_diff is not None),
+        (d for d in cmp.diffs if d.abs_diff is not None and not _is_count(d)),
         key=lambda d: d.abs_diff or 0.0,
         default=None,
     )
@@ -190,6 +206,7 @@ def summary_row(dataset: str, cmp: Comparison) -> dict[str, object]:
         "n_compared": len(cmp.diffs),
         "n_nonzero": sum(1 for d in cmp.diffs if d.abs_diff != 0.0),
         "max_abs_diff": cmp.max_abs,
+        "max_count_diff": cmp.max_count_diff,
         "worst": "" if worst is None else f"{worst.model}.{worst.name}",
         "row_diff": cmp.row_diff,
         **{f"same_{k}": v for k, v in cmp.structure.items()},

@@ -467,7 +467,11 @@ def build_dataset_tables(logs_dir: Path, results_md: Path, dataset: str) -> Data
                         None,
                         0,
                         0,
-                        _markers(dataset, "paper_reported", ours, metric),
+                        tuple(
+                            m
+                            for m in _markers(dataset, "paper_reported", ours, metric)
+                            if m != "F1"
+                        ),
                         (),
                     )
                 )
@@ -869,7 +873,7 @@ def render_table_11(cells: Sequence[TableCell]) -> tuple[str, str, list[dict[str
         "Percent. Only the paper's own row is reproduced; the nine third-party rows of "
         "Table 11 are "
         "not "
-        "copied and not re-measured (different datasets subsets, binary vs multiclass: "
+        "copied and not re-measured (different dataset subsets, binary vs multiclass: "
         "`docs/PAPER_NOTES.md` section 5.2). Measured rows are mean ± sample std over seeds 0-2 "
         "(paper_mode) or the 5 folds of seed 0 (honest_mode); test prevalence differs by panel "
         "[DEV-24/F5], see Tables 7-10.",

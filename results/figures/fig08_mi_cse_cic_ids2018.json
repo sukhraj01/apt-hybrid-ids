@@ -1,0 +1,58 @@
+{
+ "data": {
+  "n_seeds": {
+   "Bwd Pkt Len Max": 3,
+   "Bwd Pkt Len Mean": 3,
+   "Bwd Pkts/s": 3,
+   "Dst Port": 3,
+   "Flow Byts/s": 3,
+   "Flow Duration": 3,
+   "Flow IAT Max": 2,
+   "Flow IAT Mean": 3,
+   "Flow Pkts/s": 3,
+   "Fwd Pkt Len Max": 3,
+   "Fwd Pkt Len Mean": 3,
+   "Init Bwd Win Byts": 3,
+   "Init Fwd Win Byts": 3,
+   "Tot Bwd Pkts": 3,
+   "Tot Fwd Pkts": 3
+  },
+  "top15_mean_mi": {
+   "Bwd Pkt Len Max": 0.34470869186792363,
+   "Bwd Pkt Len Mean": 0.3345804147808324,
+   "Bwd Pkts/s": 0.2505424880993142,
+   "Dst Port": 0.4380684715426122,
+   "Flow Byts/s": 0.21102820795430874,
+   "Flow Duration": 0.2827897159990018,
+   "Flow IAT Max": 0.29900748821122247,
+   "Flow IAT Mean": 0.2589030654553082,
+   "Flow Pkts/s": 0.2603603799235785,
+   "Fwd Pkt Len Max": 0.3793382681753165,
+   "Fwd Pkt Len Mean": 0.3550352797317658,
+   "Init Bwd Win Byts": 0.21839686298174735,
+   "Init Fwd Win Byts": 0.4033565048224777,
+   "Tot Bwd Pkts": 0.2886894784885537,
+   "Tot Fwd Pkts": 0.24468728783916135
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode (MI fitted on the train split)",
+ "name": "fig08_mi_cse_cic_ids2018",
+ "paper_figure": "Fig. 8",
+ "seeds": "seeds 0,1,2 (bar: mean, line: min-max)",
+ "sources": [
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed0_2753920f4b751718",
+   "sha256": "dbc37122aa0fab20a37ec1993da4de23a5378047576e1547525131a2f088d9bf"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed1_65a25e46ab386182",
+   "sha256": "35bcc57cceeafbcc88c234172bb5a2c9a526b6684ba8a75fce578c21d7eb1129"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed2_968ba94ef49ff1eb",
+   "sha256": "c6a7b7eeac7c2115e98cd3240c2721c9b8c52ef2a6da968baea3092d0104456b"
+  }
+ ],
+ "title": "CSE-CIC-IDS2018: mutual information with the label, top 15 features"
+}

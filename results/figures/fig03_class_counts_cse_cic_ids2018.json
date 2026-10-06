@@ -1,0 +1,50 @@
+{
+ "data": {
+  "S1": {
+   "Benign": 26969,
+   "Bot": 572,
+   "Brute Force-Web": 1,
+   "Brute Force-XSS": 0,
+   "DDOS attack-HOIC": 1372,
+   "DDoS attacks-LOIC-HTTP": 1152,
+   "DoS attacks-GoldenEye": 83,
+   "DoS attacks-Hulk": 924,
+   "DoS attacks-LOIC-UDP": 3,
+   "DoS attacks-SlowHTTPTest": 280,
+   "DoS attacks-Slowloris": 22,
+   "FTP-BruteForce": 387,
+   "Infilteration": 324,
+   "SQL Injection": 0,
+   "SSH-Bruteforce": 375
+  },
+  "S2": {
+   "Benign": 26169,
+   "Bot": 454,
+   "Brute Force-Web": 1,
+   "Brute Force-XSS": 0,
+   "DDOS attack-HOIC": 1324,
+   "DDoS attacks-LOIC-HTTP": 1152,
+   "DoS attacks-GoldenEye": 83,
+   "DoS attacks-Hulk": 912,
+   "DoS attacks-LOIC-UDP": 3,
+   "DoS attacks-SlowHTTPTest": 16,
+   "DoS attacks-Slowloris": 22,
+   "FTP-BruteForce": 22,
+   "Infilteration": 320,
+   "SQL Injection": 0,
+   "SSH-Bruteforce": 199
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode sampling and cleaning (stages S1, S2)",
+ "name": "fig03_class_counts_cse_cic_ids2018",
+ "paper_figure": "Fig. 3",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed0_2753920f4b751718",
+   "sha256": "dbc37122aa0fab20a37ec1993da4de23a5378047576e1547525131a2f088d9bf"
+  }
+ ],
+ "title": "CSE-CIC-IDS2018: rows per category after sampling (S1) and after cleaning (S2)"
+}

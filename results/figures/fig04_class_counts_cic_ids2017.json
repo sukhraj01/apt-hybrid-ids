@@ -1,0 +1,50 @@
+{
+ "data": {
+  "S1": {
+   "Benign": 45461,
+   "Bot": 39,
+   "DDoS": 2561,
+   "DoS GoldenEye": 206,
+   "DoS Hulk": 4621,
+   "DoS Slowhttptest": 110,
+   "DoS slowloris": 116,
+   "FTP-Patator": 159,
+   "Heartbleed": 0,
+   "Infiltration": 1,
+   "PortScan": 3179,
+   "SSH-Patator": 118,
+   "Web Attack-Brute Force": 30,
+   "Web Attack-Sql Injection": 0,
+   "Web Attack-XSS": 13
+  },
+  "S2": {
+   "Benign": 44777,
+   "Bot": 39,
+   "DDoS": 2561,
+   "DoS GoldenEye": 206,
+   "DoS Hulk": 3629,
+   "DoS Slowhttptest": 108,
+   "DoS slowloris": 116,
+   "FTP-Patator": 143,
+   "Heartbleed": 0,
+   "Infiltration": 1,
+   "PortScan": 3112,
+   "SSH-Patator": 101,
+   "Web Attack-Brute Force": 30,
+   "Web Attack-Sql Injection": 0,
+   "Web Attack-XSS": 13
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode sampling and cleaning (stages S1, S2)",
+ "name": "fig04_class_counts_cic_ids2017",
+ "paper_figure": "Fig. 4",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed0_68fdb41339983394",
+   "sha256": "97e6f389628203f70d0cd0cfc98ce87f89cff9e6e8aa85fe61aa4ed32a7a5334"
+  }
+ ],
+ "title": "CIC-IDS2017: rows per category after sampling (S1) and after cleaning (S2)"
+}

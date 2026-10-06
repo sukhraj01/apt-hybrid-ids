@@ -178,3 +178,14 @@ def test_gate_tolerates_an_earlier_log_that_predates_the_mi_ranking(
     for f in legacy["folds"]:
         del f["features"]["mi_ranking"]  # as the M5 NSL-KDD / UNSW-NB15 logs
     assert compare_logs(new, legacy, exact_required=True).passed
+
+
+def test_cross_platform_ceiling_gates_metrics_not_confusion_counts(
+    pair: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    old, new = pair
+    bad = copy.deepcopy(new)
+    bad["folds"][0]["models"][0]["metrics"]["confusion"]["tp"] += 30  # a count, DEV-34 Am. 2
+    cmp = compare_logs(bad, old, exact_required=False)
+    assert cmp.passed and cmp.max_count_diff == 30.0 and cmp.max_abs == 0.0
+    assert not compare_logs(bad, old, exact_required=True).passed

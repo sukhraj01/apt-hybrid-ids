@@ -1,0 +1,33 @@
+{
+ "data": {
+  "honest_U_fold0": {
+   "fn": 3,
+   "fp": 8,
+   "tn": 8948,
+   "tp": 2009
+  },
+  "model": "hybrid_combo",
+  "paper_mode": {
+   "fn": 3,
+   "fp": 1025,
+   "tn": 12386,
+   "tp": 13352
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode | honest_mode arm U fold 0",
+ "name": "fig19_confusion_cic_ids2017_hybrid_combo",
+ "paper_figure": "Fig. 19",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed0_68fdb41339983394",
+   "sha256": "97e6f389628203f70d0cd0cfc98ce87f89cff9e6e8aa85fe61aa4ed32a7a5334"
+  },
+  {
+   "run_id": "run_cic_ids2017_honest_U_seed0_e94b063ff6ae76c5",
+   "sha256": "cee25d2e6d4986cd579b978cf1bd5ffdf1fc6b279771cb0cdb2a77e5a81e9cab"
+  }
+ ],
+ "title": "CIC-IDS2017: confusion matrix, Hybrid (RF+XGB) (count, share of actual class)"
+}

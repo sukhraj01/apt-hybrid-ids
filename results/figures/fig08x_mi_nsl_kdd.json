@@ -1,0 +1,50 @@
+{
+ "data": {
+  "n_seeds": {
+   "count": 1,
+   "diff_srv_rate": 1,
+   "dst_bytes": 1,
+   "dst_host_count": 1,
+   "dst_host_diff_srv_rate": 1,
+   "dst_host_same_src_port_rate": 1,
+   "dst_host_srv_count": 1,
+   "dst_host_srv_diff_host_rate": 1,
+   "flag_SF": 1,
+   "logged_in": 1,
+   "same_srv_rate": 1,
+   "serror_rate": 1,
+   "service_http": 1,
+   "service_private": 1,
+   "src_bytes": 1
+  },
+  "top15_mean_mi": {
+   "count": 0.24097326260489904,
+   "diff_srv_rate": 0.32427444442892894,
+   "dst_bytes": 0.4424561146805095,
+   "dst_host_count": 0.13720966734620532,
+   "dst_host_diff_srv_rate": 0.26593409090225606,
+   "dst_host_same_src_port_rate": 0.13160802668797,
+   "dst_host_srv_count": 0.3083432720308772,
+   "dst_host_srv_diff_host_rate": 0.1779575165452767,
+   "flag_SF": 0.31068279755270134,
+   "logged_in": 0.26051998727849135,
+   "same_srv_rate": 0.3217724507792885,
+   "serror_rate": 0.23878361916240887,
+   "service_http": 0.19331551957543125,
+   "service_private": 0.10997762207399209,
+   "src_bytes": 0.5482816115982143
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode (MI fitted on the train split)",
+ "name": "fig08x_mi_nsl_kdd",
+ "paper_figure": "Fig. 8 (extension, DEV-04)",
+ "seeds": "seeds 0 (bar: mean, line: min-max)",
+ "sources": [
+  {
+   "run_id": "curves_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "6e8d24b12ab96ad9a0935f39099ec3ac309785354cd8afa6e000cbc52e9e70d8"
+  }
+ ],
+ "title": "NSL-KDD: mutual information with the label, top 15 features"
+}

@@ -1,0 +1,440 @@
+{
+ "data": {
+  "accuracy": {
+   "axis_floor": 0.8,
+   "honest_B": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.9313590379919017,
+     "n": 5,
+     "std": 0.008878501004661326
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.9523749321279469,
+     "n": 5,
+     "std": 0.004458810415302901
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.9881127031059244,
+     "n": 5,
+     "std": 0.00030970624830740153
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.8871622253389434,
+     "n": 5,
+     "std": 0.01273878728371949
+    }
+   },
+   "honest_U": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.9984681499574648,
+     "n": 5,
+     "std": 0.00047118498400545837
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.9839293960635803,
+     "n": 5,
+     "std": 0.0022478188910988466
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.9896639445691893,
+     "n": 5,
+     "std": 0.001065848631085715
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.9351659654043946,
+     "n": 5,
+     "std": 0.006441645246368648
+    }
+   },
+   "paper_mode": {
+    "cic_ids2017": {
+     "k": 3,
+     "mean": 0.9647923847185286,
+     "n": 3,
+     "std": 0.0060720990439138605
+    },
+    "cse_cic_ids2018": {
+     "k": 3,
+     "mean": 0.9691469705167713,
+     "n": 3,
+     "std": 0.0020480798421392715
+    },
+    "nsl_kdd": {
+     "k": 3,
+     "mean": 0.9890303726647676,
+     "n": 3,
+     "std": 0.001275992977049533
+    },
+    "unsw_nb15": {
+     "k": 3,
+     "mean": 0.9186555960768281,
+     "n": 3,
+     "std": 0.013199950240007785
+    }
+   },
+   "paper_reported": {
+    "cic_ids2017": 0.9991,
+    "cse_cic_ids2018": 0.9892,
+    "nsl_kdd": 0.9924,
+    "unsw_nb15": 0.9711
+   }
+  },
+  "f1": {
+   "axis_floor": 0.75,
+   "honest_B": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.8424436360304484,
+     "n": 5,
+     "std": 0.01719848403436871
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.8537494279394909,
+     "n": 5,
+     "std": 0.011219244349648277
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.9877170838867102,
+     "n": 5,
+     "std": 0.00032189070170627904
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.8618480045099762,
+     "n": 5,
+     "std": 0.012969706965335724
+    }
+   },
+   "honest_U": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.9958278618749385,
+     "n": 5,
+     "std": 0.0012820626004794264
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.9446783851666238,
+     "n": 5,
+     "std": 0.00756022182019132
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.9893081724533582,
+     "n": 5,
+     "std": 0.0010925900862354845
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.9146824946879516,
+     "n": 5,
+     "std": 0.008001143391002356
+    }
+   },
+   "paper_mode": {
+    "cic_ids2017": {
+     "k": 3,
+     "mean": 0.9660114394102023,
+     "n": 3,
+     "std": 0.005706123115383467
+    },
+    "cse_cic_ids2018": {
+     "k": 3,
+     "mean": 0.9697405494089572,
+     "n": 3,
+     "std": 0.0019852359323478787
+    },
+    "nsl_kdd": {
+     "k": 3,
+     "mean": 0.9890854525848232,
+     "n": 3,
+     "std": 0.001261748429886133
+    },
+    "unsw_nb15": {
+     "k": 3,
+     "mean": 0.9235786356143018,
+     "n": 3,
+     "std": 0.011453434975436024
+    }
+   },
+   "paper_reported": {
+    "cic_ids2017": 0.9991,
+    "cse_cic_ids2018": 0.989,
+    "nsl_kdd": 0.9918,
+    "unsw_nb15": 0.9744
+   }
+  },
+  "precision": {
+   "axis_floor": 0.65,
+   "honest_B": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.7290642787068509,
+     "n": 5,
+     "std": 0.02633327882507043
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.7790621963469497,
+     "n": 5,
+     "std": 0.022114329670238585
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.9808999063217797,
+     "n": 5,
+     "std": 0.0010123436071623824
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.7723583268424962,
+     "n": 5,
+     "std": 0.022263656723164757
+    }
+   },
+   "honest_U": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.9951369139951263,
+     "n": 5,
+     "std": 0.0016204493045512414
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.9562680113618297,
+     "n": 5,
+     "std": 0.012037292699617117
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.983633545986752,
+     "n": 5,
+     "std": 0.0023669839731046394
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.870133241032445,
+     "n": 5,
+     "std": 0.011698846186275662
+    }
+   },
+   "paper_mode": {
+    "cic_ids2017": {
+     "k": 3,
+     "mean": 0.9345605769439388,
+     "n": 3,
+     "std": 0.01088730798719202
+    },
+    "cse_cic_ids2018": {
+     "k": 3,
+     "mean": 0.9543051325086864,
+     "n": 3,
+     "std": 0.0033018276988256486
+    },
+    "nsl_kdd": {
+     "k": 3,
+     "mean": 0.9820124024101213,
+     "n": 3,
+     "std": 0.002165539636685521
+    },
+    "unsw_nb15": {
+     "k": 3,
+     "mean": 0.8701625637853385,
+     "n": 3,
+     "std": 0.021296183268583863
+    }
+   },
+   "paper_reported": {
+    "cic_ids2017": 0.9988,
+    "cse_cic_ids2018": 0.9947,
+    "nsl_kdd": 0.9928,
+    "unsw_nb15": 0.9589
+   }
+  },
+  "recall": {
+   "axis_floor": 0.85,
+   "honest_B": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.9982106861565564,
+     "n": 5,
+     "std": 0.001030560770266507
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.9447647477181057,
+     "n": 5,
+     "std": 0.0074206514093153346
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.9946313696154758,
+     "n": 5,
+     "std": 0.0011138644605999377
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.9752451502956807,
+     "n": 5,
+     "std": 0.0048636727157741234
+    }
+   },
+   "honest_U": {
+    "cic_ids2017": {
+     "k": 5,
+     "mean": 0.9965205287420182,
+     "n": 5,
+     "std": 0.0012671522028025912
+    },
+    "cse_cic_ids2018": {
+     "k": 5,
+     "mean": 0.933451867966364,
+     "n": 5,
+     "std": 0.008558206943983657
+    },
+    "nsl_kdd": {
+     "k": 5,
+     "mean": 0.9950524160902343,
+     "n": 5,
+     "std": 0.0011466880379769893
+    },
+    "unsw_nb15": {
+     "k": 5,
+     "mean": 0.96408739926066,
+     "n": 5,
+     "std": 0.004515036567523685
+    }
+   },
+   "paper_mode": {
+    "cic_ids2017": {
+     "k": 3,
+     "mean": 0.9997010348292278,
+     "n": 3,
+     "std": 0.00019754727836619865
+    },
+    "cse_cic_ids2018": {
+     "k": 3,
+     "mean": 0.9856879815613194,
+     "n": 3,
+     "std": 0.0016949843419959186
+    },
+    "nsl_kdd": {
+     "k": 3,
+     "mean": 0.9962623139082792,
+     "n": 3,
+     "std": 0.00035413795592025585
+    },
+    "unsw_nb15": {
+     "k": 3,
+     "mean": 0.9842173694813158,
+     "n": 3,
+     "std": 0.0019005021499566529
+    }
+   },
+   "paper_reported": {
+    "cic_ids2017": 0.9995,
+    "cse_cic_ids2018": 0.9835,
+    "nsl_kdd": 0.9909,
+    "unsw_nb15": 0.9904
+   }
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode | honest_mode arm U | honest_mode arm B",
+ "name": "fig27_hybrid_across_datasets",
+ "paper_figure": "Fig. 27",
+ "seeds": "paper_mode seeds 0-2; honest_mode seed 0 folds 0-4",
+ "sources": [
+  {
+   "run_id": "run_cse_cic_ids2018_honest_B_seed0_b57c6e7926f16334",
+   "sha256": "5377ce576a3a8ba11eec05404f5dd471fc13dc6581062b40fcc094f978c3c71c"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_honest_U_seed0_fca69c8b010f83a2",
+   "sha256": "9a0bc704d4be195b346190b81b072299b8cdb221825b23f009117270b06c9255"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed0_2753920f4b751718",
+   "sha256": "dbc37122aa0fab20a37ec1993da4de23a5378047576e1547525131a2f088d9bf"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed1_65a25e46ab386182",
+   "sha256": "35bcc57cceeafbcc88c234172bb5a2c9a526b6684ba8a75fce578c21d7eb1129"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed2_968ba94ef49ff1eb",
+   "sha256": "c6a7b7eeac7c2115e98cd3240c2721c9b8c52ef2a6da968baea3092d0104456b"
+  },
+  {
+   "run_id": "run_cic_ids2017_honest_B_seed0_4c792a678aa3851e",
+   "sha256": "175be8144e8a33d7d6aa10956245bdeb3e5b6c1d86ef2b450497966ec6c26aea"
+  },
+  {
+   "run_id": "run_cic_ids2017_honest_U_seed0_e94b063ff6ae76c5",
+   "sha256": "cee25d2e6d4986cd579b978cf1bd5ffdf1fc6b279771cb0cdb2a77e5a81e9cab"
+  },
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed0_68fdb41339983394",
+   "sha256": "97e6f389628203f70d0cd0cfc98ce87f89cff9e6e8aa85fe61aa4ed32a7a5334"
+  },
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed1_89d43617953aa39f",
+   "sha256": "5ea961c65c4bfde3e6e15edf73319f44c35c595dd42420918686483b18f5478a"
+  },
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed2_73347aa1a04527d5",
+   "sha256": "ddcbb65cf43d5e6be6383507556eeb6b4ae3223db6bf63837fef0767af251b46"
+  },
+  {
+   "run_id": "run_nsl_kdd_honest_B_seed0_b2be961758d7c7b9",
+   "sha256": "d0ccc547141e3ecbc573156a01f6d38bbe1ae384a99379096af41520b0a7088c"
+  },
+  {
+   "run_id": "run_nsl_kdd_honest_U_seed0_3779ab0808e2283d",
+   "sha256": "e27ef3b7199b39e3a35d92cb612ee6c458ee71b2bf3bf62db227b32c986e451e"
+  },
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "7b67c3c3ebf6362001efa7e9865626a32b79f065a7b2f58cf4ca83bc2bdd9bed"
+  },
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed1_e527cb481f0ebbff",
+   "sha256": "ec73e7ce47d48b9d10a95d5afc96301c1d12e0b4d75080a85a6dec1b9adb8736"
+  },
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed2_a6672e1d5c3d9f32",
+   "sha256": "5e322ec7987d516bd8c12cb3e5f3c561f0accdd4a022556fd96ea3e3ea80b5ac"
+  },
+  {
+   "run_id": "run_unsw_nb15_honest_B_seed0_68d3b9b6d1c3ccac",
+   "sha256": "03c3b966557bad9acbee0133b6dea60ef49d6c35852b859ceb4d7827e6d28856"
+  },
+  {
+   "run_id": "run_unsw_nb15_honest_U_seed0_d362f3eb01ffa49d",
+   "sha256": "cf42b42a3ca6fc9eb728e330c4006e733d8a1d8a67957be854b576ac85619ecc"
+  },
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
+   "sha256": "9efc7c54e1df63901aae4a783d36e617d864f2bfc3333c2714c4038d2de949d1"
+  },
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed1_73820b85da30c1fa",
+   "sha256": "efabcac52e9ce4d05b8c921415ea0279cc99e787d4b5141b20f4560026d5cf29"
+  },
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed2_b1c9efe54a3c5721",
+   "sha256": "488c1b57411953a10315f7b62473cb8eb20a1e8450a9a629f7ec09acbf346f9a"
+  }
+ ],
+ "title": "Hybrid (RF+XGBoost, hybrid_combo): accuracy, precision, recall, F1 on the four datasets"
+}

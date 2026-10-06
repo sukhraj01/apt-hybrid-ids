@@ -1,0 +1,33 @@
+{
+ "data": {
+  "honest_U_fold0": {
+   "fn": 65,
+   "fp": 14,
+   "tn": 5220,
+   "tp": 837
+  },
+  "model": "random_forest",
+  "paper_mode": {
+   "fn": 163,
+   "fp": 25,
+   "tn": 7720,
+   "tp": 7579
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode | honest_mode arm U fold 0",
+ "name": "fig11_confusion_cse_cic_ids2018_random_forest",
+ "paper_figure": "Fig. 11",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed0_2753920f4b751718",
+   "sha256": "dbc37122aa0fab20a37ec1993da4de23a5378047576e1547525131a2f088d9bf"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_honest_U_seed0_fca69c8b010f83a2",
+   "sha256": "9a0bc704d4be195b346190b81b072299b8cdb221825b23f009117270b06c9255"
+  }
+ ],
+ "title": "CSE-CIC-IDS2018: confusion matrix, Random Forest (count, share of actual class)"
+}

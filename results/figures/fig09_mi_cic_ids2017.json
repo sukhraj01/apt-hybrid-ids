@@ -1,0 +1,58 @@
+{
+ "data": {
+  "n_seeds": {
+   "Bwd Packet Length Max": 3,
+   "Bwd Packets/s": 3,
+   "Destination Port": 3,
+   "Flow Bytes/s": 3,
+   "Flow Duration": 3,
+   "Flow IAT Mean": 3,
+   "Flow IAT Min": 3,
+   "Flow Packets/s": 3,
+   "Fwd Header Length": 2,
+   "Fwd IAT Mean": 1,
+   "Fwd Packet Length Max": 3,
+   "Fwd Packet Length Mean": 3,
+   "Init_Win_bytes_backward": 3,
+   "Init_Win_bytes_forward": 3,
+   "Total Length of Fwd Packets": 2
+  },
+  "top15_mean_mi": {
+   "Bwd Packet Length Max": 0.4126473267017678,
+   "Bwd Packets/s": 0.2968256447526292,
+   "Destination Port": 0.43726833221275324,
+   "Flow Bytes/s": 0.3183285906662843,
+   "Flow Duration": 0.3291241433146577,
+   "Flow IAT Mean": 0.26441043002082476,
+   "Flow IAT Min": 0.2917621035619166,
+   "Flow Packets/s": 0.2881854188819058,
+   "Fwd Header Length": 0.32387712628369003,
+   "Fwd IAT Mean": 0.29553077771479486,
+   "Fwd Packet Length Max": 0.4042706871993418,
+   "Fwd Packet Length Mean": 0.29724358094892406,
+   "Init_Win_bytes_backward": 0.39789836253928984,
+   "Init_Win_bytes_forward": 0.4010314086525688,
+   "Total Length of Fwd Packets": 0.43679028087981453
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode (MI fitted on the train split)",
+ "name": "fig09_mi_cic_ids2017",
+ "paper_figure": "Fig. 9",
+ "seeds": "seeds 0,1,2 (bar: mean, line: min-max)",
+ "sources": [
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed0_68fdb41339983394",
+   "sha256": "97e6f389628203f70d0cd0cfc98ce87f89cff9e6e8aa85fe61aa4ed32a7a5334"
+  },
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed1_89d43617953aa39f",
+   "sha256": "5ea961c65c4bfde3e6e15edf73319f44c35c595dd42420918686483b18f5478a"
+  },
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed2_73347aa1a04527d5",
+   "sha256": "ddcbb65cf43d5e6be6383507556eeb6b4ae3223db6bf63837fef0767af251b46"
+  }
+ ],
+ "title": "CIC-IDS2017: mutual information with the label, top 15 features"
+}

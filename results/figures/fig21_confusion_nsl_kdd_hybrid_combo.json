@@ -1,0 +1,33 @@
+{
+ "data": {
+  "honest_U_fold0": {
+   "fn": 21,
+   "fp": 107,
+   "tn": 6055,
+   "tp": 5679
+  },
+  "model": "hybrid_combo",
+  "paper_mode": {
+   "fn": 38,
+   "fp": 188,
+   "tn": 9056,
+   "tp": 9133
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode | honest_mode arm U fold 0",
+ "name": "fig21_confusion_nsl_kdd_hybrid_combo",
+ "paper_figure": "Fig. 21",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "7b67c3c3ebf6362001efa7e9865626a32b79f065a7b2f58cf4ca83bc2bdd9bed"
+  },
+  {
+   "run_id": "run_nsl_kdd_honest_U_seed0_3779ab0808e2283d",
+   "sha256": "e27ef3b7199b39e3a35d92cb612ee6c458ee71b2bf3bf62db227b32c986e451e"
+  }
+ ],
+ "title": "NSL-KDD: confusion matrix, Hybrid (RF+XGB) (count, share of actual class)"
+}

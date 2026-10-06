@@ -20,8 +20,9 @@ _log = get_logger(__name__)
 
 GATE_FIELDS = (
     "dataset", "run_id", "source_run_id", "rule", "config_hash_equal", "n_compared", "n_nonzero",
-    "max_abs_diff", "worst", "row_diff", "same_n_train", "same_n_test", "same_train_label_counts",
-    "same_test_label_counts", "same_selected", "same_mi_ranking", "same_status", "verdict",
+    "max_abs_diff", "max_count_diff", "worst", "row_diff", "same_n_train", "same_n_test",
+    "same_train_label_counts", "same_test_label_counts", "same_selected", "same_mi_ranking",
+    "same_status", "verdict",
 )  # fmt: skip
 DETAIL_FIELDS = ("dataset", "run_id", "model", "name", "new", "old", "abs_diff")
 

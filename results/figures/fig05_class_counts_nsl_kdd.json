@@ -1,0 +1,30 @@
+{
+ "data": {
+  "S1": {
+   "DoS": 21354,
+   "Probe": 5630,
+   "R2L": 1500,
+   "U2R": 101,
+   "normal": 30821
+  },
+  "S2": {
+   "DoS": 21287,
+   "Probe": 5611,
+   "R2L": 1500,
+   "U2R": 101,
+   "normal": 30808
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode sampling and cleaning (stages S1, S2)",
+ "name": "fig05_class_counts_nsl_kdd",
+ "paper_figure": "Fig. 5",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "7b67c3c3ebf6362001efa7e9865626a32b79f065a7b2f58cf4ca83bc2bdd9bed"
+  }
+ ],
+ "title": "NSL-KDD: rows per category after sampling (S1) and after cleaning (S2)"
+}

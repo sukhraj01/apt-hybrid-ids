@@ -1,0 +1,68 @@
+{
+ "data": {
+  "cic_ids2017": {
+   "S2": {
+    "0": 44777,
+    "1": 10059
+   },
+   "S3": {
+    "0": 44609,
+    "1": 44609
+   }
+  },
+  "cse_cic_ids2018": {
+   "S2": {
+    "0": 26169,
+    "1": 4508
+   },
+   "S3": {
+    "0": 25811,
+    "1": 25811
+   }
+  },
+  "nsl_kdd": {
+   "S2": {
+    "0": 30808,
+    "1": 28499
+   },
+   "S3": {
+    "0": 30691,
+    "1": 30691
+   }
+  },
+  "unsw_nb15": {
+   "S2": {
+    "0": 34206,
+    "1": 19269
+   },
+   "S3": {
+    "0": 30477,
+    "1": 30477
+   }
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode (balance-before-split, DEV-01)",
+ "name": "fig07_balance_before_after",
+ "paper_figure": "Fig. 7",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed0_2753920f4b751718",
+   "sha256": "dbc37122aa0fab20a37ec1993da4de23a5378047576e1547525131a2f088d9bf"
+  },
+  {
+   "run_id": "run_cic_ids2017_paper_paper_seed0_68fdb41339983394",
+   "sha256": "97e6f389628203f70d0cd0cfc98ce87f89cff9e6e8aa85fe61aa4ed32a7a5334"
+  },
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "7b67c3c3ebf6362001efa7e9865626a32b79f065a7b2f58cf4ca83bc2bdd9bed"
+  },
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
+   "sha256": "9efc7c54e1df63901aae4a783d36e617d864f2bfc3333c2714c4038d2de949d1"
+  }
+ ],
+ "title": "Class balance before (S2) and after (S3) SMOTETomek on the full sampled data"
+}

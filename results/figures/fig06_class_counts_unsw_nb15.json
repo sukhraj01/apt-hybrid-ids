@@ -1,0 +1,34 @@
+{
+ "data": {
+  "S1": {
+   "Analysis": 677,
+   "DoS": 4089,
+   "Exploits": 11132,
+   "Fuzzers": 6062,
+   "Generic": 18871,
+   "Normal": 37000,
+   "Reconnaissance": 3496
+  },
+  "S2": {
+   "Analysis": 312,
+   "DoS": 1320,
+   "Exploits": 7134,
+   "Fuzzers": 4394,
+   "Generic": 3640,
+   "Normal": 34206,
+   "Reconnaissance": 2469
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode sampling and cleaning (stages S1, S2)",
+ "name": "fig06_class_counts_unsw_nb15",
+ "paper_figure": "Fig. 6",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
+   "sha256": "9efc7c54e1df63901aae4a783d36e617d864f2bfc3333c2714c4038d2de949d1"
+  }
+ ],
+ "title": "UNSW-NB15: rows per category after sampling (S1) and after cleaning (S2)"
+}

@@ -1,0 +1,50 @@
+{
+ "data": {
+  "n_seeds": {
+   "ackdat": 1,
+   "ct_srv_src": 1,
+   "ct_state_ttl": 1,
+   "dinpkt": 1,
+   "dload": 1,
+   "dmean": 1,
+   "dpkts": 1,
+   "dttl": 1,
+   "dur": 1,
+   "rate": 1,
+   "sload": 1,
+   "smean": 1,
+   "spkts": 1,
+   "sttl": 1,
+   "tcprtt": 1
+  },
+  "top15_mean_mi": {
+   "ackdat": 0.1865634044267972,
+   "ct_srv_src": 0.2089449477248484,
+   "ct_state_ttl": 0.2722197360079808,
+   "dinpkt": 0.20593264943947842,
+   "dload": 0.1675696058445577,
+   "dmean": 0.291533218976334,
+   "dpkts": 0.2442129557160111,
+   "dttl": 0.23606619597964418,
+   "dur": 0.1850866054811282,
+   "rate": 0.2141687360977187,
+   "sload": 0.20936510333567937,
+   "smean": 0.35624353938184683,
+   "spkts": 0.17391158949842644,
+   "sttl": 0.2767607409240398,
+   "tcprtt": 0.21194767784370683
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode (MI fitted on the train split)",
+ "name": "fig09x_mi_unsw_nb15",
+ "paper_figure": "Fig. 9 (extension, DEV-04)",
+ "seeds": "seeds 0 (bar: mean, line: min-max)",
+ "sources": [
+  {
+   "run_id": "curves_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
+   "sha256": "0e8454f34bc344f1bf2c60580bd5eba1629dd2e93fab7aaf3bc8dd2302174600"
+  }
+ ],
+ "title": "UNSW-NB15: mutual information with the label, top 15 features"
+}

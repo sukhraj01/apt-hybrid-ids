@@ -272,7 +272,8 @@ def fig_balance(store: LogStore) -> tuple[Figure, FigureRecord]:
         ax.set_title(_title(dataset), loc="left")
         ax.set_ylabel("rows")
         ax.ticklabel_format(axis="y", style="plain")
-    axes[0, 0].legend(frameon=False)
+    h, lab = axes[0, 0].get_legend_handles_labels()
+    fig.legend(h, lab, frameon=False, loc="lower center", ncol=2, bbox_to_anchor=(0.5, 0.025))
     rec = FigureRecord(
         "fig07_balance_before_after",
         "Fig. 7",
@@ -282,7 +283,7 @@ def fig_balance(store: LogStore) -> tuple[Figure, FigureRecord]:
         logs,
         data,
     )
-    fig.tight_layout(rect=(0, 0.03, 1, 0.96))
+    fig.tight_layout(rect=(0, 0.09, 1, 0.96))
     return fig, rec
 
 

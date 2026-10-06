@@ -54,22 +54,57 @@ REPORT (short): commit hashes; test count; list of tables produced and where; th
 
 ## What was done
 
-_(filled at the end of the session)_
+All AI-generated (Claude Code, Sonnet 5.5); nothing human-edited yet.
+
+- `docs/DEVIATIONS.md` DEV-34 (commit f0ca1df, before any code) + Amendment 1 (commit ae778ca, before any curve run) + Amendment 2 (after the runs).
+- `eval/metrics.py`: `curve_grid`, `roc_curve_grid`, `pr_curve_grid`, `CurveRecord`, `curve_grids` (the only `sklearn.metrics` call site stays; the "eval/roc.py" of older docs is part of it). `eval/run_classifier.py`: optional `curve_points`. `bench/harness.py`: keyword-only `curve_points` / `max_folds` (no hashed config changes), `ModelOutcome.curves`. `bench/runlog.py`: `curves` key only when present, `curve_log_payload`, `write_curve_log`.
+- `bench/curves.py` (+ `curves_cli.py`, `scripts/run_curves.py`): the two curve runs and `compare_logs` (the sanity gate). `bench/tables.py`: `TableCell`, builders, `verify_provenance`, md / tex / csv renderers, Table 11. `bench/figures.py`: 23 figures. `bench/emit.py` + `scripts/emit_m7a.py`: one command.
+- Tests (37 new, 692 in all, `make lint` clean): `test_eval_curves.py`, `test_bench_curves.py`, `test_bench_tables.py` (incl. the committed-tables traceability test), `test_bench_figures.py`, fixture `m7a_fixtures.py`.
+- Run: `scripts/run_curves.py` on ada, 4 Slurm jobs 10042-10045 from commit ae778ca, outputs in `~/m7a_logs/<dataset>/` and `~/m7a_slurm_*`; 8 `curves_*.json` copied to `results/logs/` (1.7 MB).
+- Outputs: `results/tables/` (16 files), `results/figures/` (23 x PNG, SVG, JSON; 2.6 MB), `results/analysis/m7a_curve_sanity_gate*.csv`, RESULTS.md block "M7a", ROADMAP ticks, PROJECT_STATE.md (161 lines).
+
+### How to regenerate (one command)
+
+```
+python scripts/emit_m7a.py     # tables + figures + gate CSVs from results/logs and RESULTS.md
+```
+Curve logs themselves: `python scripts/run_curves.py --dataset <name> --data-dir D --out-dir DIR` on a clean tree (ada, ~30 min - 4 h per dataset).
 
 ## Findings
 
-_(filled at the end of the session)_
+- **Sanity gate** (`results/analysis/m7a_curve_sanity_gate.csv`): exact equality (every metric, count, split size, selected features) in all 5 same-platform comparisons (CSE paper-s0 and arm-U fold 0; CIC-IDS2017 paper-s0 and fold 0; UNSW-NB15 arm-U fold 0). NSL-KDD (Mac references): max metric difference 0.0053 (`paper-s0`, `mlp.fnr`) and 0.0043 (arm U fold 0, `cnn.precision`), counts up to 49 / 25, split sizes equal: PASS. **UNSW-NB15 `paper-s0` MISMATCH: 0.0469 max (`adaboost` fpr), four models above 0.01, split sizes 2 rows apart** — the Mac / ada SMOTETomek platform effect (60,954 rows / 3,729 links vs 60,950 / 3,731, same 14,937 synthetic): reported, not re-run (DEV-34 Am. 2). Note UNSW-NB15 `paper_mode` was a Mac run, which the brief did not name; DEV-34 item 8 had pre-registered it as Mac-referenced.
+- **Gate bug found by the first real result** (dead end recorded): the first gate code applied the 0.01 ceiling to confusion counts and flagged NSL-KDD; corrected to the written rule (DEV-34 Am. 2) and the correction is a code change visible in the diff, not a threshold change.
+- Fig. 11-14 order confirmed from the paper text (§3.3 prose and layout): CM-RF 11, ROC-RF 12, CM-KNN 13, ROC-KNN 14. RESULTS.md's Table 7 `kernel-svm` line carries the note "AUC 0.9840 (Fig. 14)" which is KNN's (Fig. 14 = ROC of KNN); parsed by figure number; the file is append-only.
+- The M5 NSL-KDD and UNSW-NB15 logs have no `mi_ranking` (pre DEV-31): Figs 8x / 9x use the seed-0 curve log (one seed).
+- Table 11 equivalent: `hybrid_combo` accuracy in `paper_mode` is below the paper's own row on every dataset (96.91 / 96.48 / 98.90 / 91.87 vs 98.92 / 99.91 / 99.24 / 97.11); `hybrid_proba_avg` in `paper_mode` is within 0.35 points of the paper's row on all four datasets (98.59 / 99.93 / 99.53 / 96.84); `hybrid_combo` in honest arm B is lower still (95.24 / 93.14 / 98.81 / 88.72). Test prevalence differs by panel (DEV-24/F5): see the prevalence line in each table.
+- SHAP compatibility for M7b: works on Mac (Python 3.14.0, numpy 2.5.3, shap 0.52.0, xgboost 3.4.1) and ada (Python 3.12.15, same versions); `TreeExplainer` on a RandomForest returns `(n, features, 2)` (use class 1), on XGBoost `(n, features)`.
+- Colour palette: reference palette slots 1-3 pass the validator all-pairs (CVD ΔE 9.2, normal ΔE 24.0); aqua is below 3:1 on white (relief by marker / linestyle / hatch and a legend). Rendered figures were inspected for Figs 3, 7, 8x, 16, 17, 18 and the synthetic Fig. 24 layout; the others use the same code paths.
 
 ## Numbers
 
-_(filled at the end of the session)_
+All appended to `RESULTS.md` (block "M7a curve runs, tables and figures"): 8 gate lines (one per curve log), one tables line (2,448 cells, 2,222 numeric, all re-derived from disk), one figures line (23, sidecars verified).
 
 ## Deviations opened or changed
 
-_(filled at the end of the session)_
+- DEV-34 (new, ADD): tables / figures / curve logging design; Amendment 1 (gate rules, module names, compute); Amendment 2 (ceiling applies to metrics, not counts; outcome incl. the UNSW-NB15 `paper-s0` MISMATCH).
 
 ---
 
 ## Handover
 
-_(written last)_
+**State after:** Tables 7-11 equivalents, 23 figures and the curve sanity gate are committed and regenerate with one command; every table cell is provenance-checked in a test; SHAP (Figs 25-26) is the only paper figure family left, plus `docs/EXPERIMENTS.md` fill-in and `make repro` / `make honest` targets.
+
+**Next task:** M7b: build `features/` (SHAP) and the SHAP figures 25-26 (+ NSL-KDD, UNSW-NB15, DEV-04) with a DEV entry first, a logged refit on ada and our own figure code (see PROJECT_STATE.md "Next task").
+
+**New blockers:** none. Open design question for the user (not blocking): whether to re-run NSL-KDD / UNSW-NB15 `paper_mode` on ada so all four datasets share one platform (would change Tables 9-10 panel (b) and remove the UNSW-NB15 gate mismatch).
+
+**Questions opened / closed:** closed: Fig. 11-14 order. Opened: the platform question above.
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes
+- [x] `PROJECT_STATE.md` rewritten (not appended) and under 200 lines (161)
+- [x] `RESULTS.md` appended
+- [x] `docs/ROADMAP.md` boxes ticked
+- [x] `docs/DEVIATIONS.md` updated (DEV-34 + 2 amendments)
+- [x] Committed (commit C)

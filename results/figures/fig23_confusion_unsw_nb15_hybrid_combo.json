@@ -1,0 +1,33 @@
+{
+ "data": {
+  "honest_U_fold0": {
+   "fn": 138,
+   "fp": 514,
+   "tn": 6328,
+   "tp": 3715
+  },
+  "model": "hybrid_combo",
+  "paper_mode": {
+   "fn": 165,
+   "fp": 1152,
+   "tn": 7950,
+   "tp": 9020
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode | honest_mode arm U fold 0",
+ "name": "fig23_confusion_unsw_nb15_hybrid_combo",
+ "paper_figure": "Fig. 23",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
+   "sha256": "9efc7c54e1df63901aae4a783d36e617d864f2bfc3333c2714c4038d2de949d1"
+  },
+  {
+   "run_id": "run_unsw_nb15_honest_U_seed0_d362f3eb01ffa49d",
+   "sha256": "cf42b42a3ca6fc9eb728e330c4006e733d8a1d8a67957be854b576ac85619ecc"
+  }
+ ],
+ "title": "UNSW-NB15: confusion matrix, Hybrid (RF+XGB) (count, share of actual class)"
+}

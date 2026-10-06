@@ -1,0 +1,33 @@
+{
+ "data": {
+  "honest_U_fold0": {
+   "fn": 68,
+   "fp": 7,
+   "tn": 5227,
+   "tp": 834
+  },
+  "model": "knn",
+  "paper_mode": {
+   "fn": 218,
+   "fp": 88,
+   "tn": 7657,
+   "tp": 7524
+  }
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode | honest_mode arm U fold 0",
+ "name": "fig13_confusion_cse_cic_ids2018_knn",
+ "paper_figure": "Fig. 13",
+ "seeds": "seed 0",
+ "sources": [
+  {
+   "run_id": "run_cse_cic_ids2018_paper_paper_seed0_2753920f4b751718",
+   "sha256": "dbc37122aa0fab20a37ec1993da4de23a5378047576e1547525131a2f088d9bf"
+  },
+  {
+   "run_id": "run_cse_cic_ids2018_honest_U_seed0_fca69c8b010f83a2",
+   "sha256": "9a0bc704d4be195b346190b81b072299b8cdb221825b23f009117270b06c9255"
+  }
+ ],
+ "title": "CSE-CIC-IDS2018: confusion matrix, K-Nearest Neighbor (count, share of actual class)"
+}

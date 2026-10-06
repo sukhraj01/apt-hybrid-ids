@@ -105,7 +105,7 @@ paper's own (Target 5, `docs/EXPERIMENTS.md`), with any divergence explained, no
 - [x] `models/base.py` — the `Classifier` protocol (+ `InputGuard`; session 21)
 - [x] `models/registry.py` — all 10 non-hybrid, non-DL models, library defaults (DEV-05; `baselines.py` became part of the registry; session 21)
 - [x] `models/hybrid.py` — `HybridCombo` (combo 0.1.3, OR rule) and `HybridProbaAvg` (DEV-27, DEV-28; session 21)
-- [x] `eval/metrics.py`, `eval/run_classifier.py` (session 22, DEV-29); [ ] `eval/roc.py` (curve points, wanted by the figures in M7)
+- [x] `eval/metrics.py`, `eval/run_classifier.py` (session 22, DEV-29); [x] curve points for the figures (`eval.metrics.curve_grids`, M7a, DEV-34; no separate `eval/roc.py`)
 - [x] Tests: `eval.metrics` against Eq. 1–6 on hand-constructed confusion matrices (including a
       regression test that would have caught DEV-07 — Eq. 4 applied to P=93.84/R=99.66 must not
       equal R)
@@ -151,7 +151,9 @@ values, or a logged, understood divergence per model.
 
 ## M7 — Full reproduction + honest re-evaluation `[ ]`
 
-- [x] `bench/harness.py` (+ `study.py`, `runlog.py`, `report.py`; session 22) ; [ ] `bench/emit.py`
+- [x] `bench/harness.py` (+ `study.py`, `runlog.py`, `report.py`; session 22) ; [x] `bench/emit.py` (+ `tables.py`, `figures.py`, `curves.py`; M7a, session 27, DEV-34)
+- [x] M7a: Tables 7-11 equivalents (Markdown, LaTeX, CSV, per-cell provenance and a traceability test) and the log-derived / curve-based figures (3-9, 11-14, 16-24, 27); fixed-grid ROC / PR curve logging (`eval.metrics`, `scripts/run_curves.py`, 8 `curves_*` logs, sanity gate vs the M5 logs). One command: `python scripts/emit_m7a.py`
+- [ ] M7b: SHAP (`features/`), Figs 25-26 (+ NSL-KDD, UNSW-NB15, DEV-04)
 - [ ] `make repro` — all four datasets, `paper_mode`, emits Tables 7–10 reproductions +
       Figures 3–27 content (confusion matrices, ROC curves, MI/SHAP bar charts)
 - [ ] `make honest` — DEV-01/02/13/14 combined: leakage-safe split, stratified k-fold with
