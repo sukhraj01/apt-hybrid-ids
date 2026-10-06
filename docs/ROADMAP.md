@@ -112,7 +112,8 @@ paper's own (Target 5, `docs/EXPERIMENTS.md`), with any divergence explained, no
 
 - [x] First end-to-end run, NSL-KDD, all 15 models, `paper_mode` (3 seeds) + `honest_mode` arms U/B (5 folds), session 22 (45 `measured` lines in `RESULTS.md`; CSE-CIC-IDS2018, CIC-IDS2017, UNSW-NB15 not yet run)
 - [x] Second end-to-end run, UNSW-NB15 (partition C2, Table 6 not reproduced), all 15 models, `paper_mode` (3 seeds) + `honest_mode` arms U/B (5 folds), session 23, DEV-30 + Amendment 1 (libsvm 10^8 iteration cap; 45 `measured` lines in `RESULTS.md`; CSE-CIC-IDS2018 and CIC-IDS2017 not yet run)
-- [x] Third end-to-end run, CIC-IDS2017 (78-feature `MachineLearningCVE` S0, `Destination Port` still a feature, no `Protocol` column), all 15 models, `paper_mode` (3 seeds) + `honest_mode` arms U/B (5 folds), all on ada, session 24, DEV-31 (45 `measured` lines; `svm` capped in 7 of 13 runs/folds); [ ] CSE-CIC-IDS2018 not yet run
+- [x] Third end-to-end run, CIC-IDS2017 (78-feature `MachineLearningCVE` S0, `Destination Port` still a feature, no `Protocol` column), all 15 models, `paper_mode` (3 seeds) + `honest_mode` arms U/B (5 folds), all on ada, session 24, DEV-31 (45 `measured` lines; `svm` capped in 7 of 13 runs/folds)
+- [x] Fourth end-to-end run, CSE-CIC-IDS2018 (streamed S1, f = 0.002 per file, explicit `Protocol` one-hot, `Dst Port` still a feature), all 15 models, `paper_mode` (3 seeds) + `honest_mode` arms U/B (5 folds), all on ada, session 25, DEV-32 (45 `measured` lines; `svm` capped in 3/3 `paper_mode` runs, 1/5 arm U folds, 5/5 arm B folds). **All four dataset runs are done.**
 
 **Exit:** `paper_mode` run on CSE-CIC-IDS2018 produces 11 of Table 7's 14 model rows (everything
 except CNN/ANN/MLP, which wait for M6) with accuracy within a documented tolerance of the paper's
