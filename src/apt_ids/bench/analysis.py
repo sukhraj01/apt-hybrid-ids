@@ -101,6 +101,11 @@ def build_index(logs: Iterable[dict[str, Any]]) -> Index:
     return dict(index)
 
 
+def summarize_values_of(cells: dict[Unit, dict[str, float | None]], metric: str) -> MetricSummary:
+    """Mean/std of one metric over the units of a cell (undefined values are skipped)."""
+    return summarize_values([c[metric] for c in cells.values()])
+
+
 def models_in(index: Index, dataset: str, variant: str = "main") -> list[str]:
     """Models with any cell for (dataset, variant), in first-seen order."""
     seen: list[str] = []

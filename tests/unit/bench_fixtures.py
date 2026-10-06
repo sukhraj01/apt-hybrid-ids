@@ -47,10 +47,12 @@ def config(models: tuple[str, ...] = FAST, **kw: Any) -> PipelineConfig:
     return PipelineConfig(model_names=models, **base)
 
 
-def make_spec(models: tuple[str, ...] = FAST, port: str | None = "f3") -> AnalysisSpec:
+def make_spec(
+    models: tuple[str, ...] = FAST, port: str | None = "f3", name: str = "synthetic"
+) -> AnalysisSpec:
     return AnalysisSpec(
         design=ablation.DESIGN,
-        datasets={"synthetic": DatasetSpec(Path("unused.yaml"), port)},
+        datasets={name: DatasetSpec(Path("unused.yaml"), port)},
         fold_seeds=(0, 1, 2),
         models=models,
         seed_restricted={},

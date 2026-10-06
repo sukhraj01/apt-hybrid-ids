@@ -75,7 +75,20 @@ REPORT (short): commit hashes; test count; per dataset one compact table of the 
 
 ## What was done
 
-_(filled in as the session proceeds)_
+All files AI-generated (Claude Code, Sonnet 5.5) at the project owner's direction.
+
+- **Commit 0 (`3df4baa`):** this session file with the verbatim brief; DEV-33 (the frozen design) before any code.
+- **Commit A (`e8a1f41`):** `balance/smote_tomek.py` (`MarkedResample`, `smote_tomek_marked`: the synthetic mask comes from the one `SMOTETomek` call via `tomek_.sample_indices_`, checked at run time against the input rows; the explicit SMOTE + TomekLinks route was not needed), `split/splitters.py` (`synthetic_fold_assignment`, `prevalence_matched_indices`), `eval/metrics.py` (`balanced_accuracy`), `eval/run_classifier.py` (`run_classifier_views`: one fit, predictions scored on row subsets), `bench/harness.py` (`fit_feature_steps` / `FittedFeatureSteps` extracted from `_fit_features_and_score`, behaviour unchanged), `bench/ablation.py` (arms H0/H1/L*, views, fold plan, ablation variant, unit log), `bench/analysis.py` (decomposition, ablation differences, prevalence sanity, M5 cross-check, hybrid comparison, CSV writer), `bench/ablation_cli.py` + `scripts/run_m6b.py` (runner with run guard and disk guard, `--counts-only`), `configs/m6b_analysis.yaml`; 32 new tests (650 in all).
+- **Commit B (this freeze):** `bench/m6b_report.py`, `scripts/report_m6b.py` (CSVs, markdown tables, RESULTS lines; refuses dirty logs), 3 more tests (653), DEV-33 Amendment 1 (plumbing outcome), this section.
+
+### Decisions made in-session (rule 5; none changes the registered design)
+
+1. **UNSW frame = the frozen config's 53,475 rows**, not the brief's "53,456" (DEV-30 item 2 already records the 19-row difference: 53,456 is the variant `A1(K1)`); stated in DEV-33 item 1.
+2. **Synthetic marking** through `tomek_.sample_indices_` (the brief's second option) with a run-time exactness check, because it reproduces `smote_tomek`'s rows and order by construction.
+3. **NSL-KDD raw files copied to ada** (SHA-256 equal to the Mac files and the provenance record) so every M6b run is on ada.
+4. **Counts-only check** run on ada for all four datasets (jobs 9733-9736), plus two Mac re-runs, before the freeze; no metric was computed. Outcome in DEV-33 Amendment 1: S3 / synthetic / links equal the M5 `paper_mode` logs exactly on the same platform (CIC-IDS2017, CSE on ada; NSL-KDD seed 1, UNSW seed 0 on the Mac) and differ by a few rows across platforms.
+5. **Report-time outputs:** `balanced_accuracy` is logged under that name and `paper_auc` is not logged at all in M6b logs; units = (fold seed, fold) pairs, so a dataset's decomposition has 15 units per model (5 for `mlp`).
+6. **ada job layout:** one job per dataset (all fold seeds, then the ablation variant for CIC-IDS2017 / CSE), template `~/m6b_run.sbatch` (data SHA-256 check for the two big datasets, unit tests, run), `--out-dir ~/m6b_logs/<name>` and `--output ~/m6b_slurm_*` outside the clone.
 
 ## Findings
 
