@@ -157,7 +157,9 @@ def compare_logs(
         "train_label_counts": fn["train_label_counts"] == fo["train_label_counts"],
         "test_label_counts": fn["test_label_counts"] == fo["test_label_counts"],
         "selected": fn["features"]["selected"] == fo["features"]["selected"],
-        "mi_ranking": fn["features"]["mi_ranking"] == fo["features"]["mi_ranking"],
+        # the M5 logs of NSL-KDD and UNSW-NB15 predate the MI ranking (DEV-31): nothing to compare
+        "mi_ranking": "mi_ranking" not in fo["features"]
+        or fn["features"]["mi_ranking"] == fo["features"]["mi_ranking"],
         "status": status_ok,
     }
     row_diff = max(abs(fn["n_train"] - fo["n_train"]), abs(fn["n_test"] - fo["n_test"]))

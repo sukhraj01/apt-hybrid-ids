@@ -168,3 +168,13 @@ def test_emit_gate_rows_use_exact_rule_for_linux_pairs_and_allowance_for_mac(
     write_run_log(old, tmp_path, env_linux)
     summary, _ = gate_rows(tmp_path)
     assert str(summary[0]["rule"]).startswith("exact")
+
+
+def test_gate_tolerates_an_earlier_log_that_predates_the_mi_ranking(
+    pair: tuple[dict[str, Any], dict[str, Any]],
+) -> None:
+    old, new = pair
+    legacy = copy.deepcopy(old)
+    for f in legacy["folds"]:
+        del f["features"]["mi_ranking"]  # as the M5 NSL-KDD / UNSW-NB15 logs
+    assert compare_logs(new, legacy, exact_required=True).passed
