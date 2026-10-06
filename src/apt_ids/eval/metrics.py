@@ -9,6 +9,10 @@ not NaN, so the run logs stay valid JSON). F1 follows Eq. 4 from precision and r
 when there is no true positive but at least one false positive or negative, and ``None`` when
 there is no positive and no predicted positive. ``roc_auc`` is ``None`` when ``y_true`` has one
 class, ``pr_auc`` is ``None`` when it has no positive.
+
+Curves (DEV-34): ``curve_grids`` samples the ROC and the precision-recall curve on a fixed grid so
+that a run log can carry them in a few hundred numbers; the stored AUCs are the ones of the same
+:class:`MetricsRow`.
 """
 
 from __future__ import annotations
@@ -19,7 +23,12 @@ from dataclasses import dataclass, field
 
 import numpy as np
 import numpy.typing as npt
-from sklearn.metrics import average_precision_score, roc_auc_score
+from sklearn.metrics import (
+    average_precision_score,
+    precision_recall_curve,
+    roc_auc_score,
+    roc_curve,
+)
 
 PAPER_AUC_LABEL = "paper_auc (hard-label, F1)"
 COMBO_PROBA_NOTE = "combo predict/predict_proba disagree by construction (F1/DEV-28)"
@@ -231,3 +240,114 @@ def summarize_values(values: Sequence[float | None]) -> MetricSummary:
 def summarize(rows: Sequence[MetricsRow]) -> dict[str, MetricSummary]:
     """Per-metric :class:`MetricSummary` over several runs (seeds or folds) of one model."""
     return {m: summarize_values([r.value(m) for r in rows]) for m in METRIC_NAMES}
+
+
+# ----------------------------------------------------------------------------------- curves
+CURVE_GRID_POINTS = 200  # DEV-34 item 7: grid g_i = i / (n - 1), i = 0 .. n - 1
+_GRID_EPS = 1e-12  # float slack when a curve vertex sits exactly on a grid value
+
+
+def curve_grid(n_points: int = CURVE_GRID_POINTS) -> npt.NDArray[np.float64]:
+    """The fixed grid ``i / (n_points - 1)`` of FPR (ROC) and recall (PR) values."""
+    if n_points < 2:
+        raise ValueError(f"a curve grid needs at least 2 points, got {n_points}")
+    return np.linspace(0.0, 1.0, n_points)
+
+
+def _binary_inputs(
+    y_true: Sequence[int] | IntArray, y_score: Sequence[float] | FloatArray
+) -> tuple[IntArray, FloatArray]:
+    t = np.asarray(y_true)
+    s = np.asarray(y_score, dtype=np.float64)
+    if t.ndim != 1 or t.shape != s.shape:
+        raise ValueError(f"y_true {t.shape} and y_score {s.shape} must be 1-D and equal length")
+    if not np.all(np.isfinite(s)):
+        raise ValueError("y_score contains NaN or infinity")
+    if not np.all(np.isin(t, (0, 1))):
+        raise ValueError("y_true must contain only 0 and 1")
+    return t, s
+
+
+def roc_curve_grid(
+    y_true: Sequence[int] | IntArray,
+    y_score: Sequence[float] | FloatArray,
+    n_points: int = CURVE_GRID_POINTS,
+) -> list[float] | None:
+    """TPR on the FPR grid: the largest TPR of a ROC operating point with FPR <= the grid value.
+
+    A realised operating point, no interpolation, non-decreasing in the grid value. ``None`` when
+    ``y_true`` has one class (the curve is undefined, as ``roc_auc`` is).
+    """
+    t, s = _binary_inputs(y_true, y_score)
+    n_pos = int(np.sum(t == 1))
+    if n_pos == 0 or n_pos == t.size:
+        return None
+    fpr, tpr, _ = roc_curve(t, s, drop_intermediate=False)
+    # fpr and tpr are both non-decreasing, fpr[0] == 0: the last vertex with fpr <= g has max tpr
+    idx = np.searchsorted(fpr, curve_grid(n_points) + _GRID_EPS, side="right") - 1
+    return [float(v) for v in tpr[idx]]
+
+
+def pr_curve_grid(
+    y_true: Sequence[int] | IntArray,
+    y_score: Sequence[float] | FloatArray,
+    n_points: int = CURVE_GRID_POINTS,
+) -> list[float] | None:
+    """Precision on the recall grid: the largest precision of an operating point with recall >= g.
+
+    The usual interpolated precision, non-increasing in the grid value. ``None`` when ``y_true``
+    has no positive (as ``pr_auc``).
+    """
+    t, s = _binary_inputs(y_true, y_score)
+    if not np.any(t == 1):
+        return None
+    precision, recall, _ = precision_recall_curve(t, s)
+    order = np.argsort(recall, kind="stable")  # recall ascending
+    rec = recall[order]
+    prec = precision[order]
+    best_from_here = np.maximum.accumulate(prec[::-1])[::-1]  # max precision at recall >= rec[i]
+    idx = np.searchsorted(rec, curve_grid(n_points) - _GRID_EPS, side="left")
+    return [float(v) for v in best_from_here[idx]]
+
+
+@dataclass(frozen=True)
+class CurveRecord:
+    """One model's ROC and PR curves on the fixed grid plus the scalar AUCs of the same row.
+
+    ``roc_tpr[i]`` is the TPR at FPR ``i / (n - 1)``; ``pr_precision[i]`` the precision at recall
+    ``i / (n - 1)``. ``roc_auc`` / ``pr_auc`` are copied from the :class:`MetricsRow`, never
+    recomputed. A curve is ``None`` where its metric is undefined.
+    """
+
+    n_points: int
+    roc_auc: float | None
+    pr_auc: float | None
+    roc_tpr: tuple[float, ...] | None
+    pr_precision: tuple[float, ...] | None
+
+    def as_dict(self) -> dict[str, object]:
+        return {
+            "n_points": self.n_points,
+            "roc_auc": self.roc_auc,
+            "pr_auc": self.pr_auc,
+            "roc_tpr": None if self.roc_tpr is None else list(self.roc_tpr),
+            "pr_precision": None if self.pr_precision is None else list(self.pr_precision),
+        }
+
+
+def curve_grids(
+    y_true: Sequence[int] | IntArray,
+    y_score: Sequence[float] | FloatArray,
+    metrics: MetricsRow,
+    n_points: int = CURVE_GRID_POINTS,
+) -> CurveRecord:
+    """Both curves of one scored test set; the AUCs come from ``metrics`` (same ``y_score``)."""
+    roc = roc_curve_grid(y_true, y_score, n_points)
+    pr = pr_curve_grid(y_true, y_score, n_points)
+    return CurveRecord(
+        n_points,
+        metrics.roc_auc,
+        metrics.pr_auc,
+        None if roc is None else tuple(roc),
+        None if pr is None else tuple(pr),
+    )

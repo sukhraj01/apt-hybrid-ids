@@ -15,7 +15,7 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
-from apt_ids.eval.metrics import MetricsRow, evaluate
+from apt_ids.eval.metrics import CurveRecord, MetricsRow, curve_grids, evaluate
 from apt_ids.models.base import Classifier, FeatureInput, LabelInput
 
 
@@ -26,6 +26,7 @@ class ClassifierRun:
     metrics: MetricsRow
     fit_seconds: float
     predict_seconds: float
+    curves: CurveRecord | None = None
 
 
 def run_classifier(
@@ -35,16 +36,23 @@ def run_classifier(
     x_test: FeatureInput,
     y_test: LabelInput,
     notes: Sequence[str] = (),
+    curve_points: int | None = None,
 ) -> ClassifierRun:
-    """Fit ``clf`` on the train rows, score the test rows with ``predict`` and ``predict_proba``."""
+    """Fit ``clf`` on the train rows, score the test rows with ``predict`` and ``predict_proba``.
+
+    With ``curve_points`` the fixed-grid ROC / PR curves of the same scores are returned too
+    (DEV-34); the metrics are computed exactly as without it.
+    """
     t0 = time.perf_counter()
     clf.fit(x_train, y_train)
     t1 = time.perf_counter()
     y_pred = clf.predict(x_test)
     y_score = clf.predict_proba(x_test)[:, 1]
     t2 = time.perf_counter()
-    metrics = evaluate(np.asarray(y_test), y_pred, y_score, notes)
-    return ClassifierRun(metrics, t1 - t0, t2 - t1)
+    y_true = np.asarray(y_test)
+    metrics = evaluate(y_true, y_pred, y_score, notes)
+    curves = None if curve_points is None else curve_grids(y_true, y_score, metrics, curve_points)
+    return ClassifierRun(metrics, t1 - t0, t2 - t1, curves)
 
 
 @dataclass(frozen=True)

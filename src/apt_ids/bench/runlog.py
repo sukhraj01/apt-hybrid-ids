@@ -49,7 +49,7 @@ def git_info(root: Path) -> dict[str, Any]:
 
 
 def _outcome_dict(o: ModelOutcome) -> dict[str, Any]:
-    return {
+    out: dict[str, Any] = {
         "model": o.model,
         "status": "ok" if o.error is None else "NOT RUN",
         "error": o.error,
@@ -57,6 +57,9 @@ def _outcome_dict(o: ModelOutcome) -> dict[str, Any]:
         "predict_seconds": o.predict_seconds,
         "metrics": None if o.metrics is None else o.metrics.as_dict(),
     }
+    if o.curves is not None:  # only a curve run (DEV-34) has this key: M5 logs are unchanged
+        out["curves"] = o.curves.as_dict()
+    return out
 
 
 def _fold_dict(f: FoldResult) -> dict[str, Any]:
@@ -130,4 +133,47 @@ def write_run_log(
     path = directory / f"{payload['run_id']}.json"
     path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", "utf-8")
     _log.info("wrote run log %s", path)
+    return path
+
+
+def curve_run_id(result: RunResult) -> str:
+    """``curves_<dataset>_<mode>_<arm>_seed<seed>_<first 16 hex of the config hash>``."""
+    return run_id(result).replace("run_", "curves_", 1)
+
+
+def curve_log_payload(
+    result: RunResult,
+    curve_points: int,
+    max_folds: int | None,
+    environment: dict[str, Any] | None = None,
+    git: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """The record of a curve run (DEV-34): the ``run_*`` layout plus the curve fields.
+
+    ``source_run_id`` names the earlier ``run_*`` log of the same config hash that the sanity gate
+    compares with; ``kind`` is ``"curves"``.
+    """
+    payload = run_log_payload(result, environment, git)
+    payload["source_run_id"] = payload["run_id"]
+    payload["run_id"] = curve_run_id(result)
+    payload["kind"] = "curves"
+    payload["curve_points"] = curve_points
+    payload["max_folds"] = max_folds
+    return payload
+
+
+def write_curve_log(
+    result: RunResult,
+    directory: Path,
+    curve_points: int,
+    max_folds: int | None,
+    environment: dict[str, Any] | None = None,
+    git: dict[str, Any] | None = None,
+) -> Path:
+    """Write ``<directory>/curves_<...>.json`` (never a ``run_*`` file) and return its path."""
+    payload = curve_log_payload(result, curve_points, max_folds, environment, git)
+    directory.mkdir(parents=True, exist_ok=True)
+    path = directory / f"{payload['run_id']}.json"
+    path.write_text(json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n", "utf-8")
+    _log.info("wrote curve log %s", path)
     return path

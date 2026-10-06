@@ -32,6 +32,7 @@ from apt_ids.data.contract import LoadedDataset
 from apt_ids.data.sampling import Rounding, stratified_sample
 from apt_ids.eval.metrics import (
     COMBO_PROBA_NOTE,
+    CurveRecord,
     MetricsRow,
     MetricSummary,
     summarize,
@@ -127,6 +128,7 @@ class ModelOutcome:
     fit_seconds: float
     predict_seconds: float
     error: str | None = None
+    curves: CurveRecord | None = None
 
 
 @dataclass(frozen=True)
@@ -358,6 +360,7 @@ def _fit_features_and_score(
     cfg: PipelineConfig,
     seed: int,
     model_cfg: ModelConfig,
+    curve_points: int | None = None,
 ) -> tuple[FeatureReport, dict[str, float], tuple[ModelOutcome, ...]]:
     """Fit the feature steps on the TRAIN rows only, transform both sides, run every model.
 
@@ -368,7 +371,9 @@ def _fit_features_and_score(
     x_te = steps.transform(x_test)
     outcomes: list[ModelOutcome] = []
     for name in cfg.model_names:
-        outcomes.append(_run_model(name, model_cfg, seed, x_tr, y_train, x_te, y_test))
+        outcomes.append(
+            _run_model(name, model_cfg, seed, x_tr, y_train, x_te, y_test, curve_points)
+        )
     return steps.report, steps.seconds, tuple(outcomes)
 
 
@@ -380,12 +385,15 @@ def _run_model(
     y_train: pd.Series,
     x_test: pd.DataFrame,
     y_test: pd.Series,
+    curve_points: int | None = None,
 ) -> ModelOutcome:
     """Run one model; a failure becomes a NOT RUN outcome with the reason (DEV-29, decision 7)."""
     t0 = time.perf_counter()
     try:
         clf = create(name, model_cfg, seed)
-        run = run_classifier(clf, x_train, y_train, x_test, y_test, MODEL_NOTES.get(name, ()))
+        run = run_classifier(
+            clf, x_train, y_train, x_test, y_test, MODEL_NOTES.get(name, ()), curve_points
+        )
     except Exception as exc:  # noqa: BLE001 - recorded as NOT RUN, never swallowed
         msg = f"{type(exc).__name__}: {exc}"
         _log.error("model %s NOT RUN: %s", name, msg)
@@ -397,7 +405,7 @@ def _run_model(
         run.fit_seconds,
         run.predict_seconds,
     )
-    return ModelOutcome(name, run.metrics, run.fit_seconds, run.predict_seconds)
+    return ModelOutcome(name, run.metrics, run.fit_seconds, run.predict_seconds, None, run.curves)
 
 
 def _check_models(cfg: PipelineConfig) -> None:
@@ -416,9 +424,10 @@ def _fold_result(
     cfg: PipelineConfig,
     seed: int,
     model_cfg: ModelConfig,
+    curve_points: int | None = None,
 ) -> FoldResult:
     report, seconds, outcomes = _fit_features_and_score(
-        x_train, y_train, x_test, y_test, cfg, seed, model_cfg
+        x_train, y_train, x_test, y_test, cfg, seed, model_cfg, curve_points
     )
     return FoldResult(
         fold,
@@ -434,10 +443,14 @@ def _fold_result(
 
 
 # ------------------------------------------------------------------------------- run orders
-def run_paper_mode(ds: LoadedDataset, cfg: PipelineConfig, seed: int) -> RunResult:
+def run_paper_mode(
+    ds: LoadedDataset, cfg: PipelineConfig, seed: int, *, curve_points: int | None = None
+) -> RunResult:
     """``paper_mode``: balance FIRST (leaks by design), then split, then fit on the train split.
 
-    Implements the paper's Fig. 1 order (DEV-01, DEV-17, DEV-24).
+    Implements the paper's Fig. 1 order (DEV-01, DEV-17, DEV-24). ``curve_points`` only adds the
+    fixed-grid curves of each model's scores to its outcome (DEV-34); no step and no hashed config
+    value depends on it.
     """
     _check_models(cfg)
     model_cfg = _model_config(ds, cfg)
@@ -460,7 +473,9 @@ def run_paper_mode(ds: LoadedDataset, cfg: PipelineConfig, seed: int) -> RunResu
         StageCount("S4_test", len(y_test), _label_counts(y_test)),
     )
 
-    fold = _fold_result(None, x_train, y_train, x_test, y_test, balance, cfg, seed, model_cfg)
+    fold = _fold_result(
+        None, x_train, y_train, x_test, y_test, balance, cfg, seed, model_cfg, curve_points
+    )
     stages = (*prep.stages, s3, *s4)
     config = run_config_dict(cfg, "paper", "paper", seed, model_cfg)
     return RunResult(
@@ -479,12 +494,20 @@ def run_paper_mode(ds: LoadedDataset, cfg: PipelineConfig, seed: int) -> RunResu
 
 
 def run_honest_mode(
-    ds: LoadedDataset, cfg: PipelineConfig, seed: int, arm: Literal["U", "B"]
+    ds: LoadedDataset,
+    cfg: PipelineConfig,
+    seed: int,
+    arm: Literal["U", "B"],
+    *,
+    curve_points: int | None = None,
+    max_folds: int | None = None,
 ) -> RunResult:
     """``honest_mode``: split FIRST on the unbalanced rows; per fold fit everything on train only.
 
     Arm ``U`` does not balance; arm ``B`` applies SMOTETomek to the train fold only. The test
-    fold is never resampled (DEV-01, DEV-13, DEV-25).
+    fold is never resampled (DEV-01, DEV-13, DEV-25). ``max_folds`` stops after the first folds
+    and ``curve_points`` adds the fixed-grid curves (DEV-34); neither is part of the hashed config
+    and neither changes any evaluated fold.
     """
     _check_models(cfg)
     model_cfg = _model_config(ds, cfg)
@@ -494,6 +517,8 @@ def run_honest_mode(
 
     folds: list[FoldResult] = []
     for split in honest_mode_folds(prep.y.to_numpy(), seed, cfg.n_folds):
+        if max_folds is not None and len(folds) >= max_folds:
+            break
         x_train, y_train = prep.x.iloc[split.train_idx], prep.y.iloc[split.train_idx]
         x_test, y_test = prep.x.iloc[split.test_idx], prep.y.iloc[split.test_idx]
         balance: BalanceReport | None = None
@@ -504,7 +529,16 @@ def run_honest_mode(
         _log.info("honest %s fold %s: train %d test %d", arm, split.fold, len(y_train), len(y_test))
         folds.append(
             _fold_result(
-                split.fold, x_train, y_train, x_test, y_test, balance, cfg, seed, model_cfg
+                split.fold,
+                x_train,
+                y_train,
+                x_test,
+                y_test,
+                balance,
+                cfg,
+                seed,
+                model_cfg,
+                curve_points,
             )
         )
     config = run_config_dict(cfg, "honest", arm, seed, model_cfg)
