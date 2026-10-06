@@ -10,6 +10,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
+import numpy.typing as npt
 import pandas as pd
 from imblearn.combine import SMOTETomek
 
@@ -46,15 +48,10 @@ def _counts(y: pd.Series) -> dict[int, int]:
     return {int(str(k)): int(v) for k, v in vc.items()}
 
 
-def smote_tomek(
+def _resample(
     x: pd.DataFrame, y: pd.Series, seed: int
-) -> tuple[pd.DataFrame, pd.Series, BalanceReport]:
-    """``SMOTETomek(random_state=seed).fit_resample(x, y)`` with a report.
-
-    ``x`` must be numeric and finite; ``y`` binary. Returns the resampled frame (same columns,
-    fresh RangeIndex) and series (same name) plus a :class:`BalanceReport`. Implements Fig. 1
-    balancing stage; everything but ``random_state`` is imbalanced-learn's default.
-    """
+) -> tuple[SMOTETomek, pd.DataFrame, pd.Series, BalanceReport]:
+    """One ``SMOTETomek(random_state=seed).fit_resample`` call, its output and its report."""
     if len(x) != len(y):
         raise ValueError(f"x has {len(x)} rows but y has {len(y)}")
     before = _counts(y)
@@ -80,4 +77,79 @@ def smote_tomek(
         synthetic,
         links,
     )
+    return sampler, x_out, y_out, report
+
+
+def smote_tomek(
+    x: pd.DataFrame, y: pd.Series, seed: int
+) -> tuple[pd.DataFrame, pd.Series, BalanceReport]:
+    """``SMOTETomek(random_state=seed).fit_resample(x, y)`` with a report.
+
+    ``x`` must be numeric and finite; ``y`` binary. Returns the resampled frame (same columns,
+    fresh RangeIndex) and series (same name) plus a :class:`BalanceReport`. Implements Fig. 1
+    balancing stage; everything but ``random_state`` is imbalanced-learn's default.
+    """
+    _, x_out, y_out, report = _resample(x, y, seed)
     return x_out, y_out, report
+
+
+@dataclass(frozen=True)
+class MarkedResample:
+    """A SMOTETomek output with every row marked real or synthetic (docs/DEVIATIONS.md DEV-33).
+
+    ``x`` / ``y`` equal what :func:`smote_tomek` returns for the same input and seed (same rows,
+    same order). ``is_synthetic[i]`` is ``True`` for a row SMOTE created and Tomek kept;
+    ``source_index[i]`` is the positional index of the input row a real output row is, and ``-1``
+    for a synthetic one. ``real_removed`` / ``synthetic_removed`` count the rows Tomek links took
+    out (real input rows absent from the output; created rows that did not survive).
+    """
+
+    x: pd.DataFrame
+    y: pd.Series
+    is_synthetic: npt.NDArray[np.bool_]
+    source_index: npt.NDArray[np.int64]
+    report: BalanceReport
+    real_removed: int
+    synthetic_removed: int
+
+    @property
+    def n_real(self) -> int:
+        return int((~self.is_synthetic).sum())
+
+    @property
+    def n_synthetic(self) -> int:
+        return int(self.is_synthetic.sum())
+
+
+def smote_tomek_marked(x: pd.DataFrame, y: pd.Series, seed: int) -> MarkedResample:
+    """:func:`smote_tomek` plus the real / synthetic mark of every output row.
+
+    The mark is derived from the one ``SMOTETomek`` call: SMOTE appends its synthetic rows after
+    the ``n`` input rows and the Tomek step selects rows by index (``tomek_.sample_indices_``, the
+    kept positions in SMOTE's output), so a kept position ``>= n`` is synthetic and a kept
+    position ``< n`` is input row ``position``. Raises ``RuntimeError`` if the kept positions do
+    not line up with the output (not ascending, wrong count, or a real output row that is not
+    exactly its input row), so a library change cannot silently mislabel rows.
+    """
+    sampler, x_out, y_out, report = _resample(x, y, seed)
+    n = len(x)
+    kept = np.asarray(sampler.tomek_.sample_indices_, dtype=np.int64)
+    if kept.shape != (len(x_out),) or (kept.size > 1 and not np.all(np.diff(kept) > 0)):
+        raise RuntimeError("SMOTETomek kept positions do not line up with its output")
+    is_synthetic = kept >= n
+    source_index = np.where(is_synthetic, -1, kept).astype(np.int64)
+    real = ~is_synthetic
+    if not np.array_equal(x_out.to_numpy()[real], x.to_numpy()[source_index[real]]):
+        raise RuntimeError("a real SMOTETomek output row differs from its input row")
+    if not np.array_equal(y_out.to_numpy()[real], y.to_numpy()[source_index[real]]):
+        raise RuntimeError("a real SMOTETomek output label differs from its input label")
+    n_syn = int(is_synthetic.sum())
+    return MarkedResample(
+        x_out,
+        y_out,
+        is_synthetic,
+        source_index,
+        report,
+        real_removed=n - int(real.sum()),
+        synthetic_removed=report.synthetic - n_syn,
+    )

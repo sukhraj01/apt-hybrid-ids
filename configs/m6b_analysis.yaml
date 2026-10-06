@@ -1,0 +1,42 @@
+# M6b honest-mode analyses: the frozen analysis spec (docs/DEVIATIONS.md DEV-33).
+# Committed BEFORE any M6b number exists. Every key is read by apt_ids.bench.ablation; an
+# unknown or missing key is an error. The dataset frames are the four frozen M5 study configs,
+# unchanged (their config hashes stay as they are). No tuning, no extra arms, seeds or ablations.
+design: m6b-1
+
+datasets:
+  nsl_kdd:
+    study: configs/nsl_kdd_m5.yaml
+    port_column: null           # no port feature in the model matrix: no ablation (DEV-33 item 8)
+  unsw_nb15:
+    study: configs/unsw_nb15_m5.yaml
+    port_column: null           # partition files carry no sport/dsport: no ablation
+  cic_ids2017:
+    study: configs/cic_ids2017_m5.yaml
+    port_column: Destination Port
+  cse_cic_ids2018:
+    study: configs/cse_cic_ids2018_m5.yaml
+    port_column: Dst Port
+
+fold_seeds: [0, 1, 2]           # one seed drives the sample, folds, SMOTETomek, MI and models
+
+# Compute-bounded subset (DEV-33 item 7). Excluded: svm, kernel_svm (libsvm cost and the DEV-30
+# cap), cnn, ann (cost; mlp stands for the DL family), gradient_boosting, adaboost (redundant with
+# xgboost / random_forest for this question).
+models:
+  - knn
+  - decision_tree
+  - random_forest
+  - xgboost
+  - logistic_regression
+  - naive_bayes
+  - hybrid_combo
+  - hybrid_proba_avg
+  - mlp
+
+seed_restricted:
+  mlp: [0]                      # mlp runs at fold seed 0 only
+
+single_feature_models:          # trained on the port column alone under H0 (descriptive)
+  - decision_tree
+  - xgboost

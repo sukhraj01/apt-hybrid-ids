@@ -141,3 +141,49 @@ def honest_mode_folds(y: Labels, seed: int, k: int = 5) -> Iterator[SplitResult]
     skf = StratifiedKFold(n_splits=k, shuffle=True, random_state=seed)
     for fold, (train, test) in enumerate(skf.split(np.zeros(labels.size), labels)):
         yield _result("honest", seed, fold, labels, train, test)
+
+
+def synthetic_fold_assignment(y_synthetic: Labels, k: int, seed: int) -> npt.NDArray[np.int64]:
+    """Fold (0..k-1) of each synthetic row: seeded, and equal shares per class (DEV-33 item 2).
+
+    ``y_synthetic`` are the labels of the synthetic rows in output order. Per class (sorted), the
+    rows are put in a ``RandomState(seed)`` permutation and dealt round-robin, so every fold gets
+    ``floor(m / k)`` or ``ceil(m / k)`` of a class with ``m`` rows. Uniform at random given the
+    class, independent of the real rows' folds. Implements the leaky arm's synthetic-row
+    placement (M6b, ``paper_mode``'s unstratified split, DEV-24, made paired with
+    ``honest_mode``'s folds).
+    """
+    labels = _as_labels(y_synthetic)
+    if k < 2:
+        raise ValueError(f"k must be at least 2, got {k}")
+    rng = np.random.RandomState(seed)
+    folds = np.full(labels.size, -1, dtype=np.int64)
+    for cls in np.unique(labels):
+        pos = np.flatnonzero(labels == cls)
+        order = rng.permutation(pos.size)
+        folds[pos[order]] = np.arange(pos.size, dtype=np.int64) % k
+    return folds
+
+
+def prevalence_matched_indices(y: Labels, seed: int) -> npt.NDArray[np.int64]:
+    """Sorted positional indices of a prevalence-.5 subsample of ``y`` (DEV-33 item 3).
+
+    Every row of the minority class is kept, plus a uniform sample without replacement of the
+    majority class of the minority's size (``RandomState(seed)``); equal classes keep every row.
+    Labels in, indices out: nothing is resampled or synthesized. Raises if a class is absent.
+    """
+    labels = _as_labels(y)
+    classes, counts = np.unique(labels, return_counts=True)
+    if classes.size != 2:
+        raise ValueError(f"need both classes to match a prevalence, got {classes.tolist()}")
+    if counts[0] == counts[1]:
+        return np.arange(labels.size, dtype=np.int64)
+    minority, majority = (
+        (classes[0], classes[1]) if counts[0] < counts[1] else (classes[1], classes[0])
+    )
+    n_min = int(counts.min())
+    rng = np.random.RandomState(seed)
+    major_pos = np.flatnonzero(labels == majority)
+    picked = rng.choice(major_pos, size=n_min, replace=False)
+    keep = np.concatenate([np.flatnonzero(labels == minority), picked])
+    return np.sort(keep).astype(np.int64)

@@ -2,11 +2,14 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 import pandas as pd
 
+from apt_ids.bench import ablation
+from apt_ids.bench.ablation import AnalysisSpec, DatasetSpec
 from apt_ids.bench.harness import PipelineConfig
 from apt_ids.data.contract import LoadedDataset
 
@@ -42,3 +45,14 @@ def config(models: tuple[str, ...] = FAST, **kw: Any) -> PipelineConfig:
     base: dict[str, Any] = {"dataset": "synthetic", "sample_frac": 1.0, "mi_k": 5}
     base.update(kw)
     return PipelineConfig(model_names=models, **base)
+
+
+def make_spec(models: tuple[str, ...] = FAST, port: str | None = "f3") -> AnalysisSpec:
+    return AnalysisSpec(
+        design=ablation.DESIGN,
+        datasets={"synthetic": DatasetSpec(Path("unused.yaml"), port)},
+        fold_seeds=(0, 1, 2),
+        models=models,
+        seed_restricted={},
+        single_feature_models=("decision_tree", "naive_bayes"),
+    )

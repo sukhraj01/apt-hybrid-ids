@@ -68,3 +68,36 @@ def test_rejects_single_class_and_length_mismatch() -> None:
 
 def test_signature_has_no_mode_parameter() -> None:
     assert list(inspect.signature(smote_tomek).parameters) == ["x", "y", "seed"]
+
+
+# ---------------------------------------------------------------- smote_tomek_marked (M6b, DEV-33)
+def test_marked_output_equals_smote_tomek_and_marks_rows() -> None:
+    from apt_ids.balance.smote_tomek import smote_tomek_marked
+
+    x, y = _xy()
+    x_res, y_res, rep = smote_tomek(x, y, 3)
+    m = smote_tomek_marked(x, y, 3)
+    pd.testing.assert_frame_equal(m.x, x_res)  # same rows, same order
+    pd.testing.assert_series_equal(m.y, y_res)
+    assert m.report == rep
+    real = ~m.is_synthetic
+    # real rows are exactly their input rows; synthetic rows are marked -1 and are new vectors
+    assert np.array_equal(m.x.to_numpy()[real], x.to_numpy()[m.source_index[real]])
+    assert np.all(m.source_index[m.is_synthetic] == -1)
+    input_rows = {tuple(r) for r in x.to_numpy()}
+    assert all(tuple(r) not in input_rows for r in m.x.to_numpy()[m.is_synthetic])
+    # counts: created = kept + removed synthetic; input = kept real + removed real
+    assert m.n_synthetic + m.synthetic_removed == rep.synthetic
+    assert m.n_real + m.real_removed == len(x)
+    assert m.n_real + m.n_synthetic == rep.n_total_after
+    assert m.real_removed + m.synthetic_removed == 2 * (rep.tomek_links_removed or 0)
+    assert m.real_removed > 0  # the overlapping fixture has Tomek links
+    assert len(set(m.source_index[real].tolist())) == m.n_real  # no real row is used twice
+
+
+def test_marked_rejects_one_class() -> None:
+    from apt_ids.balance.smote_tomek import smote_tomek_marked
+
+    x, _ = _xy()
+    with pytest.raises(ValueError, match="two classes"):
+        smote_tomek_marked(x, pd.Series([0] * len(x)), 0)

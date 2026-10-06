@@ -235,3 +235,38 @@ def test_paper_mode_order_filters_then_smote_tomek_then_split_then_fit_on_train(
     # D6 (iv): the two modes give different train/test row sets for the same seed
     honest0 = next(honest_mode_folds(y2.to_numpy(), seed=0, k=5))
     assert honest0.n_test != res.n_test or not np.array_equal(honest0.test_idx, res.test_idx)
+
+
+# ------------------------------------------------- M6b helpers (docs/DEVIATIONS.md DEV-33)
+def test_synthetic_fold_assignment_is_seeded_with_equal_shares() -> None:
+    from apt_ids.split.splitters import synthetic_fold_assignment
+
+    y = np.array([1] * 23 + [0] * 8)
+    a = synthetic_fold_assignment(y, 5, seed=4)
+    assert np.array_equal(a, synthetic_fold_assignment(y, 5, seed=4))
+    assert not np.array_equal(a, synthetic_fold_assignment(y, 5, seed=5))
+    for cls, m in ((1, 23), (0, 8)):
+        counts = np.bincount(a[y == cls], minlength=5)
+        assert counts.sum() == m and counts.max() - counts.min() <= 1
+    assert a.min() == 0 and a.max() == 4
+    assert synthetic_fold_assignment(np.array([], dtype=np.int64), 5, 0).size == 0
+    with pytest.raises(ValueError, match="at least 2"):
+        synthetic_fold_assignment(y, 1, 0)
+
+
+def test_prevalence_matched_indices() -> None:
+    from apt_ids.split.splitters import prevalence_matched_indices
+
+    y = np.array([0] * 70 + [1] * 30)
+    idx = prevalence_matched_indices(y, 3)
+    assert np.array_equal(idx, np.sort(idx)) and len(set(idx.tolist())) == idx.size
+    assert (y[idx] == 1).sum() == 30 and (y[idx] == 0).sum() == 30  # prevalence exactly .5
+    assert set(np.flatnonzero(y == 1)) <= set(idx.tolist())  # every minority row kept
+    assert np.array_equal(idx, prevalence_matched_indices(y, 3))  # seeded
+    assert not np.array_equal(idx, prevalence_matched_indices(y, 4))
+    flipped = prevalence_matched_indices(1 - y, 3)  # the majority may be the positive class
+    assert ((1 - y)[flipped] == 1).sum() == ((1 - y)[flipped] == 0).sum() == 30
+    even = np.array([0, 1] * 10)
+    assert np.array_equal(prevalence_matched_indices(even, 0), np.arange(20))
+    with pytest.raises(ValueError, match="both classes"):
+        prevalence_matched_indices(np.zeros(5, dtype=int), 0)

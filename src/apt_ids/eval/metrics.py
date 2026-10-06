@@ -99,6 +99,17 @@ class MetricsRow:
         }
 
 
+def balanced_accuracy(row: MetricsRow) -> float | None:
+    """``(TPR + TNR) / 2`` of one metrics row; ``None`` when either rate is undefined (DEV-33).
+
+    Numerically the paper's hard-label "AUC" (``paper_auc``, DEV-15); it is reported under its own
+    name so that a column called AUC is always a score-based one.
+    """
+    if row.recall is None or row.specificity is None:
+        return None
+    return (row.recall + row.specificity) / 2.0
+
+
 def _ratio(num: int, den: int) -> float | None:
     return num / den if den > 0 else None
 

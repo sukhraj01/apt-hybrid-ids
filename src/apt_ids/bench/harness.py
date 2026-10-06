@@ -299,6 +299,57 @@ def prepare_s2(ds: LoadedDataset, cfg: PipelineConfig, seed: int) -> PreparedDat
     return PreparedData(x, y, tuple(stages), seconds, one_hot)
 
 
+@dataclass(frozen=True)
+class FittedFeatureSteps:
+    """The Pearson -> mutual-information -> scaler chain fitted on one set of train rows.
+
+    ``transform`` applies the chain, unchanged, to any other rows; ``report`` and ``seconds`` are
+    what a run log records about the fit (``seconds`` has the keys ``pearson``, ``mutual_info`` and
+    ``scale``).
+    """
+
+    pearson: PearsonFilter
+    mi: MutualInfoSelector
+    scaler: Standardizer
+    report: FeatureReport
+    seconds: dict[str, float]
+
+    def transform(self, x: pd.DataFrame) -> pd.DataFrame:
+        return self.scaler.transform(self.mi.transform(self.pearson.transform(x)))
+
+
+def fit_feature_steps(
+    x_train: pd.DataFrame, y_train: pd.Series, cfg: PipelineConfig, seed: int
+) -> tuple[FittedFeatureSteps, pd.DataFrame]:
+    """Fit Pearson -> MI -> scaler on the TRAIN rows only; return the steps and the train matrix.
+
+    Mode-free: it is handed the finished train rows and cannot tell which mode (or which M6b arm)
+    made them. Implements paper §3.2 feature selection and standardisation (DEV-17).
+    """
+    seconds: dict[str, float] = {}
+    n_input = x_train.shape[1]
+
+    t0 = time.perf_counter()
+    pearson = PearsonFilter(cfg.corr_threshold).fit(x_train)
+    xa_train = pearson.transform(x_train)
+    seconds["pearson"] = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    mi = MutualInfoSelector(cfg.mi_k, seed).fit(xa_train, y_train)
+    xb_train = mi.transform(xa_train)
+    seconds["mutual_info"] = time.perf_counter() - t0
+
+    t0 = time.perf_counter()
+    scaler = Standardizer().fit(xb_train)
+    x_tr = scaler.transform(xb_train)
+    seconds["scale"] = time.perf_counter() - t0
+
+    assert mi.scores_ is not None  # fitted above
+    ranking = tuple((name, float(mi.scores_[name])) for name in mi.ranking_)
+    report = FeatureReport(n_input, pearson.drop_columns_, mi.selected_columns_, ranking)
+    return FittedFeatureSteps(pearson, mi, scaler, report, seconds), x_tr
+
+
 def _fit_features_and_score(
     x_train: pd.DataFrame,
     y_train: pd.Series,
@@ -308,36 +359,17 @@ def _fit_features_and_score(
     seed: int,
     model_cfg: ModelConfig,
 ) -> tuple[FeatureReport, dict[str, float], tuple[ModelOutcome, ...]]:
-    """Fit Pearson -> MI -> scaler on the TRAIN rows only, transform both sides, run every model.
+    """Fit the feature steps on the TRAIN rows only, transform both sides, run every model.
 
     Mode-free: it is handed the finished train and test rows and cannot tell which mode made them.
     Implements paper §3.2 feature selection and standardisation (DEV-17) and Fig. 1 classifiers.
     """
-    seconds: dict[str, float] = {}
-    n_input = x_train.shape[1]
-
-    t0 = time.perf_counter()
-    pearson = PearsonFilter(cfg.corr_threshold).fit(x_train)
-    xa_train, xa_test = pearson.transform(x_train), pearson.transform(x_test)
-    seconds["pearson"] = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    mi = MutualInfoSelector(cfg.mi_k, seed).fit(xa_train, y_train)
-    xb_train, xb_test = mi.transform(xa_train), mi.transform(xa_test)
-    seconds["mutual_info"] = time.perf_counter() - t0
-
-    t0 = time.perf_counter()
-    scaler = Standardizer().fit(xb_train)
-    x_tr, x_te = scaler.transform(xb_train), scaler.transform(xb_test)
-    seconds["scale"] = time.perf_counter() - t0
-
-    assert mi.scores_ is not None  # fitted above
-    ranking = tuple((name, float(mi.scores_[name])) for name in mi.ranking_)
-    report = FeatureReport(n_input, pearson.drop_columns_, mi.selected_columns_, ranking)
+    steps, x_tr = fit_feature_steps(x_train, y_train, cfg, seed)
+    x_te = steps.transform(x_test)
     outcomes: list[ModelOutcome] = []
     for name in cfg.model_names:
         outcomes.append(_run_model(name, model_cfg, seed, x_tr, y_train, x_te, y_test))
-    return report, seconds, tuple(outcomes)
+    return steps.report, steps.seconds, tuple(outcomes)
 
 
 def _run_model(
@@ -494,12 +526,14 @@ def run_honest_mode(
 __all__ = [
     "Arm",
     "FeatureReport",
+    "FittedFeatureSteps",
     "FoldResult",
     "ModelOutcome",
     "PipelineConfig",
     "PreparedData",
     "RunResult",
     "StageCount",
+    "fit_feature_steps",
     "forbidden_columns",
     "prepare_s2",
     "run_config_dict",
