@@ -135,6 +135,20 @@ values, or a logged, understood divergence per model.
 
 ---
 
+## M6b — Honest-mode analyses `[x]`
+
+- [x] DEV-33 (design frozen before any code or number; session 26)
+- [x] `bench/ablation.py`, `bench/analysis.py`, `bench/m6b_report.py`, `scripts/run_m6b.py`, `scripts/report_m6b.py`; `balance.smote_tomek_marked`, `split.synthetic_fold_assignment` / `prevalence_matched_indices`, `eval.balanced_accuracy` / `run_classifier_views` (655 tests)
+- [x] Leakage decomposition (D_synth, D_leak, D_bal, D_prev) on all four datasets, nine models, fold seeds {0, 1, 2} (`mlp`: 0)
+- [x] Prevalence-matched view P and the natural-vs-P sanity check
+- [x] `Dst Port` / `Destination Port` ablation (CIC-IDS2017, CSE-CIC-IDS2018) and the single-feature check
+- [x] Hybrid-variant comparison from the existing `paper_mode` logs
+- [x] H0 / H1 cross-check against the M5 arms U / B
+
+**Exit:** `results/analysis/m6b_*.csv` committed, `measured` lines in `RESULTS.md`, findings tables in `sessions/2026-10-06-26-m6b-honest-mode-analyses.md`.
+
+---
+
 ## M7 — Full reproduction + honest re-evaluation `[ ]`
 
 - [x] `bench/harness.py` (+ `study.py`, `runlog.py`, `report.py`; session 22) ; [ ] `bench/emit.py`

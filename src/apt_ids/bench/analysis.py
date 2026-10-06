@@ -284,6 +284,28 @@ def mi_means(
     return [(f, sums[f] / counts[f], counts[f], fits) for f in ranked]
 
 
+def mi_top_single(
+    logs: Iterable[dict[str, Any]],
+    dataset: str,
+    variant: str,
+    arm: str,
+    seed: int = 0,
+    fold: int = 0,
+    top: int = 10,
+) -> list[tuple[str, float]]:
+    """The ``top`` best-ranked columns by MI of one fit (the M5 convention: seed 0, fold 0)."""
+    for log in logs:
+        if log["dataset"] != dataset or log["variant"] != variant or log["seed"] != seed:
+            continue
+        for f in log["folds"]:
+            if f["fold"] != fold:
+                continue
+            for a in f["arms"]:
+                if a["arm"] == arm and a["features"] is not None:
+                    return [(n, float(sc)) for n, sc in a["features"]["mi_ranking"][:top]]
+    return []
+
+
 @dataclass(frozen=True)
 class CrossRow:
     """Largest |M6b - M5| over folds and metrics for one (dataset, arm pair, model)."""

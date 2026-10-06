@@ -319,3 +319,44 @@ def misc_lines(
 
 def _f(v: float | None) -> str:
     return "n/a" if v is None else f"{v:.4f}"
+
+
+def ablation_lines(
+    logs: Sequence[dict[str, Any]], index: Index, dataset: str, date: str
+) -> list[str]:
+    """``measured`` lines of the with-minus-without differences: one per model, one headline.
+
+    Each cell is ``arm/view[f1 bacc roc_auc pr_auc]`` as ``mean±std(units above 0/units)``; the
+    headline line is the mean over the models of the per-model mean difference (F1 and roc_auc).
+    """
+    rows = analysis.ablation_diffs(index, dataset)
+    if not rows:
+        return []
+    ids = _ids(logs, dataset, "main") + "+" + _ids(logs, dataset, "ablation")
+    dm = _diff_map(rows)
+    lines: list[str] = []
+    for model in analysis.models_in(index, dataset, "ablation"):
+        parts = []
+        n = 0
+        for arm, view in ABLATION_CELLS:
+            body = []
+            for m in DECOMP_METRICS:
+                d = dm.get((model, f"with-without {arm}/{view}", m))
+                if d is None:
+                    continue
+                n = max(n, d.n)
+                body.append(f"{SHORT[m]}={signed(d.summary)}({d.n_positive}/{d.n})")
+            parts.append(f"{arm}/{view}[{' '.join(body)}]")
+        lines.append(
+            f"{date} | detection/{dataset} | M6b port ablation with-minus-without {model} "
+            f"(units n={n}) | {' '.join(parts)} | measured | {ids} "
+            f"| DEV-33 item 8; (units above zero/units)"
+        )
+    for line in ablation_headline(index, dataset):
+        cell, _, rest = line.partition(": ")
+        lines.append(
+            f"{date} | detection/{dataset} | M6b port ablation headline {cell} "
+            f"| {rest.replace(', ', ' ')} | measured | {ids} | DEV-33 item 8; mean over models of "
+            f"with-minus-without"
+        )
+    return lines

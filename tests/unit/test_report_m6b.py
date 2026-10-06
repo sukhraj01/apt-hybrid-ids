@@ -64,6 +64,7 @@ def test_report_writes_every_csv_and_the_markdown(logs_dir: Path, tmp_path: Path
     assert {
         "m6b_levels.csv", "m6b_decomposition.csv", "m6b_ablation_with_minus_without.csv",
         "m6b_prevalence_sanity.csv", "m6b_mi_top10_h0.csv", "m6b_wall_seconds.csv",
+        "m6b_mi_top10_h0_seed0_fold0.csv",
         "m6b_not_run.csv", "m6b_resample_vs_m5_paper_mode.csv", "m6b_crosscheck_vs_m5.csv",
         "m6b_hybrid_comparison.csv",
     } <= names  # fmt: skip
@@ -90,6 +91,16 @@ def test_results_lines_cover_arms_decomposition_and_misc(logs_dir: Path) -> None
     assert sum("M6b decomposition" in line for line in lines) == len(FAST)
     assert any("natural[f1=" in line and "P[f1=" in line for line in lines)
     assert not any("paper_auc" in line for line in lines)
+
+
+def test_ablation_lines_are_one_per_model_plus_the_headline(logs_dir: Path) -> None:
+    logs = analysis.load_unit_logs(logs_dir)
+    index = analysis.build_index(logs)
+    lines = m6b_report.ablation_lines(logs, index, "nsl_kdd", "2026-10-06")
+    assert len(lines) == len(FAST) + len(analysis.ABLATION_CELLS)
+    assert all(" | measured | " in line for line in lines)
+    assert sum("headline" in line for line in lines) == len(analysis.ABLATION_CELLS)
+    assert m6b_report.ablation_lines(logs, index, "unsw_nb15", "2026-10-06") == []
 
 
 def test_append_refuses_dirty_logs(logs_dir: Path, tmp_path: Path) -> None:

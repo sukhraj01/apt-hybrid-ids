@@ -1,0 +1,61 @@
+dataset,variant,rank,feature,mean_mi,fits_present,fits
+nsl_kdd,main,1,src_bytes,0.541666,15,15
+nsl_kdd,main,2,dst_bytes,0.433508,15,15
+nsl_kdd,main,3,diff_srv_rate,0.322646,15,15
+nsl_kdd,main,4,same_srv_rate,0.319624,15,15
+nsl_kdd,main,5,flag_SF,0.309143,15,15
+nsl_kdd,main,6,dst_host_srv_count,0.301256,15,15
+nsl_kdd,main,7,dst_host_same_srv_rate,0.275789,13,15
+nsl_kdd,main,8,dst_host_diff_srv_rate,0.259915,15,15
+nsl_kdd,main,9,logged_in,0.254791,15,15
+nsl_kdd,main,10,count,0.234977,15,15
+unsw_nb15,main,1,smean,0.236147,15,15
+unsw_nb15,main,2,ct_state_ttl,0.209279,15,15
+unsw_nb15,main,3,dmean,0.187821,15,15
+unsw_nb15,main,4,sttl,0.184355,15,15
+unsw_nb15,main,5,tcprtt,0.183958,15,15
+unsw_nb15,main,6,dttl,0.182534,15,15
+unsw_nb15,main,7,dinpkt,0.166021,15,15
+unsw_nb15,main,8,sload,0.165796,15,15
+unsw_nb15,main,9,rate,0.158772,15,15
+unsw_nb15,main,10,ackdat,0.153370,15,15
+cic_ids2017,main,1,Total Length of Bwd Packets,0.302314,1,15
+cic_ids2017,main,2,Total Length of Fwd Packets,0.275745,11,15
+cic_ids2017,main,3,Init_Win_bytes_backward,0.270500,15,15
+cic_ids2017,main,4,Bwd Packet Length Max,0.266763,15,15
+cic_ids2017,main,5,Destination Port,0.262145,15,15
+cic_ids2017,main,6,Init_Win_bytes_forward,0.251174,15,15
+cic_ids2017,main,7,Fwd Packet Length Max,0.242150,15,15
+cic_ids2017,main,8,Flow Bytes/s,0.205405,15,15
+cic_ids2017,main,9,Flow Duration,0.196454,15,15
+cic_ids2017,main,10,Fwd Header Length,0.193234,8,15
+cic_ids2017,ablation,1,Total Length of Bwd Packets,0.303149,1,15
+cic_ids2017,ablation,2,Total Length of Fwd Packets,0.275538,11,15
+cic_ids2017,ablation,3,Init_Win_bytes_backward,0.270461,15,15
+cic_ids2017,ablation,4,Bwd Packet Length Max,0.266475,15,15
+cic_ids2017,ablation,5,Init_Win_bytes_forward,0.251249,15,15
+cic_ids2017,ablation,6,Fwd Packet Length Max,0.242095,15,15
+cic_ids2017,ablation,7,Flow Bytes/s,0.205597,15,15
+cic_ids2017,ablation,8,Flow Duration,0.196224,15,15
+cic_ids2017,ablation,9,Fwd Header Length,0.193820,8,15
+cic_ids2017,ablation,10,Bwd Packets/s,0.188446,15,15
+cse_cic_ids2018,main,1,Init Fwd Win Byts,0.247938,15,15
+cse_cic_ids2018,main,2,Dst Port,0.218968,15,15
+cse_cic_ids2018,main,3,Fwd Header Len,0.192245,1,15
+cse_cic_ids2018,main,4,TotLen Fwd Pkts,0.187455,1,15
+cse_cic_ids2018,main,5,Fwd Pkt Len Max,0.186192,15,15
+cse_cic_ids2018,main,6,Bwd Pkt Len Mean,0.182640,15,15
+cse_cic_ids2018,main,7,Fwd Pkt Len Mean,0.181512,15,15
+cse_cic_ids2018,main,8,Bwd Pkt Len Max,0.178093,15,15
+cse_cic_ids2018,main,9,Flow IAT Max,0.130213,11,15
+cse_cic_ids2018,main,10,Tot Bwd Pkts,0.124314,15,15
+cse_cic_ids2018,ablation,1,Init Fwd Win Byts,0.248346,15,15
+cse_cic_ids2018,ablation,2,TotLen Fwd Pkts,0.190208,1,15
+cse_cic_ids2018,ablation,3,Fwd Header Len,0.187571,1,15
+cse_cic_ids2018,ablation,4,Fwd Pkt Len Max,0.185778,15,15
+cse_cic_ids2018,ablation,5,Bwd Pkt Len Mean,0.182872,15,15
+cse_cic_ids2018,ablation,6,Fwd Pkt Len Mean,0.182053,15,15
+cse_cic_ids2018,ablation,7,Bwd Pkt Len Max,0.178419,15,15
+cse_cic_ids2018,ablation,8,Flow IAT Max,0.130309,11,15
+cse_cic_ids2018,ablation,9,Tot Bwd Pkts,0.126045,15,15
+cse_cic_ids2018,ablation,10,Flow Duration,0.118616,15,15

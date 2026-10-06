@@ -119,6 +119,27 @@ def test_mi_means_rank_by_mean_score_and_count_the_fits() -> None:
     assert [(f, round(s, 3), k, n) for f, s, k, n in top] == [("a", 0.5, 1, 2), ("b", 0.4, 2, 2)]
 
 
+def test_mi_top_single_reads_one_fit() -> None:
+    def fit(ranking: list[list[Any]]) -> dict[str, Any]:
+        return {"arm": "H0", "features": {"mi_ranking": ranking}, "models": []}
+
+    logs = [
+        {
+            "dataset": "d",
+            "variant": "main",
+            "seed": s,
+            "folds": [{"fold": 0, "arms": [fit([[f"f{s}", 0.9], ["g", 0.1]])]}],
+        }
+        for s in (0, 1)
+    ]
+    assert analysis.mi_top_single(logs, "d", "main", "H0", top=1) == [("f0", 0.9)]
+    assert analysis.mi_top_single(logs, "d", "main", "H0", seed=1, top=2) == [
+        ("f1", 0.9),
+        ("g", 0.1),
+    ]
+    assert analysis.mi_top_single(logs, "d", "ablation", "H0") == []
+
+
 def test_prevalence_sanity_reports_the_largest_difference() -> None:
     a = _log("d", "main", 0, {("H0", "natural"): [0.9], ("H0", "P"): [0.8]})
     index = analysis.build_index([a])

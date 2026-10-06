@@ -85,6 +85,18 @@ def _write_csvs(
                 analysis.mi_means(logs, ds, variant, "H0"), start=1
             ):
                 mi_rows.append([ds, variant, rank, feat, score, k, n])
+    single_rows: list[list[object]] = []
+    for ds in datasets:
+        for variant in ("main", "ablation"):
+            for rank, (feat, score) in enumerate(
+                analysis.mi_top_single(logs, ds, variant, "H0"), start=1
+            ):
+                single_rows.append([ds, variant, rank, feat, score])
+    analysis.write_csv(
+        out / "m6b_mi_top10_h0_seed0_fold0.csv",
+        ["dataset", "variant", "rank", "feature", "mi"],
+        single_rows,
+    )
     analysis.write_csv(
         out / "m6b_mi_top10_h0.csv",
         ["dataset", "variant", "rank", "feature", "mean_mi", "fits_present", "fits"],
@@ -114,6 +126,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--results-md", type=Path, default=ROOT / "RESULTS.md")
     ap.add_argument("--date", default="2026-10-06")
     ap.add_argument("--append-results", action="store_true")
+    ap.add_argument(
+        "--append-part",
+        choices=("all", "ablation_diffs"),
+        default="all",
+        help="with --append-results: all lines, or only the with-minus-without ablation lines",
+    )
     ap.add_argument("--allow-dirty-logs", action="store_true", help="plumbing only; no RESULTS")
     args = ap.parse_args(argv)
 
@@ -204,9 +222,13 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.append_results:
         lines: list[str] = []
-        for ds in datasets:
-            lines += m6b_report.results_lines(logs, index, ds, args.date)
-        lines += m6b_report.misc_lines(args.date, index, datasets, logs, cross, hybrids, m5_ids)
+        if args.append_part == "all":
+            for ds in datasets:
+                lines += m6b_report.results_lines(logs, index, ds, args.date)
+            lines += m6b_report.misc_lines(args.date, index, datasets, logs, cross, hybrids, m5_ids)
+        else:
+            for ds in datasets:
+                lines += m6b_report.ablation_lines(logs, index, ds, args.date)
         with open(args.results_md, "a", encoding="utf-8") as fh:
             fh.write(
                 "\n## M6b honest-mode analyses (DEV-33)\n\n```\n" + "\n".join(lines) + "\n```\n"
