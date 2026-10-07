@@ -178,12 +178,24 @@ values, or a logged, understood divergence per model.
 
 ---
 
+## M9 — Cross-day generalization and repair study (CIC-IDS2017) `[~]`
+
+- [x] DEV-38 (design frozen before any code or number; session 31)
+- [ ] Code: `split/cross_day.py`, `eval.metrics.{tpr_at_fpr,per_group_recall}`, `eval/thresholds.py`, `bench/crossday*.py`, `scripts/run_m9.py`, `configs/m9_crossday.yaml`, tests
+- [ ] Spec freeze (run list, units, expected config hashes) and the counts-only plumbing check on ada
+- [ ] Nine unit runs on ada (X0, X1, X2 x seeds 0-2), `results/analysis/m9_*.csv`, four figures, `RESULTS.md` lines
+- [ ] FINDINGS section "Cross-day generalization (M9)"
+
+**Exit:** hypotheses H-port, H-weight, H-threshold labelled by the DEV-38 rules; H-gap and H-or reported; every number traces to a committed log.
+
+---
+
 ## Stretch milestones (ADD, not required for M0–M8)
 
 ### ADD candidate (unscheduled) — SMOTE after scaling
 Run `honest_mode` with the resampler after the scaler (not the paper's relative order, `docs/ARCHITECTURE.md` D4); not implemented.
 
-### M9 — Dst-Port / shortcut-feature audit, generalized `[ ]`
+### M12 — Dst-Port / shortcut-feature audit, generalized `[ ]` *(formerly the stretch "M9"; renumbered in session 31 because M9 now names the cross-day study)*
 Extend DEV-08's single-feature ablation to a systematic leave-one-feature-out sweep over the
 top-10 MI/SHAP features per dataset, to see whether the shortcut-learning pattern is specific to
 port numbers or broader.
