@@ -1,0 +1,14 @@
+\section{Audit findings}
+\todoowner{write this section from \texttt{docs/FINDINGS.md}, section (a), after re-running
+\texttt{docs/evidence/paper\_arithmetic.py} yourself. Use the wording rule of DEV-37: ``does not
+reproduce'', ``consistent with'', ``under this construct''.}
+
+Items to cover, each with its evidence tag and source file:
+\begin{itemize}
+\item F1: the paper's ``AUC'' is balanced accuracy on hard labels.
+\item F2: the CNN, ANN and MLP rows are identical across the four result tables and internally
+      impossible; two printed F1 values violate Equation~4.
+\item F3: the sampling counts of Tables~3 to 5 are reproduced by per-file stratified sampling.
+\item F4: the hybrid test matrices pin the post-balancing size and show two unusual prevalences.
+\item F5: default SMOTETomek always ends exactly balanced.
+\end{itemize}

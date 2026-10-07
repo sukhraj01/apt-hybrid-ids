@@ -1,0 +1,48 @@
+% Report skeleton (M8, DEV-37). Prose is minimal and factual; every place that needs the owner's own
+% words or decision is marked TODO-owner. Numbers appear only through \input of results/tables/*.tex
+% (generated from the run logs) and figures from results/figures/*.png.
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{pdflscape}
+\usepackage{amsmath}
+\usepackage[hidelinks]{hyperref}
+
+\graphicspath{{../../results/figures/}}
+
+\newcommand{\todoowner}[1]{\textbf{[TODO-owner: #1]}}
+\newcommand{\paperreported}{\texttt{paper\_reported}}
+\newcommand{\papermode}{\texttt{paper\_mode}}
+\newcommand{\honestmode}{\texttt{honest\_mode}}
+
+\title{Reproducing and re-evaluating a hybrid RF+XGBoost APT-detection model\\
+\large \todoowner{final title}}
+\author{\todoowner{author line, affiliation, supervisor}}
+\date{\todoowner{date}}
+
+\begin{document}
+\maketitle
+
+\input{sections/abstract}
+\input{sections/introduction}
+\input{sections/paper_and_pipeline}
+\input{sections/audit_findings}
+\input{sections/replication_setup}
+\input{sections/results}
+\input{sections/honest_mode_analysis}
+\input{sections/dst_port_analysis}
+\input{sections/limitations}
+\input{sections/conclusion}
+
+\nocite{moustafa2016,moustafa2017geometric,moustafa2017dirichlet,sarhan2020}
+\bibliographystyle{plain}
+\bibliography{references}
+
+\appendix
+\input{sections/appendices}
+
+\end{document}

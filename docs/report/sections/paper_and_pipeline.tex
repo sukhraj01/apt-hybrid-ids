@@ -1,0 +1,14 @@
+\section{The paper and its pipeline}
+\todoowner{summarise the paper's method in your own words (source: \texttt{docs/PAPER\_NOTES.md},
+\texttt{docs/ALGORITHMS.md}).}
+
+The paper's pipeline, as read from its Figure~1 and Section~3.2: preprocessing, SMOTETomek
+balancing, a single train/test split, feature selection and standardisation, the hybrid model,
+evaluation. The hybrid is Algorithm~1; in the \texttt{combo} library the aggregator averages the
+estimators' hard labels and thresholds at one half, which for two estimators is an OR rule.
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.8\textwidth]{fig07_balance_before_after.png}
+\caption{Class counts before and after SMOTETomek in our implementation (\texttt{fig07}).
+\todoowner{check the caption against \texttt{results/figures/fig07\_balance\_before\_after.json}.}}
+\end{figure}
