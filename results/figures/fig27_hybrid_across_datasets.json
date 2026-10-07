@@ -69,15 +69,15 @@
     },
     "nsl_kdd": {
      "k": 3,
-     "mean": 0.9890303726647676,
+     "mean": 0.9891208982563523,
      "n": 3,
-     "std": 0.001275992977049533
+     "std": 0.001411186565078392
     },
     "unsw_nb15": {
      "k": 3,
-     "mean": 0.9186555960768281,
+     "mean": 0.9184972166887165,
      "n": 3,
-     "std": 0.013199950240007785
+     "std": 0.00394831376154315
     }
    },
    "paper_reported": {
@@ -104,9 +104,9 @@
     },
     "nsl_kdd": {
      "k": 5,
-     "mean": 0.9877170838867102,
+     "mean": 0.9877166742879078,
      "n": 5,
-     "std": 0.00032189070170627904
+     "std": 0.00032105361550819396
     },
     "unsw_nb15": {
      "k": 5,
@@ -156,15 +156,15 @@
     },
     "nsl_kdd": {
      "k": 3,
-     "mean": 0.9890854525848232,
+     "mean": 0.9891636533773025,
      "n": 3,
-     "std": 0.001261748429886133
+     "std": 0.0013763995431157938
     },
     "unsw_nb15": {
      "k": 3,
-     "mean": 0.9235786356143018,
+     "mean": 0.9236693085261529,
      "n": 3,
-     "std": 0.011453434975436024
+     "std": 0.0031745982315734547
     }
    },
    "paper_reported": {
@@ -191,9 +191,9 @@
     },
     "nsl_kdd": {
      "k": 5,
-     "mean": 0.9808999063217797,
+     "mean": 0.9809331982540679,
      "n": 5,
-     "std": 0.0010123436071623824
+     "std": 0.0010253458159664062
     },
     "unsw_nb15": {
      "k": 5,
@@ -243,15 +243,15 @@
     },
     "nsl_kdd": {
      "k": 3,
-     "mean": 0.9820124024101213,
+     "mean": 0.9820290377312677,
      "n": 3,
-     "std": 0.002165539636685521
+     "std": 0.0021903491527783766
     },
     "unsw_nb15": {
      "k": 3,
-     "mean": 0.8701625637853385,
+     "mean": 0.8686088644837406,
      "n": 3,
-     "std": 0.021296183268583863
+     "std": 0.004284036176788233
     }
    },
    "paper_reported": {
@@ -278,9 +278,9 @@
     },
     "nsl_kdd": {
      "k": 5,
-     "mean": 0.9946313696154758,
+     "mean": 0.9945962818961774,
      "n": 5,
-     "std": 0.0011138644605999377
+     "std": 0.001084453964790274
     },
     "unsw_nb15": {
      "k": 5,
@@ -330,15 +330,15 @@
     },
     "nsl_kdd": {
      "k": 3,
-     "mean": 0.9962623139082792,
+     "mean": 0.9964036520237806,
      "n": 3,
-     "std": 0.00035413795592025585
+     "std": 0.000538398004101878
     },
     "unsw_nb15": {
      "k": 3,
-     "mean": 0.9842173694813158,
+     "mean": 0.9861880501836543,
      "n": 3,
-     "std": 0.0019005021499566529
+     "std": 0.002374321649738998
     }
    },
    "paper_reported": {
@@ -397,23 +397,23 @@
   },
   {
    "run_id": "run_nsl_kdd_honest_B_seed0_b2be961758d7c7b9",
-   "sha256": "d0ccc547141e3ecbc573156a01f6d38bbe1ae384a99379096af41520b0a7088c"
+   "sha256": "b93dfff03e4072d86f36d87dd74631f99ebd7d1ee4e470d909676e10c5d7a1d4"
   },
   {
    "run_id": "run_nsl_kdd_honest_U_seed0_3779ab0808e2283d",
-   "sha256": "e27ef3b7199b39e3a35d92cb612ee6c458ee71b2bf3bf62db227b32c986e451e"
+   "sha256": "9e6169661eb107616aa9cf547c9ebeafa7592a1c5cb702132422657f26e8e7c5"
   },
   {
    "run_id": "run_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
-   "sha256": "7b67c3c3ebf6362001efa7e9865626a32b79f065a7b2f58cf4ca83bc2bdd9bed"
+   "sha256": "26f87deec5616b172a8e35f2de3265e9d955d3324ed0678903b16e66cc574944"
   },
   {
    "run_id": "run_nsl_kdd_paper_paper_seed1_e527cb481f0ebbff",
-   "sha256": "ec73e7ce47d48b9d10a95d5afc96301c1d12e0b4d75080a85a6dec1b9adb8736"
+   "sha256": "89609cfed1924e60a9b15173f9631184b0d22fa8a819d1066d941537b47067f6"
   },
   {
    "run_id": "run_nsl_kdd_paper_paper_seed2_a6672e1d5c3d9f32",
-   "sha256": "5e322ec7987d516bd8c12cb3e5f3c561f0accdd4a022556fd96ea3e3ea80b5ac"
+   "sha256": "75f197e14ae129f31be8862c345e0f0ce71abcd007430d8def0c4b5b72fa2944"
   },
   {
    "run_id": "run_unsw_nb15_honest_B_seed0_68d3b9b6d1c3ccac",
@@ -425,15 +425,15 @@
   },
   {
    "run_id": "run_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
-   "sha256": "9efc7c54e1df63901aae4a783d36e617d864f2bfc3333c2714c4038d2de949d1"
+   "sha256": "d23e9049acee564a2cc3515f1adefee72ad6814533a737d191493501c254cc57"
   },
   {
    "run_id": "run_unsw_nb15_paper_paper_seed1_73820b85da30c1fa",
-   "sha256": "efabcac52e9ce4d05b8c921415ea0279cc99e787d4b5141b20f4560026d5cf29"
+   "sha256": "24c8d61989d248f6541b3f7c176d3b9c640d99ba63c8bf066e45fbb55f18b2ce"
   },
   {
    "run_id": "run_unsw_nb15_paper_paper_seed2_b1c9efe54a3c5721",
-   "sha256": "488c1b57411953a10315f7b62473cb8eb20a1e8450a9a629f7ec09acbf346f9a"
+   "sha256": "f33a47d4c82696b1515577cde4b72ac2a6bb45fe589fd4680630bedcaa1d9d77"
   }
  ],
  "title": "Hybrid (RF+XGBoost, hybrid_combo): accuracy, precision, recall, F1 on the four datasets"

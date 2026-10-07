@@ -1,49 +1,57 @@
 {
  "data": {
   "n_seeds": {
-   "count": 1,
-   "diff_srv_rate": 1,
-   "dst_bytes": 1,
-   "dst_host_count": 1,
-   "dst_host_diff_srv_rate": 1,
-   "dst_host_same_src_port_rate": 1,
-   "dst_host_srv_count": 1,
-   "dst_host_srv_diff_host_rate": 1,
-   "flag_SF": 1,
-   "logged_in": 1,
-   "same_srv_rate": 1,
-   "serror_rate": 1,
-   "service_http": 1,
-   "service_private": 1,
-   "src_bytes": 1
+   "count": 3,
+   "diff_srv_rate": 3,
+   "dst_bytes": 3,
+   "dst_host_count": 3,
+   "dst_host_diff_srv_rate": 3,
+   "dst_host_same_src_port_rate": 3,
+   "dst_host_same_srv_rate": 1,
+   "dst_host_srv_count": 3,
+   "dst_host_srv_diff_host_rate": 3,
+   "flag_SF": 3,
+   "logged_in": 3,
+   "same_srv_rate": 3,
+   "serror_rate": 3,
+   "service_http": 3,
+   "src_bytes": 3
   },
   "top15_mean_mi": {
-   "count": 0.24097326260489904,
-   "diff_srv_rate": 0.32427444442892894,
-   "dst_bytes": 0.4424561146805095,
-   "dst_host_count": 0.13720966734620532,
-   "dst_host_diff_srv_rate": 0.26593409090225606,
-   "dst_host_same_src_port_rate": 0.13160802668797,
-   "dst_host_srv_count": 0.3083432720308772,
-   "dst_host_srv_diff_host_rate": 0.1779575165452767,
-   "flag_SF": 0.31068279755270134,
-   "logged_in": 0.26051998727849135,
-   "same_srv_rate": 0.3217724507792885,
-   "serror_rate": 0.23878361916240887,
-   "service_http": 0.19331551957543125,
-   "service_private": 0.10997762207399209,
-   "src_bytes": 0.5482816115982143
+   "count": 0.24098345399842236,
+   "diff_srv_rate": 0.322059130842342,
+   "dst_bytes": 0.44228858511760655,
+   "dst_host_count": 0.13582968964594913,
+   "dst_host_diff_srv_rate": 0.26603831791825283,
+   "dst_host_same_src_port_rate": 0.13128378186675146,
+   "dst_host_same_srv_rate": 0.2769677647051143,
+   "dst_host_srv_count": 0.30742063505310724,
+   "dst_host_srv_diff_host_rate": 0.17695740957465578,
+   "flag_SF": 0.31090003449359255,
+   "logged_in": 0.25967467045363063,
+   "same_srv_rate": 0.31985860659529813,
+   "serror_rate": 0.233179555263992,
+   "service_http": 0.19204067864535945,
+   "src_bytes": 0.5487019691883567
   }
  },
  "label": "measured (this reproduction)",
  "modes": "paper_mode (MI fitted on the train split)",
  "name": "fig08x_mi_nsl_kdd",
  "paper_figure": "Fig. 8 (extension, DEV-04)",
- "seeds": "seeds 0 (bar: mean, line: min-max)",
+ "seeds": "seeds 0,1,2 (bar: mean, line: min-max)",
  "sources": [
   {
-   "run_id": "curves_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
-   "sha256": "6e8d24b12ab96ad9a0935f39099ec3ac309785354cd8afa6e000cbc52e9e70d8"
+   "run_id": "run_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "26f87deec5616b172a8e35f2de3265e9d955d3324ed0678903b16e66cc574944"
+  },
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed1_e527cb481f0ebbff",
+   "sha256": "89609cfed1924e60a9b15173f9631184b0d22fa8a819d1066d941537b47067f6"
+  },
+  {
+   "run_id": "run_nsl_kdd_paper_paper_seed2_a6672e1d5c3d9f32",
+   "sha256": "75f197e14ae129f31be8862c345e0f0ce71abcd007430d8def0c4b5b72fa2944"
   }
  ],
  "title": "NSL-KDD: mutual information with the label, top 15 features"

@@ -1,49 +1,57 @@
 {
  "data": {
   "n_seeds": {
-   "ackdat": 1,
-   "ct_srv_src": 1,
-   "ct_state_ttl": 1,
-   "dinpkt": 1,
-   "dload": 1,
-   "dmean": 1,
-   "dpkts": 1,
-   "dttl": 1,
-   "dur": 1,
-   "rate": 1,
-   "sload": 1,
-   "smean": 1,
-   "spkts": 1,
-   "sttl": 1,
-   "tcprtt": 1
+   "ackdat": 2,
+   "ct_srv_src": 3,
+   "ct_state_ttl": 3,
+   "dinpkt": 3,
+   "dload": 3,
+   "dmean": 3,
+   "dpkts": 3,
+   "dttl": 3,
+   "dur": 3,
+   "rate": 3,
+   "sload": 3,
+   "smean": 3,
+   "spkts": 3,
+   "sttl": 3,
+   "tcprtt": 3
   },
   "top15_mean_mi": {
-   "ackdat": 0.1865634044267972,
-   "ct_srv_src": 0.2089449477248484,
-   "ct_state_ttl": 0.2722197360079808,
-   "dinpkt": 0.20593264943947842,
-   "dload": 0.1675696058445577,
-   "dmean": 0.291533218976334,
-   "dpkts": 0.2442129557160111,
-   "dttl": 0.23606619597964418,
-   "dur": 0.1850866054811282,
-   "rate": 0.2141687360977187,
-   "sload": 0.20936510333567937,
-   "smean": 0.35624353938184683,
-   "spkts": 0.17391158949842644,
-   "sttl": 0.2767607409240398,
-   "tcprtt": 0.21194767784370683
+   "ackdat": 0.18589014528690717,
+   "ct_srv_src": 0.20922857364962288,
+   "ct_state_ttl": 0.2717184673861796,
+   "dinpkt": 0.20729521333578513,
+   "dload": 0.1643944716434315,
+   "dmean": 0.2915250178644722,
+   "dpkts": 0.24453215530689718,
+   "dttl": 0.23573805776502366,
+   "dur": 0.18224559163831602,
+   "rate": 0.21238383762684143,
+   "sload": 0.20893046594122797,
+   "smean": 0.35338925965800677,
+   "spkts": 0.17672949526507767,
+   "sttl": 0.2743670215767184,
+   "tcprtt": 0.21150326424509394
   }
  },
  "label": "measured (this reproduction)",
  "modes": "paper_mode (MI fitted on the train split)",
  "name": "fig09x_mi_unsw_nb15",
  "paper_figure": "Fig. 9 (extension, DEV-04)",
- "seeds": "seeds 0 (bar: mean, line: min-max)",
+ "seeds": "seeds 0,1,2 (bar: mean, line: min-max)",
  "sources": [
   {
-   "run_id": "curves_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
-   "sha256": "0e8454f34bc344f1bf2c60580bd5eba1629dd2e93fab7aaf3bc8dd2302174600"
+   "run_id": "run_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
+   "sha256": "d23e9049acee564a2cc3515f1adefee72ad6814533a737d191493501c254cc57"
+  },
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed1_73820b85da30c1fa",
+   "sha256": "24c8d61989d248f6541b3f7c176d3b9c640d99ba63c8bf066e45fbb55f18b2ce"
+  },
+  {
+   "run_id": "run_unsw_nb15_paper_paper_seed2_b1c9efe54a3c5721",
+   "sha256": "f33a47d4c82696b1515577cde4b72ac2a6bb45fe589fd4680630bedcaa1d9d77"
   }
  ],
  "title": "UNSW-NB15: mutual information with the label, top 15 features"

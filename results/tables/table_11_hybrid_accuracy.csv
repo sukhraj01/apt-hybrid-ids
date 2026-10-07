@@ -5,8 +5,8 @@ nsl_kdd,paper_reported,hybrid_combo,accuracy,0.9924,,1,1,ok
 unsw_nb15,paper_reported,hybrid_combo,accuracy,0.9711,,1,1,ok
 cse_cic_ids2018,paper_mode,hybrid_combo,accuracy,0.9691469705167713,0.0020480798421392715,3,3,ok
 cic_ids2017,paper_mode,hybrid_combo,accuracy,0.9647923847185286,0.0060720990439138605,3,3,ok
-nsl_kdd,paper_mode,hybrid_combo,accuracy,0.9890303726647676,0.001275992977049533,3,3,ok
-unsw_nb15,paper_mode,hybrid_combo,accuracy,0.9186555960768281,0.013199950240007785,3,3,ok
+nsl_kdd,paper_mode,hybrid_combo,accuracy,0.9891208982563523,0.001411186565078392,3,3,ok
+unsw_nb15,paper_mode,hybrid_combo,accuracy,0.9184972166887165,0.00394831376154315,3,3,ok
 cse_cic_ids2018,honest_U,hybrid_combo,accuracy,0.9839293960635803,0.0022478188910988466,5,5,ok
 cic_ids2017,honest_U,hybrid_combo,accuracy,0.9984681499574648,0.00047118498400545837,5,5,ok
 nsl_kdd,honest_U,hybrid_combo,accuracy,0.9896639445691893,0.001065848631085715,5,5,ok
@@ -17,13 +17,13 @@ nsl_kdd,honest_B,hybrid_combo,accuracy,0.9881127031059244,0.00030970624830740153
 unsw_nb15,honest_B,hybrid_combo,accuracy,0.8871622253389434,0.01273878728371949,5,5,ok
 cse_cic_ids2018,paper_mode,hybrid_proba_avg,accuracy,0.9858557128554928,0.002408032833283737,3,3,ok
 cic_ids2017,paper_mode,hybrid_proba_avg,accuracy,0.9992896481106693,0.0001490976558090616,3,3,ok
-nsl_kdd,paper_mode,hybrid_proba_avg,accuracy,0.9953297308508505,0.0005668735803322974,3,3,ok
-unsw_nb15,paper_mode,hybrid_proba_avg,accuracy,0.9684226999844597,0.0008375671031130012,3,3,ok
+nsl_kdd,paper_mode,hybrid_proba_avg,accuracy,0.9952211001409489,0.0005181894179909632,3,3,ok
+unsw_nb15,paper_mode,hybrid_proba_avg,accuracy,0.9686925628078201,0.0028898926294206873,3,3,ok
 cse_cic_ids2018,honest_U,hybrid_proba_avg,accuracy,0.9887537947251595,0.0013973637563910765,5,5,ok
 cic_ids2017,honest_U,hybrid_proba_avg,accuracy,0.9984134420368725,0.00048509638866044,5,5,ok
 nsl_kdd,honest_U,hybrid_proba_avg,accuracy,0.9939636085050874,0.0008954373637761718,5,5,ok
 unsw_nb15,honest_U,hybrid_proba_avg,accuracy,0.960617110799439,0.0022278126118900204,5,5,ok
 cse_cic_ids2018,honest_B,hybrid_proba_avg,accuracy,0.9866675539177715,0.0011372222541081542,5,5,ok
 cic_ids2017,honest_B,hybrid_proba_avg,accuracy,0.998358729128171,0.0005036026894499209,5,5,ok
-nsl_kdd,honest_B,hybrid_proba_avg,accuracy,0.993845581720062,0.00070786161015914,5,5,ok
+nsl_kdd,honest_B,hybrid_proba_avg,accuracy,0.9938624437047177,0.000716340175866869,5,5,ok
 unsw_nb15,honest_B,hybrid_proba_avg,accuracy,0.9582982702197288,0.0023093200626888213,5,5,ok
