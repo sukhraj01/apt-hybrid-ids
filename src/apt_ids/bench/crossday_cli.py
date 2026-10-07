@@ -98,7 +98,7 @@ def main(argv: list[str] | None, *, root: Path, description: str) -> int:
     _log.info("frame: %s", {k: v for k, v in fc.items() if k not in ("per_day_family",)})
     env = environment_info()
     git = git_info(root)  # read once: the logs written below must not make later logs dirty
-    counts: dict[str, object] = {"frame": fc, "units": {}}
+    counts: dict[str, object] = {"frame": fc, "units": {}, "git": git, "environment": env}
     for sp, sd in units:
         _log.info("unit %s seed %d starting (n_jobs %d)", sp, sd, args.n_jobs)
         result = run_unit(cf, spec, sp, sd, n_jobs=args.n_jobs, counts_only=args.counts_only)
