@@ -58,6 +58,37 @@ def make_hybrid_base_models(seed: int, n_jobs: int = 1) -> tuple[Any, Any]:
     return rf, xgb
 
 
+def make_weighted_base_models(
+    seed: int, n_negative: int, n_positive: int, n_jobs: int = 1
+) -> tuple[Any, Any]:
+    """Algorithm 1's base models with class weights (DEV-38 item 5, arm R1; nothing else changed).
+
+    ``RandomForestClassifier(class_weight="balanced_subsample")`` and
+    ``XGBClassifier(scale_pos_weight=n_negative / n_positive)``, the counts taken on the rows the
+    caller fits on. Raises ``ValueError`` if either class is empty.
+    """
+    if n_negative < 1 or n_positive < 1:
+        raise ValueError(
+            f"both classes need rows, got {n_negative} negative, {n_positive} positive"
+        )
+    rf = RandomForestClassifier(
+        n_estimators=HYBRID_N_ESTIMATORS,
+        max_depth=HYBRID_MAX_DEPTH,
+        class_weight="balanced_subsample",
+        random_state=seed,
+        n_jobs=n_jobs,
+    )
+    xgb = XGBClassifier(
+        n_estimators=HYBRID_N_ESTIMATORS,
+        learning_rate=HYBRID_XGB_LEARNING_RATE,
+        max_depth=HYBRID_MAX_DEPTH,
+        scale_pos_weight=n_negative / n_positive,
+        random_state=seed,
+        n_jobs=n_jobs,
+    )
+    return rf, xgb
+
+
 class HybridCombo:
     """Paper-faithful hybrid: combo's ``SimpleClassifierAggregator(method='average')``."""
 

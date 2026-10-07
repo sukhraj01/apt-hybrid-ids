@@ -310,6 +310,62 @@ def pr_curve_grid(
     return [float(v) for v in best_from_here[idx]]
 
 
+def tpr_at_fpr(
+    y_true: Sequence[int] | IntArray, y_score: Sequence[float] | FloatArray, max_fpr: float
+) -> float | None:
+    """The largest TPR among the realised ROC operating points with FPR <= ``max_fpr``.
+
+    Threshold-free (from scores), no interpolation: the same convention as :func:`roc_curve_grid`
+    evaluated at one FPR value (DEV-38 item 7). ``None`` when ``y_true`` has one class.
+    """
+    if not 0.0 <= max_fpr <= 1.0:
+        raise ValueError(f"max_fpr must be in [0, 1], got {max_fpr}")
+    t, s = _binary_inputs(y_true, y_score)
+    n_pos = int(np.sum(t == 1))
+    if n_pos == 0 or n_pos == t.size:
+        return None
+    fpr, tpr, _ = roc_curve(t, s, drop_intermediate=False)
+    idx = int(np.searchsorted(fpr, max_fpr + _GRID_EPS, side="right")) - 1
+    return float(tpr[idx])
+
+
+@dataclass(frozen=True)
+class GroupRecall:
+    """Recall of one group (an attack family) of positives: ``detected`` of ``n`` flagged."""
+
+    group: str
+    n: int
+    detected: int
+
+    @property
+    def recall(self) -> float:
+        return self.detected / self.n
+
+
+def per_group_recall(
+    groups: Sequence[str] | npt.NDArray[np.str_],
+    y_true: Sequence[int] | IntArray,
+    y_pred: Sequence[int] | IntArray,
+) -> list[GroupRecall]:
+    """Recall per group over the positive rows only, groups sorted by name (DEV-38 item 7).
+
+    Rows with ``y_true == 0`` are ignored (their group, normally the benign class, has no recall).
+    """
+    g = np.asarray(groups).astype(str)
+    c = confusion_counts(y_true, y_pred)  # validates shapes and 0/1 values
+    del c
+    t = np.asarray(y_true)
+    p = np.asarray(y_pred)
+    if g.shape != t.shape:
+        raise ValueError(f"groups shape {g.shape} differs from y_true shape {t.shape}")
+    pos = t == 1
+    out: list[GroupRecall] = []
+    for name in np.unique(g[pos]):
+        sel = pos & (g == name)
+        out.append(GroupRecall(str(name), int(sel.sum()), int((p[sel] == 1).sum())))
+    return out
+
+
 @dataclass(frozen=True)
 class CurveRecord:
     """One model's ROC and PR curves on the fixed grid plus the scalar AUCs of the same row.

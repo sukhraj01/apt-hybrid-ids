@@ -1,0 +1,27 @@
+# M9 cross-day generalization and repair study on CIC-IDS2017: the frozen design (DEV-38).
+# Committed BEFORE any M9 number exists. Every key is read by apt_ids.bench.crossday; an unknown or
+# missing key is an error. No tuning, no extra arms, seeds or splits. Full data, no sampling and no
+# SMOTETomek anywhere (DEV-38 items 1 and 4).
+design: m9-1
+dataset:
+  name: cic_ids2017
+  raw_dir: data/raw/cic_ids2017
+seeds: [0, 1, 2]              # model seed; X0's split seed equals it
+splits: [X0, X1, X2]          # X0 random 70:30; X1 Mon-Wed -> Thu-Fri; X2 Mon-Thu -> Fri
+test_size: 0.3                # X0 test share, stratified by attack_category
+val_fraction: 0.2             # fit / validation partition of every split's train rows
+partition_seed: 0             # one fixed partition, identical for all arms and model seeds
+corr_threshold: 0.90          # Pearson filter, fit rows
+mi_k: 30                      # MI top 30
+mi_sample_size: 200000        # MI estimated on this many fit rows (stratified, seeded)
+mi_sample_seed: 0
+operating_threshold: 0.5      # A1 / R1 / D1 predicted positive iff score >= this
+threshold_max_fpr: 0.01       # R2 / R3: lowest threshold with validation FPR <= this
+tpr_fpr_targets: [0.01, 0.001]
+port_column: Destination Port # the brief's "Dst Port" in this dataset (DEV-21)
+arms: [A0, A1, R1, R2, R3, D1]
+references:
+  - random_forest
+  - xgboost
+  - logistic_regression
+  - decision_tree
