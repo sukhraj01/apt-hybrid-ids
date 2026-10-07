@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "log_odds",
+  "port": {
+   "column": null,
+   "in_model_matrix": false,
+   "mean_abs_shap": null,
+   "mi_rank_of_all_pearson_kept": null,
+   "rank": null
+  },
+  "top": [
+   {
+    "feature": "src_bytes",
+    "mean_abs_shap": 3.4927757611665875
+   },
+   {
+    "feature": "service_http",
+    "mean_abs_shap": 1.3282139300281415
+   },
+   {
+    "feature": "dst_bytes",
+    "mean_abs_shap": 0.9678444304961012
+   },
+   {
+    "feature": "serror_rate",
+    "mean_abs_shap": 0.6130019017534796
+   },
+   {
+    "feature": "count",
+    "mean_abs_shap": 0.6111285040010698
+   },
+   {
+    "feature": "dst_host_same_src_port_rate",
+    "mean_abs_shap": 0.5534740584458923
+   },
+   {
+    "feature": "dst_host_srv_count",
+    "mean_abs_shap": 0.4826780235461047
+   },
+   {
+    "feature": "service_private",
+    "mean_abs_shap": 0.4613200104366988
+   },
+   {
+    "feature": "dst_host_count",
+    "mean_abs_shap": 0.44048391540936427
+   },
+   {
+    "feature": "srv_count",
+    "mean_abs_shap": 0.3402874184025568
+   },
+   {
+    "feature": "same_srv_rate",
+    "mean_abs_shap": 0.32793675620574503
+   },
+   {
+    "feature": "service_domain_u",
+    "mean_abs_shap": 0.3224801935646683
+   },
+   {
+    "feature": "service_ecr_i",
+    "mean_abs_shap": 0.2828521589823067
+   },
+   {
+    "feature": "duration",
+    "mean_abs_shap": 0.280461393001955
+   },
+   {
+    "feature": "dst_host_diff_srv_rate",
+    "mean_abs_shap": 0.26106951557134744
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode seed 0",
+ "name": "fig25x_shap_bar_nsl_kdd_paper_mode_xgboost",
+ "paper_figure": "Fig 25x",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "3ac0bf98e7ed483341346815fd71d437112078edf4b9bc3d3ba28404f0b8d57e"
+  }
+ ],
+ "title": "Extension (DEV-04; the paper has no SHAP figure for NSL-KDD) \u00b7 NSL-KDD \u00b7 paper_mode seed 0 \u00b7 XGBoost\nSHAP output space: log-odds (margin) of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0)"
+}

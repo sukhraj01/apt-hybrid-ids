@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "log_odds",
+  "port": {
+   "column": null,
+   "in_model_matrix": false,
+   "mean_abs_shap": null,
+   "mi_rank_of_all_pearson_kept": null,
+   "rank": null
+  },
+  "top": [
+   {
+    "feature": "sttl",
+    "mean_abs_shap": 4.543410230845213
+   },
+   {
+    "feature": "ct_dst_src_ltm",
+    "mean_abs_shap": 1.2731732379745226
+   },
+   {
+    "feature": "service_-",
+    "mean_abs_shap": 0.6596601367751136
+   },
+   {
+    "feature": "smean",
+    "mean_abs_shap": 0.5862987710654269
+   },
+   {
+    "feature": "dmean",
+    "mean_abs_shap": 0.45220349271805027
+   },
+   {
+    "feature": "ct_srv_src",
+    "mean_abs_shap": 0.4096166801203508
+   },
+   {
+    "feature": "dload",
+    "mean_abs_shap": 0.3562236149276141
+   },
+   {
+    "feature": "ct_dst_ltm",
+    "mean_abs_shap": 0.3318856992550427
+   },
+   {
+    "feature": "tcprtt",
+    "mean_abs_shap": 0.32277614492052814
+   },
+   {
+    "feature": "ct_state_ttl",
+    "mean_abs_shap": 0.28771829692675965
+   },
+   {
+    "feature": "response_body_len",
+    "mean_abs_shap": 0.2648981909926515
+   },
+   {
+    "feature": "dinpkt",
+    "mean_abs_shap": 0.2133551081547048
+   },
+   {
+    "feature": "dpkts",
+    "mean_abs_shap": 0.20181175049154262
+   },
+   {
+    "feature": "dur",
+    "mean_abs_shap": 0.18302313077359578
+   },
+   {
+    "feature": "ct_src_ltm",
+    "mean_abs_shap": 0.18021304538150434
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "honest_mode arm U fold 0",
+ "name": "fig26x_shap_bar_unsw_nb15_honest_U_xgboost",
+ "paper_figure": "Fig 26x",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_unsw_nb15_honest_U_seed0_d362f3eb01ffa49d",
+   "sha256": "a19c7f7cef43f25b2bffee0b6cf31a7cb40e14cd5b7fcb7ada0076c5c62361ca"
+  }
+ ],
+ "title": "Extension (DEV-04; the paper has no SHAP figure for UNSW-NB15) \u00b7 UNSW-NB15 \u00b7 honest_mode arm U fold 0 \u00b7 XGBoost\nSHAP output space: log-odds (margin) of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0, fold 0)"
+}

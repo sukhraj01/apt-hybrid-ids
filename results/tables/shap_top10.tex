@@ -1,0 +1,166 @@
+\begin{table}[ht]\centering\small
+\caption{Top-10 features by mean |SHAP| per unit}
+\begin{tabular}{lllllll}\toprule
+dataset & mode & model & output\_space & rank & feature & mean\_abs\_shap \\\midrule
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 1 & Dst Port & 0.062332 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 2 & Init Fwd Win Byts & 0.048789 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 3 & Fwd Pkt Len Max & 0.044391 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 4 & Fwd Pkt Len Mean & 0.043396 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 5 & Fwd Seg Size Min & 0.043134 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 6 & Tot Bwd Pkts & 0.038515 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 7 & Init Bwd Win Byts & 0.026547 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 8 & Flow IAT Mean & 0.025760 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 9 & Tot Fwd Pkts & 0.020765 \\
+cse\_cic\_ids2018 & paper\_mode & random\_forest & probability & 10 & Flow Byts/s & 0.020682 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 1 & Init Fwd Win Byts & 1.616153 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 2 & Fwd Pkt Len Max & 1.507359 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 3 & Dst Port & 1.126255 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 4 & Fwd Seg Size Min & 0.730196 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 5 & Fwd Pkt Len Min & 0.478493 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 6 & RST Flag Cnt & 0.402928 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 7 & Flow IAT Mean & 0.380138 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 8 & Flow Duration & 0.344339 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 9 & Fwd Pkt Len Mean & 0.296670 \\
+cse\_cic\_ids2018 & paper\_mode & xgboost & log-odds & 10 & Tot Bwd Pkts & 0.272223 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 1 & Dst Port & 0.034685 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 2 & Init Fwd Win Byts & 0.028109 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 3 & Fwd Pkt Len Mean & 0.026870 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 4 & Fwd Pkt Len Max & 0.021038 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 5 & Fwd Seg Size Min & 0.020206 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 6 & Tot Bwd Pkts & 0.018608 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 7 & Bwd Pkts/s & 0.016821 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 8 & Flow Duration & 0.015633 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 9 & Flow Pkts/s & 0.015561 \\
+cse\_cic\_ids2018 & honest\_U & random\_forest & probability & 10 & Flow IAT Mean & 0.013141 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 1 & Fwd Pkt Len Max & 1.177878 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 2 & Dst Port & 0.917125 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 3 & Init Fwd Win Byts & 0.894457 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 4 & Fwd Seg Size Min & 0.396768 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 5 & Flow Duration & 0.377298 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 6 & Flow IAT Mean & 0.318556 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 7 & RST Flag Cnt & 0.305773 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 8 & Bwd Pkt Len Max & 0.242533 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 9 & Bwd Pkt Len Mean & 0.185571 \\
+cse\_cic\_ids2018 & honest\_U & xgboost & log-odds & 10 & Flow Byts/s & 0.185435 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 1 & Bwd Packet Length Max & 0.068989 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 2 & Destination Port & 0.068359 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 3 & Init\_Win\_bytes\_backward & 0.049087 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 4 & Bwd Packet Length Min & 0.035220 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 5 & PSH Flag Count & 0.035159 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 6 & Fwd Packet Length Max & 0.033830 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 7 & Init\_Win\_bytes\_forward & 0.029974 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 8 & Min Packet Length & 0.029436 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 9 & Fwd Packet Length Mean & 0.024876 \\
+cic\_ids2017 & paper\_mode & random\_forest & probability & 10 & Total Length of Fwd Packets & 0.023269 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 1 & Bwd Packet Length Max & 1.913566 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 2 & Destination Port & 1.640194 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 3 & Init\_Win\_bytes\_forward & 1.495125 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 4 & Bwd Packet Length Min & 1.080550 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 5 & Init\_Win\_bytes\_backward & 1.000530 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 6 & Fwd Header Length & 0.879484 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 7 & Fwd Packet Length Max & 0.655931 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 8 & Bwd Packets/s & 0.644302 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 9 & Flow IAT Min & 0.583288 \\
+cic\_ids2017 & paper\_mode & xgboost & log-odds & 10 & PSH Flag Count & 0.575121 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 1 & Bwd Packet Length Max & 0.044245 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 2 & Destination Port & 0.041178 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 3 & Fwd Packet Length Max & 0.027400 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 4 & PSH Flag Count & 0.023219 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 5 & Init\_Win\_bytes\_backward & 0.022762 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 6 & Init\_Win\_bytes\_forward & 0.019784 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 7 & Bwd Packet Length Min & 0.018196 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 8 & Total Length of Fwd Packets & 0.017667 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 9 & Min Packet Length & 0.016488 \\
+cic\_ids2017 & honest\_U & random\_forest & probability & 10 & Fwd Packet Length Mean & 0.016348 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 1 & Destination Port & 1.384973 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 2 & Init\_Win\_bytes\_forward & 1.363369 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 3 & Bwd Packet Length Max & 1.304908 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 4 & Bwd Packet Length Min & 1.024263 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 5 & Init\_Win\_bytes\_backward & 0.985749 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 6 & Total Length of Fwd Packets & 0.858067 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 7 & Fwd Packet Length Max & 0.831570 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 8 & Flow IAT Min & 0.682736 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 9 & Bwd Packets/s & 0.676210 \\
+cic\_ids2017 & honest\_U & xgboost & log-odds & 10 & Fwd Header Length & 0.573253 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 1 & src\_bytes & 0.138532 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 2 & dst\_bytes & 0.082276 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 3 & flag\_SF & 0.053968 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 4 & diff\_srv\_rate & 0.027481 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 5 & dst\_host\_diff\_srv\_rate & 0.026206 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 6 & logged\_in & 0.025825 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 7 & service\_http & 0.025292 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 8 & same\_srv\_rate & 0.021408 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 9 & count & 0.021042 \\
+nsl\_kdd & paper\_mode & random\_forest & probability & 10 & dst\_host\_srv\_count & 0.019768 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 1 & src\_bytes & 3.492776 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 2 & service\_http & 1.328214 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 3 & dst\_bytes & 0.967844 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 4 & serror\_rate & 0.613002 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 5 & count & 0.611129 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 6 & dst\_host\_same\_src\_port\_rate & 0.553474 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 7 & dst\_host\_srv\_count & 0.482678 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 8 & service\_private & 0.461320 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 9 & dst\_host\_count & 0.440484 \\
+nsl\_kdd & paper\_mode & xgboost & log-odds & 10 & srv\_count & 0.340287 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 1 & src\_bytes & 0.128166 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 2 & dst\_bytes & 0.082709 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 3 & flag\_SF & 0.055168 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 4 & dst\_host\_srv\_count & 0.028629 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 5 & logged\_in & 0.027285 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 6 & same\_srv\_rate & 0.024702 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 7 & diff\_srv\_rate & 0.021278 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 8 & service\_http & 0.020001 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 9 & count & 0.019621 \\
+nsl\_kdd & honest\_U & random\_forest & probability & 10 & dst\_host\_same\_src\_port\_rate & 0.018807 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 1 & src\_bytes & 3.295320 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 2 & service\_http & 1.270850 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 3 & count & 0.914897 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 4 & serror\_rate & 0.725284 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 5 & dst\_bytes & 0.603593 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 6 & dst\_host\_srv\_count & 0.495457 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 7 & service\_domain\_u & 0.441647 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 8 & dst\_host\_same\_src\_port\_rate & 0.406790 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 9 & service\_private & 0.388821 \\
+nsl\_kdd & honest\_U & xgboost & log-odds & 10 & logged\_in & 0.388619 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 1 & sttl & 0.104310 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 2 & ct\_state\_ttl & 0.085142 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 3 & ct\_dst\_src\_ltm & 0.077799 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 4 & service\_- & 0.045652 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 5 & dttl & 0.043708 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 6 & smean & 0.028927 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 7 & dload & 0.026395 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 8 & tcprtt & 0.022648 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 9 & dmean & 0.019696 \\
+unsw\_nb15 & paper\_mode & random\_forest & probability & 10 & state\_INT & 0.019220 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 1 & sttl & 4.074609 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 2 & ct\_dst\_src\_ltm & 1.317638 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 3 & service\_- & 0.835907 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 4 & smean & 0.641713 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 5 & ct\_srv\_src & 0.567075 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 6 & tcprtt & 0.456957 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 7 & ct\_dst\_ltm & 0.441461 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 8 & dload & 0.438897 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 9 & dmean & 0.342415 \\
+unsw\_nb15 & paper\_mode & xgboost & log-odds & 10 & ct\_dst\_sport\_ltm & 0.289585 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 1 & sttl & 0.099830 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 2 & ct\_dst\_src\_ltm & 0.088285 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 3 & ct\_state\_ttl & 0.069854 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 4 & dttl & 0.054736 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 5 & service\_- & 0.032119 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 6 & tcprtt & 0.028286 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 7 & ct\_srv\_src & 0.024974 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 8 & dload & 0.022535 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 9 & smean & 0.022021 \\
+unsw\_nb15 & honest\_U & random\_forest & probability & 10 & dmean & 0.018861 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 1 & sttl & 4.543410 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 2 & ct\_dst\_src\_ltm & 1.273173 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 3 & service\_- & 0.659660 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 4 & smean & 0.586299 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 5 & dmean & 0.452203 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 6 & ct\_srv\_src & 0.409617 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 7 & dload & 0.356224 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 8 & ct\_dst\_ltm & 0.331886 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 9 & tcprtt & 0.322776 \\
+unsw\_nb15 & honest\_U & xgboost & log-odds & 10 & ct\_state\_ttl & 0.287718 \\
+\bottomrule\end{tabular}
+\end{table}

@@ -154,7 +154,7 @@ values, or a logged, understood divergence per model.
 - [x] `bench/harness.py` (+ `study.py`, `runlog.py`, `report.py`; session 22) ; [x] `bench/emit.py` (+ `tables.py`, `figures.py`, `curves.py`; M7a, session 27, DEV-34)
 - [x] M7a: Tables 7-11 equivalents (Markdown, LaTeX, CSV, per-cell provenance and a traceability test) and the log-derived / curve-based figures (3-9, 11-14, 16-24, 27); fixed-grid ROC / PR curve logging (`eval.metrics`, `scripts/run_curves.py`, 8 `curves_*` logs, sanity gate vs the M5 logs). One command: `python scripts/emit_m7a.py`
 - [x] M7a-r (session 28, DEV-35): NSL-KDD and UNSW-NB15 `paper_mode` (+ NSL-KDD honest arms) re-run on ada, Mac logs superseded, tables / figures / gate regenerated (gate 8 of 8 exact)
-- [ ] M7b: SHAP (`features/`), Figs 25-26 (+ NSL-KDD, UNSW-NB15, DEV-04)
+- [x] M7b (session 29, DEV-36): `features/` (SHAP wrapper, ranking helpers), 8 SHAP logs from ada (gate 8 of 8 exact), `results/tables/shap_*`, 32 figures (Figs 25-26 equivalents + extensions), printed-precision trace check; regenerate with `python scripts/emit_m7a.py`
 - [ ] `make repro` — all four datasets, `paper_mode`, emits Tables 7–10 reproductions +
       Figures 3–27 content (confusion matrices, ROC curves, MI/SHAP bar charts)
 - [ ] `make honest` — DEV-01/02/13/14 combined: leakage-safe split, stratified k-fold with

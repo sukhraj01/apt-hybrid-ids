@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "log_odds",
+  "port": {
+   "column": "Destination Port",
+   "in_model_matrix": true,
+   "mean_abs_shap": 1.6401942807678134,
+   "mi_rank_of_all_pearson_kept": 1,
+   "rank": 2
+  },
+  "top": [
+   {
+    "feature": "Bwd Packet Length Max",
+    "mean_abs_shap": 1.9135660075350316
+   },
+   {
+    "feature": "Destination Port",
+    "mean_abs_shap": 1.6401942807678134
+   },
+   {
+    "feature": "Init_Win_bytes_forward",
+    "mean_abs_shap": 1.4951245043240489
+   },
+   {
+    "feature": "Bwd Packet Length Min",
+    "mean_abs_shap": 1.0805495985196902
+   },
+   {
+    "feature": "Init_Win_bytes_backward",
+    "mean_abs_shap": 1.0005295438829345
+   },
+   {
+    "feature": "Fwd Header Length",
+    "mean_abs_shap": 0.8794843448838219
+   },
+   {
+    "feature": "Fwd Packet Length Max",
+    "mean_abs_shap": 0.6559311173595488
+   },
+   {
+    "feature": "Bwd Packets/s",
+    "mean_abs_shap": 0.6443019786335062
+   },
+   {
+    "feature": "Flow IAT Min",
+    "mean_abs_shap": 0.5832883789293701
+   },
+   {
+    "feature": "PSH Flag Count",
+    "mean_abs_shap": 0.5751211279039271
+   },
+   {
+    "feature": "Total Fwd Packets",
+    "mean_abs_shap": 0.5158776035187767
+   },
+   {
+    "feature": "Flow IAT Mean",
+    "mean_abs_shap": 0.47175139289780055
+   },
+   {
+    "feature": "Flow Duration",
+    "mean_abs_shap": 0.4652994004236534
+   },
+   {
+    "feature": "Fwd IAT Min",
+    "mean_abs_shap": 0.4132141019961564
+   },
+   {
+    "feature": "Fwd IAT Mean",
+    "mean_abs_shap": 0.3434305325151654
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode seed 0",
+ "name": "fig26_shap_bar_cic_ids2017_paper_mode_xgboost",
+ "paper_figure": "Fig 26",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_cic_ids2017_paper_paper_seed0_68fdb41339983394",
+   "sha256": "1fd27a214548618015ae9eb03421a75a2d5206dfa1c0719b2e963ed937266235"
+  }
+ ],
+ "title": "Fig. 26 equivalent \u00b7 CIC-IDS2017 \u00b7 paper_mode seed 0 \u00b7 XGBoost\nSHAP output space: log-odds (margin) of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0)"
+}

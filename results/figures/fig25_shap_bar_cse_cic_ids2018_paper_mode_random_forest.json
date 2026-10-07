@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "probability",
+  "port": {
+   "column": "Dst Port",
+   "in_model_matrix": true,
+   "mean_abs_shap": 0.06233236389650492,
+   "mi_rank_of_all_pearson_kept": 1,
+   "rank": 1
+  },
+  "top": [
+   {
+    "feature": "Dst Port",
+    "mean_abs_shap": 0.06233236389650492
+   },
+   {
+    "feature": "Init Fwd Win Byts",
+    "mean_abs_shap": 0.04878885359378419
+   },
+   {
+    "feature": "Fwd Pkt Len Max",
+    "mean_abs_shap": 0.0443910125028638
+   },
+   {
+    "feature": "Fwd Pkt Len Mean",
+    "mean_abs_shap": 0.043395940856823675
+   },
+   {
+    "feature": "Fwd Seg Size Min",
+    "mean_abs_shap": 0.043133763220231394
+   },
+   {
+    "feature": "Tot Bwd Pkts",
+    "mean_abs_shap": 0.038515459099089204
+   },
+   {
+    "feature": "Init Bwd Win Byts",
+    "mean_abs_shap": 0.02654706974142334
+   },
+   {
+    "feature": "Flow IAT Mean",
+    "mean_abs_shap": 0.025760498942815225
+   },
+   {
+    "feature": "Tot Fwd Pkts",
+    "mean_abs_shap": 0.02076528500755789
+   },
+   {
+    "feature": "Flow Byts/s",
+    "mean_abs_shap": 0.02068151787564224
+   },
+   {
+    "feature": "Flow Duration",
+    "mean_abs_shap": 0.02034385198241351
+   },
+   {
+    "feature": "Flow Pkts/s",
+    "mean_abs_shap": 0.020177964616097874
+   },
+   {
+    "feature": "Bwd Pkts/s",
+    "mean_abs_shap": 0.018749549101355765
+   },
+   {
+    "feature": "Protocol_6",
+    "mean_abs_shap": 0.018215119949575368
+   },
+   {
+    "feature": "RST Flag Cnt",
+    "mean_abs_shap": 0.013012349123805196
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode seed 0",
+ "name": "fig25_shap_bar_cse_cic_ids2018_paper_mode_random_forest",
+ "paper_figure": "Fig 25",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_cse_cic_ids2018_paper_paper_seed0_2753920f4b751718",
+   "sha256": "9ad6d9ee3ad4ffc0791b17f04521aa5eaee282e429db1cc259e4b5f1829d0d78"
+  }
+ ],
+ "title": "Fig. 25 equivalent \u00b7 CSE-CIC-IDS2018 \u00b7 paper_mode seed 0 \u00b7 random forest\nSHAP output space: probability of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0)"
+}

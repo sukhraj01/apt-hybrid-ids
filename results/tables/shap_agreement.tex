@@ -1,0 +1,14 @@
+\begin{table}[ht]\centering\small
+\caption{paper\_mode against honest arm U: agreement of the SHAP rankings}
+\begin{tabular}{lllllllll}\toprule
+dataset & model & output\_space & top5\_overlap & top10\_overlap & spearman\_paper\_vs\_honest & spearman\_n & port\_rank\_paper\_mode & port\_rank\_honest\_U \\\midrule
+cse\_cic\_ids2018 & random\_forest & probability & 5 & 7 & 0.936 & 29 & 1 & 1 \\
+cse\_cic\_ids2018 & xgboost & log-odds & 4 & 7 & 0.789 & 29 & 3 & 2 \\
+cic\_ids2017 & random\_forest & probability & 4 & 10 & 0.961 & 28 & 2 & 2 \\
+cic\_ids2017 & xgboost & log-odds & 5 & 9 & 0.861 & 28 & 2 & 1 \\
+nsl\_kdd & random\_forest & probability & 3 & 9 & 0.964 & 27 &  &  \\
+nsl\_kdd & xgboost & log-odds & 5 & 8 & 0.909 & 27 &  &  \\
+unsw\_nb15 & random\_forest & probability & 5 & 9 & 0.939 & 27 &  &  \\
+unsw\_nb15 & xgboost & log-odds & 4 & 9 & 0.881 & 27 &  &  \\
+\bottomrule\end{tabular}
+\end{table}

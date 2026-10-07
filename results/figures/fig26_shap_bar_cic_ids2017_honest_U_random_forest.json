@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "probability",
+  "port": {
+   "column": "Destination Port",
+   "in_model_matrix": true,
+   "mean_abs_shap": 0.041178006713060517,
+   "mi_rank_of_all_pearson_kept": 4,
+   "rank": 2
+  },
+  "top": [
+   {
+    "feature": "Bwd Packet Length Max",
+    "mean_abs_shap": 0.04424547139418955
+   },
+   {
+    "feature": "Destination Port",
+    "mean_abs_shap": 0.041178006713060517
+   },
+   {
+    "feature": "Fwd Packet Length Max",
+    "mean_abs_shap": 0.027400207752952124
+   },
+   {
+    "feature": "PSH Flag Count",
+    "mean_abs_shap": 0.023218534045877027
+   },
+   {
+    "feature": "Init_Win_bytes_backward",
+    "mean_abs_shap": 0.0227615696082999
+   },
+   {
+    "feature": "Init_Win_bytes_forward",
+    "mean_abs_shap": 0.019783591839589384
+   },
+   {
+    "feature": "Bwd Packet Length Min",
+    "mean_abs_shap": 0.018196460776195713
+   },
+   {
+    "feature": "Total Length of Fwd Packets",
+    "mean_abs_shap": 0.017666757136881654
+   },
+   {
+    "feature": "Min Packet Length",
+    "mean_abs_shap": 0.01648754085594502
+   },
+   {
+    "feature": "Fwd Packet Length Mean",
+    "mean_abs_shap": 0.01634789924600305
+   },
+   {
+    "feature": "Fwd IAT Mean",
+    "mean_abs_shap": 0.012726503278290837
+   },
+   {
+    "feature": "Flow IAT Std",
+    "mean_abs_shap": 0.012711317381849939
+   },
+   {
+    "feature": "Total Fwd Packets",
+    "mean_abs_shap": 0.012504303695142088
+   },
+   {
+    "feature": "Flow IAT Mean",
+    "mean_abs_shap": 0.010626460863514589
+   },
+   {
+    "feature": "Bwd Packets/s",
+    "mean_abs_shap": 0.009733153338355687
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "honest_mode arm U fold 0",
+ "name": "fig26_shap_bar_cic_ids2017_honest_U_random_forest",
+ "paper_figure": "Fig 26",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_cic_ids2017_honest_U_seed0_e94b063ff6ae76c5",
+   "sha256": "259207dfe9e3f86f79ffc692fbf7c1af681710575643b5547e291e826eae5eb5"
+  }
+ ],
+ "title": "Fig. 26 equivalent \u00b7 CIC-IDS2017 \u00b7 honest_mode arm U fold 0 \u00b7 random forest\nSHAP output space: probability of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0, fold 0)"
+}

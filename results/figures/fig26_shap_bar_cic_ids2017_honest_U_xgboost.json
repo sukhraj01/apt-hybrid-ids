@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "log_odds",
+  "port": {
+   "column": "Destination Port",
+   "in_model_matrix": true,
+   "mean_abs_shap": 1.3849730343269184,
+   "mi_rank_of_all_pearson_kept": 4,
+   "rank": 1
+  },
+  "top": [
+   {
+    "feature": "Destination Port",
+    "mean_abs_shap": 1.3849730343269184
+   },
+   {
+    "feature": "Init_Win_bytes_forward",
+    "mean_abs_shap": 1.3633688418686216
+   },
+   {
+    "feature": "Bwd Packet Length Max",
+    "mean_abs_shap": 1.3049077606033535
+   },
+   {
+    "feature": "Bwd Packet Length Min",
+    "mean_abs_shap": 1.0242629904132337
+   },
+   {
+    "feature": "Init_Win_bytes_backward",
+    "mean_abs_shap": 0.9857486625777092
+   },
+   {
+    "feature": "Total Length of Fwd Packets",
+    "mean_abs_shap": 0.8580669203947764
+   },
+   {
+    "feature": "Fwd Packet Length Max",
+    "mean_abs_shap": 0.8315697516966611
+   },
+   {
+    "feature": "Flow IAT Min",
+    "mean_abs_shap": 0.6827362667385023
+   },
+   {
+    "feature": "Bwd Packets/s",
+    "mean_abs_shap": 0.6762101171566174
+   },
+   {
+    "feature": "Fwd Header Length",
+    "mean_abs_shap": 0.573252607637667
+   },
+   {
+    "feature": "Flow Bytes/s",
+    "mean_abs_shap": 0.4773220283200499
+   },
+   {
+    "feature": "Flow IAT Mean",
+    "mean_abs_shap": 0.4156892956268275
+   },
+   {
+    "feature": "Flow Duration",
+    "mean_abs_shap": 0.37012214512354696
+   },
+   {
+    "feature": "PSH Flag Count",
+    "mean_abs_shap": 0.29712632760964336
+   },
+   {
+    "feature": "Fwd Packet Length Mean",
+    "mean_abs_shap": 0.2935328189465217
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "honest_mode arm U fold 0",
+ "name": "fig26_shap_bar_cic_ids2017_honest_U_xgboost",
+ "paper_figure": "Fig 26",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_cic_ids2017_honest_U_seed0_e94b063ff6ae76c5",
+   "sha256": "259207dfe9e3f86f79ffc692fbf7c1af681710575643b5547e291e826eae5eb5"
+  }
+ ],
+ "title": "Fig. 26 equivalent \u00b7 CIC-IDS2017 \u00b7 honest_mode arm U fold 0 \u00b7 XGBoost\nSHAP output space: log-odds (margin) of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0, fold 0)"
+}

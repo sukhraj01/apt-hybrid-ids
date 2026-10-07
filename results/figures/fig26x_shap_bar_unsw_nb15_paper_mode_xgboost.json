@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "log_odds",
+  "port": {
+   "column": null,
+   "in_model_matrix": false,
+   "mean_abs_shap": null,
+   "mi_rank_of_all_pearson_kept": null,
+   "rank": null
+  },
+  "top": [
+   {
+    "feature": "sttl",
+    "mean_abs_shap": 4.074608836114407
+   },
+   {
+    "feature": "ct_dst_src_ltm",
+    "mean_abs_shap": 1.3176382741963024
+   },
+   {
+    "feature": "service_-",
+    "mean_abs_shap": 0.835907316343626
+   },
+   {
+    "feature": "smean",
+    "mean_abs_shap": 0.6417129522468386
+   },
+   {
+    "feature": "ct_srv_src",
+    "mean_abs_shap": 0.5670749002206139
+   },
+   {
+    "feature": "tcprtt",
+    "mean_abs_shap": 0.45695705955219457
+   },
+   {
+    "feature": "ct_dst_ltm",
+    "mean_abs_shap": 0.44146115584368817
+   },
+   {
+    "feature": "dload",
+    "mean_abs_shap": 0.4388969670141814
+   },
+   {
+    "feature": "dmean",
+    "mean_abs_shap": 0.3424147674248961
+   },
+   {
+    "feature": "ct_dst_sport_ltm",
+    "mean_abs_shap": 0.28958502887384385
+   },
+   {
+    "feature": "dpkts",
+    "mean_abs_shap": 0.27691969333909217
+   },
+   {
+    "feature": "ct_src_ltm",
+    "mean_abs_shap": 0.2692140607373003
+   },
+   {
+    "feature": "rate",
+    "mean_abs_shap": 0.25912789279036225
+   },
+   {
+    "feature": "spkts",
+    "mean_abs_shap": 0.1965953654164041
+   },
+   {
+    "feature": "ct_src_dport_ltm",
+    "mean_abs_shap": 0.18408623333898141
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode seed 0",
+ "name": "fig26x_shap_bar_unsw_nb15_paper_mode_xgboost",
+ "paper_figure": "Fig 26x",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_unsw_nb15_paper_paper_seed0_ff4692420161e3eb",
+   "sha256": "13833425040dfadd8ea4e5d1cb11806f5762abcc11951464d4b31d0debfec0eb"
+  }
+ ],
+ "title": "Extension (DEV-04; the paper has no SHAP figure for UNSW-NB15) \u00b7 UNSW-NB15 \u00b7 paper_mode seed 0 \u00b7 XGBoost\nSHAP output space: log-odds (margin) of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0)"
+}

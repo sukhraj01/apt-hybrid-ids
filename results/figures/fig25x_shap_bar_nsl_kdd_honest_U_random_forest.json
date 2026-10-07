@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "probability",
+  "port": {
+   "column": null,
+   "in_model_matrix": false,
+   "mean_abs_shap": null,
+   "mi_rank_of_all_pearson_kept": null,
+   "rank": null
+  },
+  "top": [
+   {
+    "feature": "src_bytes",
+    "mean_abs_shap": 0.12816617587283063
+   },
+   {
+    "feature": "dst_bytes",
+    "mean_abs_shap": 0.0827085879904633
+   },
+   {
+    "feature": "flag_SF",
+    "mean_abs_shap": 0.055168393070652307
+   },
+   {
+    "feature": "dst_host_srv_count",
+    "mean_abs_shap": 0.02862925529667961
+   },
+   {
+    "feature": "logged_in",
+    "mean_abs_shap": 0.027284590576680173
+   },
+   {
+    "feature": "same_srv_rate",
+    "mean_abs_shap": 0.024702022575304416
+   },
+   {
+    "feature": "diff_srv_rate",
+    "mean_abs_shap": 0.021278284304239798
+   },
+   {
+    "feature": "service_http",
+    "mean_abs_shap": 0.020000624137063088
+   },
+   {
+    "feature": "count",
+    "mean_abs_shap": 0.019620607932425732
+   },
+   {
+    "feature": "dst_host_same_src_port_rate",
+    "mean_abs_shap": 0.01880692809249271
+   },
+   {
+    "feature": "dst_host_diff_srv_rate",
+    "mean_abs_shap": 0.016203650566720736
+   },
+   {
+    "feature": "dst_host_srv_diff_host_rate",
+    "mean_abs_shap": 0.014580479038028553
+   },
+   {
+    "feature": "dst_host_same_srv_rate",
+    "mean_abs_shap": 0.014172641138924814
+   },
+   {
+    "feature": "dst_host_count",
+    "mean_abs_shap": 0.013926520354626194
+   },
+   {
+    "feature": "service_private",
+    "mean_abs_shap": 0.012212697700178483
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "honest_mode arm U fold 0",
+ "name": "fig25x_shap_bar_nsl_kdd_honest_U_random_forest",
+ "paper_figure": "Fig 25x",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_nsl_kdd_honest_U_seed0_3779ab0808e2283d",
+   "sha256": "e9a33d0b70ea69fed29a2f1063553ebdb9dff3b6f662de1cf4e1837820c29a34"
+  }
+ ],
+ "title": "Extension (DEV-04; the paper has no SHAP figure for NSL-KDD) \u00b7 NSL-KDD \u00b7 honest_mode arm U fold 0 \u00b7 random forest\nSHAP output space: probability of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0, fold 0)"
+}

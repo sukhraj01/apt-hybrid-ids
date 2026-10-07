@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "probability",
+  "port": {
+   "column": null,
+   "in_model_matrix": false,
+   "mean_abs_shap": null,
+   "mi_rank_of_all_pearson_kept": null,
+   "rank": null
+  },
+  "top": [
+   {
+    "feature": "src_bytes",
+    "mean_abs_shap": 0.13853215580118894
+   },
+   {
+    "feature": "dst_bytes",
+    "mean_abs_shap": 0.0822755103881286
+   },
+   {
+    "feature": "flag_SF",
+    "mean_abs_shap": 0.053967604199881135
+   },
+   {
+    "feature": "diff_srv_rate",
+    "mean_abs_shap": 0.02748082376936878
+   },
+   {
+    "feature": "dst_host_diff_srv_rate",
+    "mean_abs_shap": 0.02620632873185321
+   },
+   {
+    "feature": "logged_in",
+    "mean_abs_shap": 0.025824540960886787
+   },
+   {
+    "feature": "service_http",
+    "mean_abs_shap": 0.025291853409304035
+   },
+   {
+    "feature": "same_srv_rate",
+    "mean_abs_shap": 0.0214081778560644
+   },
+   {
+    "feature": "count",
+    "mean_abs_shap": 0.021041742033347802
+   },
+   {
+    "feature": "dst_host_srv_count",
+    "mean_abs_shap": 0.01976767480005238
+   },
+   {
+    "feature": "dst_host_same_src_port_rate",
+    "mean_abs_shap": 0.018272456945991992
+   },
+   {
+    "feature": "service_private",
+    "mean_abs_shap": 0.015038056344424783
+   },
+   {
+    "feature": "dst_host_count",
+    "mean_abs_shap": 0.014251707495619142
+   },
+   {
+    "feature": "protocol_type_icmp",
+    "mean_abs_shap": 0.01302064264998584
+   },
+   {
+    "feature": "dst_host_srv_diff_host_rate",
+    "mean_abs_shap": 0.010663645489301956
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "paper_mode seed 0",
+ "name": "fig25x_shap_bar_nsl_kdd_paper_mode_random_forest",
+ "paper_figure": "Fig 25x",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_nsl_kdd_paper_paper_seed0_ea6b403ad010844b",
+   "sha256": "3ac0bf98e7ed483341346815fd71d437112078edf4b9bc3d3ba28404f0b8d57e"
+  }
+ ],
+ "title": "Extension (DEV-04; the paper has no SHAP figure for NSL-KDD) \u00b7 NSL-KDD \u00b7 paper_mode seed 0 \u00b7 random forest\nSHAP output space: probability of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0)"
+}

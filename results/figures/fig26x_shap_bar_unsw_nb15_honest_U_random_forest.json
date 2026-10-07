@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "probability",
+  "port": {
+   "column": null,
+   "in_model_matrix": false,
+   "mean_abs_shap": null,
+   "mi_rank_of_all_pearson_kept": null,
+   "rank": null
+  },
+  "top": [
+   {
+    "feature": "sttl",
+    "mean_abs_shap": 0.09982965447167827
+   },
+   {
+    "feature": "ct_dst_src_ltm",
+    "mean_abs_shap": 0.08828541853185262
+   },
+   {
+    "feature": "ct_state_ttl",
+    "mean_abs_shap": 0.06985358710133821
+   },
+   {
+    "feature": "dttl",
+    "mean_abs_shap": 0.05473605358579881
+   },
+   {
+    "feature": "service_-",
+    "mean_abs_shap": 0.032118934738255514
+   },
+   {
+    "feature": "tcprtt",
+    "mean_abs_shap": 0.028286287972606
+   },
+   {
+    "feature": "ct_srv_src",
+    "mean_abs_shap": 0.024973844070396052
+   },
+   {
+    "feature": "dload",
+    "mean_abs_shap": 0.022534883819137593
+   },
+   {
+    "feature": "smean",
+    "mean_abs_shap": 0.022020589818118993
+   },
+   {
+    "feature": "dmean",
+    "mean_abs_shap": 0.018861464242345957
+   },
+   {
+    "feature": "state_INT",
+    "mean_abs_shap": 0.017757029236475735
+   },
+   {
+    "feature": "ackdat",
+    "mean_abs_shap": 0.013274702566692165
+   },
+   {
+    "feature": "dinpkt",
+    "mean_abs_shap": 0.013266312015340193
+   },
+   {
+    "feature": "dpkts",
+    "mean_abs_shap": 0.012885904802819873
+   },
+   {
+    "feature": "ct_dst_sport_ltm",
+    "mean_abs_shap": 0.011162524449668301
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "honest_mode arm U fold 0",
+ "name": "fig26x_shap_bar_unsw_nb15_honest_U_random_forest",
+ "paper_figure": "Fig 26x",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_unsw_nb15_honest_U_seed0_d362f3eb01ffa49d",
+   "sha256": "a19c7f7cef43f25b2bffee0b6cf31a7cb40e14cd5b7fcb7ada0076c5c62361ca"
+  }
+ ],
+ "title": "Extension (DEV-04; the paper has no SHAP figure for UNSW-NB15) \u00b7 UNSW-NB15 \u00b7 honest_mode arm U fold 0 \u00b7 random forest\nSHAP output space: probability of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0, fold 0)"
+}

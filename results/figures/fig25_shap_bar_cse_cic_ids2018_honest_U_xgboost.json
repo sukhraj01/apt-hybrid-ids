@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "log_odds",
+  "port": {
+   "column": "Dst Port",
+   "in_model_matrix": true,
+   "mean_abs_shap": 0.9171252149579814,
+   "mi_rank_of_all_pearson_kept": 2,
+   "rank": 2
+  },
+  "top": [
+   {
+    "feature": "Fwd Pkt Len Max",
+    "mean_abs_shap": 1.177877953207586
+   },
+   {
+    "feature": "Dst Port",
+    "mean_abs_shap": 0.9171252149579814
+   },
+   {
+    "feature": "Init Fwd Win Byts",
+    "mean_abs_shap": 0.8944565162956715
+   },
+   {
+    "feature": "Fwd Seg Size Min",
+    "mean_abs_shap": 0.39676844310946763
+   },
+   {
+    "feature": "Flow Duration",
+    "mean_abs_shap": 0.3772976810988039
+   },
+   {
+    "feature": "Flow IAT Mean",
+    "mean_abs_shap": 0.3185562862764054
+   },
+   {
+    "feature": "RST Flag Cnt",
+    "mean_abs_shap": 0.30577253524097614
+   },
+   {
+    "feature": "Bwd Pkt Len Max",
+    "mean_abs_shap": 0.24253289480280363
+   },
+   {
+    "feature": "Bwd Pkt Len Mean",
+    "mean_abs_shap": 0.18557092698718772
+   },
+   {
+    "feature": "Flow Byts/s",
+    "mean_abs_shap": 0.1854347301585367
+   },
+   {
+    "feature": "Init Bwd Win Byts",
+    "mean_abs_shap": 0.1765560846904118
+   },
+   {
+    "feature": "Flow Pkts/s",
+    "mean_abs_shap": 0.16493786131450908
+   },
+   {
+    "feature": "Tot Fwd Pkts",
+    "mean_abs_shap": 0.16158171310843317
+   },
+   {
+    "feature": "Fwd Pkt Len Mean",
+    "mean_abs_shap": 0.15767023132961186
+   },
+   {
+    "feature": "Bwd IAT Max",
+    "mean_abs_shap": 0.15581063874132814
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "honest_mode arm U fold 0",
+ "name": "fig25_shap_bar_cse_cic_ids2018_honest_U_xgboost",
+ "paper_figure": "Fig 25",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_cse_cic_ids2018_honest_U_seed0_fca69c8b010f83a2",
+   "sha256": "7da8af4a9c75b5c2bdd3e178745ab49b55f1cee69127937ae21828a22c9fb374"
+  }
+ ],
+ "title": "Fig. 25 equivalent \u00b7 CSE-CIC-IDS2018 \u00b7 honest_mode arm U fold 0 \u00b7 XGBoost\nSHAP output space: log-odds (margin) of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0, fold 0)"
+}

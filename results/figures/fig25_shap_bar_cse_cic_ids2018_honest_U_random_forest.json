@@ -1,0 +1,87 @@
+{
+ "data": {
+  "n_explained": 2000,
+  "output_space": "probability",
+  "port": {
+   "column": "Dst Port",
+   "in_model_matrix": true,
+   "mean_abs_shap": 0.03468487397398248,
+   "mi_rank_of_all_pearson_kept": 2,
+   "rank": 1
+  },
+  "top": [
+   {
+    "feature": "Dst Port",
+    "mean_abs_shap": 0.03468487397398248
+   },
+   {
+    "feature": "Init Fwd Win Byts",
+    "mean_abs_shap": 0.028109297401415212
+   },
+   {
+    "feature": "Fwd Pkt Len Mean",
+    "mean_abs_shap": 0.026870460915914683
+   },
+   {
+    "feature": "Fwd Pkt Len Max",
+    "mean_abs_shap": 0.021038204535179995
+   },
+   {
+    "feature": "Fwd Seg Size Min",
+    "mean_abs_shap": 0.02020642908283454
+   },
+   {
+    "feature": "Tot Bwd Pkts",
+    "mean_abs_shap": 0.01860812068694322
+   },
+   {
+    "feature": "Bwd Pkts/s",
+    "mean_abs_shap": 0.016820894780222122
+   },
+   {
+    "feature": "Flow Duration",
+    "mean_abs_shap": 0.015633419631222476
+   },
+   {
+    "feature": "Flow Pkts/s",
+    "mean_abs_shap": 0.015560873443511347
+   },
+   {
+    "feature": "Flow IAT Mean",
+    "mean_abs_shap": 0.013140692448560472
+   },
+   {
+    "feature": "Init Bwd Win Byts",
+    "mean_abs_shap": 0.013115148714211955
+   },
+   {
+    "feature": "RST Flag Cnt",
+    "mean_abs_shap": 0.01285209450799142
+   },
+   {
+    "feature": "Bwd Pkt Len Mean",
+    "mean_abs_shap": 0.00914560652043678
+   },
+   {
+    "feature": "ACK Flag Cnt",
+    "mean_abs_shap": 0.00838041665225918
+   },
+   {
+    "feature": "Flow Byts/s",
+    "mean_abs_shap": 0.008137417589730907
+   }
+  ]
+ },
+ "label": "measured (this reproduction)",
+ "modes": "honest_mode arm U fold 0",
+ "name": "fig25_shap_bar_cse_cic_ids2018_honest_U_random_forest",
+ "paper_figure": "Fig 25",
+ "seeds": "gate PASS \u00b7 descriptive",
+ "sources": [
+  {
+   "run_id": "shap_cse_cic_ids2018_honest_U_seed0_fca69c8b010f83a2",
+   "sha256": "7da8af4a9c75b5c2bdd3e178745ab49b55f1cee69127937ae21828a22c9fb374"
+  }
+ ],
+ "title": "Fig. 25 equivalent \u00b7 CSE-CIC-IDS2018 \u00b7 honest_mode arm U fold 0 \u00b7 random forest\nSHAP output space: probability of class 1 (attack) \u00b7 n explained = 2000 test rows (seed 0, fold 0)"
+}
