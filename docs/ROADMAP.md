@@ -2,7 +2,7 @@
 
 Status legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
-**Current milestone: M0 — scaffold (this task). Nothing downstream started.**
+**Current milestone: M8 (write-up skeleton) done; next is the owner's review and the publication decision (`docs/OPEN_ITEMS.md`).**
 
 ---
 
@@ -167,13 +167,14 @@ values, or a logged, understood divergence per model.
 
 ---
 
-## M8 — Report `[ ]`
+## M8 — Report `[x]` (skeleton; the owner writes the prose)
 
-- [ ] Write-up assembling `docs/PAPER_NOTES.md`'s GAP/FLAW inventory, `docs/DEVIATIONS.md`'s
-      resolutions, and `RESULTS.md`'s measured-vs-reported tables into the course deliverable
-- [ ] Explicit side-by-side section for DEV-01/02/06/07/08 (the five most consequential findings)
+- [x] Documentation skeleton from committed evidence only (session 30, DEV-37): `README.md`, `REPRODUCING.md`, `docs/FINDINGS.md` (audit, non-reproductions, paper_mode vs paper, honest-mode decomposition, `Dst Port`, hybrid variants, limitations), `docs/AUTHORSHIP.md`, `docs/OPEN_ITEMS.md`
+- [x] LaTeX report skeleton `docs/report/` (prose placeholders marked TODO-owner; compiles with tectonic; no TeX Live on the Mac or ada)
+- [x] `scripts/build_docs.py` (generated blocks) and `scripts/check_docs.py` / `make check-docs` (blocks, claims registry `docs/doc_claims.csv`, links, paths, LaTeX syntax, privacy)
+- [ ] Owner: review, write the abstract and prose, decide on LICENSE / push / visibility / publication (`docs/OPEN_ITEMS.md`, `docs/AUTHORSHIP.md` section 3)
 
-**Exit:** report compiles clean, every claimed number traces to a `RESULTS.md` line.
+**Exit:** report compiles clean, every claimed number traces to a `RESULTS.md` line or a committed table / log. **Met for the skeleton:** every number in the documents is generated or registered; the report prose is the owner's.
 
 ---
 

@@ -64,17 +64,54 @@ REPORT (short): commit hashes; test count; file list with line counts; the numbe
 
 ## What was done
 
-(Filled as the session proceeds.)
+All AI-generated (Claude Code, Sonnet 5.5); nothing human-edited.
+
+- Commit 1 (`f13a967`): DEV-37 and this file with the verbatim prompt, before any document.
+- Commit A (`b07f6a2`): `README.md` (rewritten; old per-dataset licence paragraphs replaced by a short citation table that points to the provenance JSON), `REPRODUCING.md`, `docs/FINDINGS.md`, `docs/AUTHORSHIP.md`, `docs/OPEN_ITEMS.md`, `docs/authorship_sessions.csv`, `docs/report/` (main.tex, 10 section files, references.bib), `src/apt_ids/bench/docs_blocks.py` (20-odd generators), `scripts/build_docs.py`, `tests/unit/test_docs_blocks.py`.
+- Commit B (`e11898f`): `src/apt_ids/bench/docs_check.py`, `scripts/check_docs.py`, `make check-docs`, `docs/doc_claims.csv` (33 registry rows), `tests/unit/test_docs_check.py`.
+- Commit C (this one): ROADMAP M8 ticks and the stale "Current milestone" line, DEV-37 Amendment 1, PROJECT_STATE, RESULTS line, this summary.
 
 ## Findings
 
-(Filled as the session proceeds.)
+- **Checks pass:** `scripts/check_docs.py` exit 0 (31 generated blocks, 33 registry claims, none unchecked, 45 relative links, 219 named paths); `make lint` and mypy clean; 755 tests pass on the Mac (728 + 27 new).
+- **LaTeX:** no TeX Live on the Mac or on ada. `tectonic` is installed on the Mac; `tectonic -X compile main.tex` exit 0, PDF written (kept in the scratchpad, not committed), warnings are overfull boxes only. The wide SHAP tables (17 columns) do not fit a page as generated, so they are left out of the skeleton with a TODO-owner note.
+- **Personal identifiers in older committed files** (not fixed; `docs/OPEN_ITEMS.md` H11, D12): the cluster login in sessions 06-08, home-directory paths in sessions 11 and 13, `PROJECT_STATE.md` and the old README (the last two rewritten now), a tokenised UNSW share URL and a dataset author's university address in `docs/evidence/provenance/unsw_nb15.json` and session 11.
+- **Stale numbers found and not repeated:** the PROJECT_STATE line for session 27 quoted `hybrid_combo` accuracies from before the M7a-r re-runs (Table 11 now differs for NSL-KDD and UNSW-NB15); the documents use the generated table instead. The README's old "14 comparison models" was wrong (the paper's 14 models include the hybrid).
+- **`scripts/emit_m7a.py --help` runs the whole emit** (no argument parsing). Observed: it rewrote 85 table / figure files with no `git status` change on the Mac, i.e. byte-identical regeneration `[OBSERVED-ADHOC]`.
+- **Contradictions with the brief:** the evidence tags are not defined in CLAUDE.md (legend written from usage in FINDINGS); the SVG figures total about 9 MB (the 8.5 MB in the brief is the M7b SHAP SVGs; the block in OPEN_ITEMS has the real figure).
+- **Dead ends:** a first version of the AUC audit block used the table row that carries the figure note, which for KNN is the kernel-SVM line (RESULTS.md quirk); fixed by selecting the model's own row.
+- **Numbers not traced:** none. Exempt by rule (DEV-37 Am. 1): integers up to 20, years, one half. Qualitative statements are checked by reading the generated tables.
+
+## Numbers
+
+One `RESULTS.md` line (document checks). No run.
+
+## Deviations opened or changed
+
+- DEV-37 (frozen in commit 1) + Amendment 1 (outcome).
+
+---
+
+## Handover
+
+**State after:** the documentation skeleton exists and is machine-checked; nothing pushed; no LICENSE.
+
+**Next task:** owner review, then the owner decides on publication (`docs/OPEN_ITEMS.md` section 1); no session until a new scoped prompt exists.
+
+**New blockers:** none for code; D1-D12 are the owner's.
+
+**Questions opened / closed:** opened H11 (personal identifiers in old files), D8 (tag legend in CLAUDE.md); M8 closed.
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded; no out-of-band changes
+- [x] `PROJECT_STATE.md` rewritten (not appended) and under 200 lines
+- [x] `RESULTS.md` appended
+- [x] `docs/ROADMAP.md` boxes ticked
+- [x] `docs/DEVIATIONS.md` updated (DEV-37 + Amendment 1)
+- [x] Committed (commit C)
 
 ## Notes recorded at the start
 
 - **Evidence-tag legend.** The prompt says the tags are "from CLAUDE.md". CLAUDE.md has no tag legend; the tags are used throughout `docs/` and `sessions/` (`[VERIFIED-DATA]` 88 uses, `[PAPER-ARITHMETIC]` 46, `[RECALLED]` 45, `[PDF-CHECKED]` 45, `[FIGURE]` 10, `[VERIFIED]` 9, `[SOURCE-READ]` 7, `[EXTERNAL]` 7, `[OBSERVED-ADHOC]` 5, `[HYPOTHESIS]` 3). The legend in FINDINGS.md is written from how they are used; no tag is invented. Not a blocker (rule 5: small doc inconsistency in files being touched).
 - **Identifier check.** F1-F5 are defined in `docs/PAPER_NOTES.md` (F1 hard-label AUC, F2 duplicated / impossible DL rows, F3 the sampling rule, F4 prevalence / n windows, F5 default SMOTETomek always ends at .5). D_synth / D_leak / D_bal / D_prev are defined in DEV-33. All named identifiers exist.
-
-## Deviations opened or changed
-
-- DEV-37 (new, frozen in commit 1).
