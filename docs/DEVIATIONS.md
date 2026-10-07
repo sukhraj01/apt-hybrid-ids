@@ -1209,3 +1209,50 @@ Not re-run: UNSW-NB15 arms U and B (already ada, commit 01720b0), CIC-IDS2017, C
 9. **Run discipline.** `bench/crossday.py` (+ `crossday_cli.py`, `scripts/run_m9.py`, frozen `configs/m9_crossday.yaml`); one log per unit `results/logs/m9_<split>_seed<s>_<hash16>.json` (config + hash, git state, environment incl. `n_jobs`, counts, the selected features per feature set, every arm's metrics, thresholds, per-family recall, curves, wall times). Run guard (dirty tree refused) and disk guard as in DEV-30 / DEV-32. The config hash covers the frozen design, the split, the seed and the arm list; `n_jobs` is **not** hashed (RandomForest and XGBoost results do not depend on it; it is recorded in the log's environment block). Computation on ada (Python 3.12), logs and Slurm output outside the clone, tree clean (`git.dirty` false). A model that raises is NOT RUN with its error, never retried. A counts-only mode (`--counts-only`) loads, cleans and splits and writes no metric.
 10. **Reuse of existing code.** `PearsonFilter`, `MutualInfoSelector`, `Standardizer`, `clean_rows`, `models.hybrid.*`, `models.registry.create`, `eval.metrics.evaluate` / `curve_grids`; the harness is untouched (its M5 hashes and logs do not change).
 **Impact on reproduction:** none on `paper_mode` / `honest_mode` (new, separate result files). M9 numbers are `measured` with the label "M9", read only under the construct above (one dataset, no SMOTETomek, full data, day-based splits). They are not a reproduction of anything the paper reports.
+
+#### Amendment to DEV-38 (Amendment 1, session 31, spec freeze: written after the code and the counts-only check, before any metric; the design above is unchanged)
+**Naming and counts.** The brief's test count of 728 was the count before M8; the suite had 755 tests at the start of this session (DEV-37 Am. 1) and has 793 now. The brief's "raw label column" is the loader's `attack_category` (canonical class names, DEV-21; `attack_type` is the stripped raw string and maps one-to-one to it). Neither changes any rule above.
+**Counts-only plumbing check** (`scripts/run_m9.py --counts-only`, ada, commit `300c26b`, `git.dirty` false, 2 min 10 s, peak RSS 5.9 GiB; `results/logs/m9_counts_check.json`; counts only, no model, no metric). Cleaning: 2,830,743 rows loaded; 2,867 NaN/inf rows dropped (equals the DEV-21 count); 307,078 exact duplicates dropped (key = 78 features + binary label, first occurrence in file order kept); **2,520,798 rows** remain, 425,741 attacks (.1689). Rows per day and family after cleaning:
+
+| family | Monday | Tuesday | Wednesday | Thursday | Friday | total |
+|---|---|---|---|---|---|---|
+| Benign | 502650 | 412426 | 408522 | 396255 | 375204 | 2095057 |
+| Bot |  |  |  |  | 1948 | 1948 |
+| DDoS |  |  |  |  | 128014 | 128014 |
+| DoS GoldenEye |  |  | 10286 |  |  | 10286 |
+| DoS Hulk |  |  | 172846 |  |  | 172846 |
+| DoS Slowhttptest |  |  | 5228 |  |  | 5228 |
+| DoS slowloris |  |  | 5385 |  |  | 5385 |
+| FTP-Patator |  | 5931 |  |  |  | 5931 |
+| Heartbleed |  |  | 11 |  |  | 11 |
+| Infiltration |  |  |  | 36 |  | 36 |
+| PortScan |  |  |  |  | 90694 | 90694 |
+| SSH-Patator |  | 3219 |  |  |  | 3219 |
+| Web Attack-Brute Force |  |  |  | 1470 |  | 1470 |
+| Web Attack-Sql Injection |  |  |  | 21 |  | 21 |
+| Web Attack-XSS |  |  |  | 652 |  | 652 |
+| **all rows** | 502650 | 421576 | 602278 | 398434 | 595860 | 2520798 |
+Split sizes (identical for the three seeds; seed 0 shown):
+
+| split (seed-independent sizes) | fit n (prevalence) | validation n | test n (prevalence) |
+|---|---|---|---|
+| X0 | 1411647 (0.1689) | 352912 (0.1689) | 756239 (0.1689) |
+| X1 | 1221203 (0.1329) | 305301 (0.1329) | 994294 (0.2241) |
+| X2 | 1539951 (0.1065) | 384987 (0.1065) | 595860 (0.3703) |
+Reading, stated before any result: in X1 and X2 **every attack family of the test rows is absent from the fit rows** (X1 test: the three web attacks, Infiltration, Bot, PortScan, DDoS; X2 test: Bot, PortScan, DDoS), so the training-seen flag is false for every attack family on X1 and X2 and true on X0. The attack families of the X1 fit rows (FTP-Patator, SSH-Patator, the four DoS families, Heartbleed) do not occur in the X1 test rows, so X1 and X2 test generalisation to families with no training example at all, not to new instances of known ones. Heartbleed (11 rows) is Wednesday only; Infiltration (36) and SQL injection (21) have too few test rows for a stable per-family recall and are reported as counts next to it.
+**Run list (nine units, the only runs of M9; config hash = SHA-256 of the canonical JSON of the unit configuration, `bench/crossday.py::expected_unit_hash`, listed by `scripts/run_m9.py --list-units`):**
+
+| unit | log id | config hash (SHA-256) |
+|---|---|---|
+| X0 s0 | `m9_X0_seed0_538251f80f097a7a` | `538251f80f097a7a9463ba3f30858652e299e36d5f97b982d231739a97cb9715` |
+| X0 s1 | `m9_X0_seed1_8e861ad8a8ced9f5` | `8e861ad8a8ced9f5df1a8f8375874949b59490c833fb829857c355903e9e441d` |
+| X0 s2 | `m9_X0_seed2_fd74a7c0cc2e199d` | `fd74a7c0cc2e199d2d647fd1e965a1afe22dbb42f4ff5c4e41571fcc47164377` |
+| X1 s0 | `m9_X1_seed0_26cb764220c8b956` | `26cb764220c8b956a7b3247ac57f14f4fde22a0cd06594ead3ec026fad83d7cb` |
+| X1 s1 | `m9_X1_seed1_b06b35d44b340ba4` | `b06b35d44b340ba41d7ae84e4ed2dc09e5d87458088b1709c0e9503a8063c386` |
+| X1 s2 | `m9_X1_seed2_d59eb1aa658eb446` | `d59eb1aa658eb4465512a6983f8adc756dad8ebb0a9e7e7b59b74fc49287dcda` |
+| X2 s0 | `m9_X2_seed0_63b31e84b385b55a` | `63b31e84b385b55ae0bc2f6e157c9996852ce8c8596571f4132090ee35f10b28` |
+| X2 s1 | `m9_X2_seed1_ed9f82fb6577b9ca` | `ed9f82fb6577b9ca5fa015eb9b3036861242dcec0ef0beed1f03446a57f6fed1` |
+| X2 s2 | `m9_X2_seed2_0f55d5597b93501e` | `0f55d5597b93501eb1670df2c60aeb960398020276366d2e01c5af7584b52301` |
+
+**Compute plan (tactical, §2b rule 5).** One Slurm job per unit on partition `u22` (account research, qos low), each `--mem=15G` (the partition's `MaxMemPerCPU` of 3000 MB turns that into 5 CPUs; the user limit is 10 CPUs, so two jobs run at a time), `n_jobs` = the job's `SLURM_CPUS_PER_TASK` (5), logs and Slurm output outside the clone, tree clean, data SHA-256 checked at job start against the manifest, disk guard on. `n_jobs` is recorded in each log's environment block and is not part of the config hash (DEV-38 item 9).
+**Frozen:** `configs/m9_crossday.yaml`, `src/apt_ids/{split/cross_day,eval/thresholds,bench/crossday,bench/crossday_cli,bench/m9_report}.py`, `scripts/{run_m9,report_m9}.py`, `eval.metrics.{tpr_at_fpr,per_group_recall}`, `models.hybrid.make_weighted_base_models`. Any change to a hashed key after this point is a new design and is recorded as such.

@@ -30,3 +30,4 @@ session,produced,decided_by
 2026-10-07-28,M7a-r: re-ran the Mac-made runs on ada so every headline result is one platform; regenerated tables and figures,planner chat: D-ONE-PLATFORM; Claude Code: runs and regeneration
 2026-10-07-29,"M7b: features/ package, SHAP analysis and figures, platform-robust table-trace check","planner chat: D-TRACE-PRECISION, D-SHAP-DESIGN; Claude Code: implementation and runs"
 2026-10-07-30,M8: this documentation skeleton and the document checks (this session),"planner chat: DEV-37 scope and wording rule; Claude Code: all documents, scripts and tests; owner review is pending"
+2026-10-08-31,"M9: cross-day generalization and repair study on CIC-IDS2017 (DEV-38 design, code, nine runs on ada, report)","planner chat: DEV-38 design (hypotheses, arms, decision rules); Claude Code: implementation, tactical choices listed in the session file, runs and report"

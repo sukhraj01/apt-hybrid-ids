@@ -73,7 +73,18 @@ REPORT (short): commit hashes; test count; the counts-only table (rows per day/f
 
 ## What was done
 
-(filled in at the end)
+- Commit 0 (`9eda893`): DEV-38, this file with the verbatim prompt, ROADMAP M9 section (the old stretch "M9" renumbered M12, a small doc fix in a file already touched: two milestones must not share a name; `docs/OPEN_ITEMS.md` still says "M9-M11" for the stretch items and is left for the owner's review, noted below).
+- Commit A (`6ef8939`): `split/cross_day.py`, `eval/thresholds.py`, `eval.metrics.{tpr_at_fpr,per_group_recall}`, `models.hybrid.make_weighted_base_models`, `bench/{crossday,crossday_cli}.py`, `scripts/run_m9.py`, `configs/m9_crossday.yaml`, tests (`test_cross_day`, `test_m9_metrics`, `test_crossday`, fixtures `m9_fixtures.py`).
+- Commit A2 (`300c26b`): `bench/m9_report.py`, `scripts/report_m9.py`, `test_m9_report.py`.
+- Commit B: DEV-38 Amendment 1 (counts, run list, hashes), `results/logs/m9_counts_check.json`, this file.
+All AI-generated (Claude Code, Sonnet 5.5); nothing human-edited.
+
+## Start-of-session facts for the freeze
+
+- Counts-only check on ada: see DEV-38 Amendment 1 (2,520,798 cleaned rows; split sizes; run list with hashes). It ran twice (commit `6ef8939`, then `300c26b` after the log gained git and environment fields); the counts were identical.
+- Test count: 755 at the start (not 728; M8 added 27), 793 after the code and report tests, lint and mypy clean.
+
+(final findings below are filled in after the runs)
 
 ## Findings
 
