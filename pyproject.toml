@@ -70,5 +70,5 @@ files = ["src"]
 
 # scikit-learn, imbalanced-learn and combo ship no type stubs / py.typed; our own code stays strict.
 [[tool.mypy.overrides]]
-module = ["sklearn.*", "imblearn.*", "combo.*"]
+module = ["sklearn.*", "imblearn.*", "combo.*", "shap.*"]
 ignore_missing_imports = true

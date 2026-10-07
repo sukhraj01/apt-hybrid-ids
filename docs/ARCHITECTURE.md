@@ -236,9 +236,13 @@ The number of removed pairs is `N_b - 25,971`, where `N_b` is the **post-cleanin
 
 | Module | Contents |
 |---|---|
-| `correlation.py` | `CorrelationFilter(threshold=0.90)`: `fit(X_train, y_train)` learns the drop list, `transform(X)` applies it. Pearson correlation, upper-triangular scan, first-encountered-column-of-a-pair dropped (design decision below) |
-| `mutual_info.py` | `MutualInfoSelector(n=30)`: `fit(X_train, y_train)` learns the ranking via `sklearn.feature_selection.mutual_info_classif`, `transform(X)` keeps the top `n`. Applied to **all four datasets** (DEV-04 extends the paper's CSE-CIC-IDS2018/CIC-IDS2017-only protocol) |
-| `shap_importance.py` | `explain(trained_model, X_sample) -> shap.Explanation` — post-hoc only, called from `bench/`, never from `models/` (§Algorithms "Where SHAP fits") |
+| `shap_importance.py` (M7b, DEV-36) | `explain_tree(estimator, x, names, space) -> TreeExplanation`: `shap.TreeExplainer`, class 1, in the model's native output space (random forest: probability; XGBoost: log-odds); `native_output`, `additivity_error` / `additive` (tolerances per space), `output_space`. Post-hoc only, called from `bench/`, never from `models/` (§Algorithms "Where SHAP fits"); no plotting |
+| `ranking.py` (M7b, DEV-36) | `rank_features`, `top_k`, `feature_rank` (absent column -> `None`), `spearman` / `compare_rankings` (average ranks), `top_overlap`, `subsample_indices` (seeded), `value_percentiles`, `bin_column`; pure numerics |
+
+The correlation filter and the mutual-information selector planned here (`correlation.py`,
+`mutual_info.py`) live in `preprocess/features.py` (session 19): they are fitted steps. `bench/` owns
+the SHAP run (`shap_units.py`, `shap_cli.py`), the tables (`shap_tables.py`) and the figures
+(`shap_figures.py`).
 
 **Both selectors are fitted steps (D2).** The drop list and the MI ranking are learned from the
 training data only (`fit`), then applied unchanged to held-out rows (`transform`). In

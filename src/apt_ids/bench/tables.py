@@ -14,7 +14,7 @@ import csv
 import hashlib
 import json
 import re
-from collections.abc import Iterable, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -617,11 +617,17 @@ def _recompute_measured(
     return s.mean, s.std, s.n if cell.metric != "prevalence" else len(values), n
 
 
+def _printed_text(metric: str, mean: float | None, std: float | None) -> str:
+    """The digits a measured cell prints for ``mean`` / ``std`` (percent; prevalence a fraction)."""
+    return prevalence_text(mean, std) if metric == "prevalence" else value_text(mean, std)
+
+
 def verify_provenance(cells: Iterable[TableCell], logs_dir: Path, results_md: Path) -> int:
     """Check every cell against disk; return the number of numeric cells verified.
 
     A numeric cell needs sources; each source's SHA-256 must equal the file's (log) or the line's
-    (RESULTS.md); the value, std and counts must be re-derived exactly from those sources.
+    (RESULTS.md); the counts must be re-derived exactly and the value and std at the precision the
+    cell prints (DEV-36 item 1) from those sources.
     ``NOT RUN`` / ``n/a`` cells may have no source but never carry a value.
     """
     lines = results_md.read_text("utf-8").splitlines()
@@ -654,9 +660,15 @@ def verify_provenance(cells: Iterable[TableCell], logs_dir: Path, results_md: Pa
                 raise _fail(c, "value not found on the cited RESULTS.md line")
         else:
             mean, std, k, n = _recompute_measured(c, logs_dir)
-            text = prevalence_text(mean, std) if c.metric == "prevalence" else value_text(mean, std)
-            if (mean, std, k, n) != (c.value, c.std, c.k, c.n) or text != c.text:
-                raise _fail(c, f"re-derived {(mean, std, k, n)} {text!r} != cell")
+            # DEV-36 item 1: a value is compared at the precision the table prints (the last
+            # digits of a mean differ across numpy builds), the re-derived one and the stored one
+            # each rounded to the printed digits; counts stay exact.
+            text = _printed_text(c.metric, mean, std)
+            stored = _printed_text(c.metric, c.value, c.std)
+            if (k, n) != (c.k, c.n) or text != c.text or stored != c.text:
+                raise _fail(
+                    c, f"re-derived {(mean, std, k, n)} {text!r} (stored {stored!r}) != cell"
+                )
         checked += 1
     return checked
 
@@ -914,7 +926,7 @@ def render_table_11(cells: Sequence[TableCell]) -> tuple[str, str, list[dict[str
     return "\n".join(md), "\n".join(tex), rows
 
 
-def write_csv(path: Path, fields: Sequence[str], rows: Iterable[dict[str, object]]) -> None:
+def write_csv(path: Path, fields: Sequence[str], rows: Iterable[Mapping[str, object]]) -> None:
     with path.open("w", newline="", encoding="utf-8") as fh:
         w = csv.DictWriter(fh, fieldnames=list(fields), lineterminator="\n")
         w.writeheader()

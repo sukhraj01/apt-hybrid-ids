@@ -176,6 +176,32 @@ def test_a_cell_whose_value_is_not_in_its_source_fails(world: tuple[Path, Path])
         verify_provenance([n_a_with_value], logs, md)
 
 
+def test_trace_check_compares_at_the_printed_precision(world: tuple[Path, Path]) -> None:
+    """DEV-36 item 1: a last-digit difference passes, a difference that changes the print fails."""
+    logs, md = world
+    cells = build_dataset_tables(logs, md, "nsl_kdd").cells
+    c = next(c for c in cells if c.panel == "honest_U" and c.value is not None and c.std)
+    assert c.std is not None and c.value is not None
+    last_digit = TableCell(
+        c.table, c.dataset, c.panel, c.model, c.metric, c.text,
+        c.value + 1e-13, c.std * (1 + 1e-12), c.k, c.n, c.markers, c.sources,
+    )  # fmt: skip
+    assert last_digit.value != c.value and last_digit.std != c.std  # exact equality would refuse
+    assert verify_provenance([last_digit], logs, md) == 1
+    visible = TableCell(
+        c.table, c.dataset, c.panel, c.model, c.metric, c.text, c.value + 1e-3, c.std,
+        c.k, c.n, c.markers, c.sources,
+    )  # fmt: skip
+    with pytest.raises(TraceabilityError, match="re-derived"):
+        verify_provenance([visible], logs, md)  # fails at the printed precision as well
+    wrong_count = TableCell(
+        c.table, c.dataset, c.panel, c.model, c.metric, c.text, c.value, c.std,
+        c.k, c.n + 1, c.markers, c.sources,
+    )  # fmt: skip
+    with pytest.raises(TraceabilityError, match="re-derived"):
+        verify_provenance([wrong_count], logs, md)  # counts stay exact
+
+
 def test_write_tables_emits_md_tex_csv_and_provenance(
     world: tuple[Path, Path], tmp_path: Path
 ) -> None:
