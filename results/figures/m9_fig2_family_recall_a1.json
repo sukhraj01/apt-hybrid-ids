@@ -1,0 +1,97 @@
+{
+ "data": {
+  "recall": {
+   "Bot": {
+    "X1": 0.0,
+    "X2": 0.0
+   },
+   "DDoS": {
+    "X1": 0.23780211539362883,
+    "X2": 0.9491539987813833
+   },
+   "Infiltration": {
+    "X1": 0.0
+   },
+   "PortScan": {
+    "X1": 0.002337530597393433,
+    "X2": 0.002657287141376497
+   },
+   "Web Attack-Brute Force": {
+    "X1": 0.04217687074829932
+   },
+   "Web Attack-Sql Injection": {
+    "X1": 0.7142857142857143
+   },
+   "Web Attack-XSS": {
+    "X1": 0.012269938650306749
+   }
+  },
+  "seen": {
+   "Bot": {
+    "X1": false,
+    "X2": false
+   },
+   "DDoS": {
+    "X1": false,
+    "X2": false
+   },
+   "Infiltration": {
+    "X1": false
+   },
+   "PortScan": {
+    "X1": false,
+    "X2": false
+   },
+   "Web Attack-Brute Force": {
+    "X1": false
+   },
+   "Web Attack-Sql Injection": {
+    "X1": false
+   },
+   "Web Attack-XSS": {
+    "X1": false
+   }
+  }
+ },
+ "label": "measured (M9, CIC-IDS2017 only)",
+ "name": "m9_fig2_family_recall_a1",
+ "sources": [
+  {
+   "run_id": "m9_X0_seed0_538251f80f097a7a",
+   "sha256": "307d49686991d9d8b954f8f0b75fe148f837c36ff1309a39723868022cf29208"
+  },
+  {
+   "run_id": "m9_X0_seed1_8e861ad8a8ced9f5",
+   "sha256": "38f051f94cad70fb66fa9c69dd473c4c12bb47dde19153dafb00cb69258733e0"
+  },
+  {
+   "run_id": "m9_X0_seed2_fd74a7c0cc2e199d",
+   "sha256": "9dc292fee49592168791a98eab26d204b7c8f97028a0c72c8619c369e215a81d"
+  },
+  {
+   "run_id": "m9_X1_seed0_26cb764220c8b956",
+   "sha256": "c91d920a184bfe3aba9624d4a45b23625b74e2150785c51b229f42824c4af9bd"
+  },
+  {
+   "run_id": "m9_X1_seed1_b06b35d44b340ba4",
+   "sha256": "804995bbb6066b07ffd1f3a0303ce3cde957039b8d6c02e6b4da4dc9d4980c3e"
+  },
+  {
+   "run_id": "m9_X1_seed2_d59eb1aa658eb446",
+   "sha256": "5f06bf37161fb187c1b358a9449643f44793ed4883671bcf7ee5244633a9abad"
+  },
+  {
+   "run_id": "m9_X2_seed0_63b31e84b385b55a",
+   "sha256": "c97cfc5ea94d9711bd041cc2dc11189a32a84bf43d891dca4928c4dd26e251f6"
+  },
+  {
+   "run_id": "m9_X2_seed1_ed9f82fb6577b9ca",
+   "sha256": "7c1ba87e5fee80fe250a84a32c3d145bedced914e2be0ae048d74e4b6bd48db6"
+  },
+  {
+   "run_id": "m9_X2_seed2_0f55d5597b93501e",
+   "sha256": "24003f03126ae2867660a91d7f85dbb7726d93f591adcdd46781d950711c782e"
+  }
+ ],
+ "title": "A1 per-family recall at its operating point"
+}

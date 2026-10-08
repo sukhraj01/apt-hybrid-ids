@@ -32,3 +32,7 @@ docs/OPEN_ITEMS.md,0.1.3,pinned library version,constraints.txt,contains,,combo=
 docs/OPEN_ITEMS.md,78-feature,[VERIFIED-DATA] DEV-31 item 3,docs/DEVIATIONS.md,contains,,78-feature
 docs/OPEN_ITEMS.md,Python 3.14,constraints.txt header,constraints.txt,contains,,python: 3.14.0
 docs/OPEN_ITEMS.md,Python 3.12,run log environment,results/logs/run_nsl_kdd_paper_paper_seed0_ea6b403ad010844b.json,json,environment.python,3.12.15
+docs/FINDINGS.md,Pearson > 0.90,M9 design (DEV-38 item 4; frozen config),configs/m9_crossday.yaml,contains,,corr_threshold: 0.90
+docs/FINDINGS.md,MI top 30,M9 design (DEV-38 item 4; frozen config),configs/m9_crossday.yaml,contains,,mi_k: 30
+docs/FINDINGS.md,"200,000-row subsample",M9 design (DEV-38 item 4; frozen config),configs/m9_crossday.yaml,contains,,mi_sample_size: 200000
+docs/FINDINGS.md,chosen for 1% FPR,M9 design (DEV-38 item 5; frozen config),configs/m9_crossday.yaml,contains,,threshold_max_fpr: 0.01

@@ -887,8 +887,95 @@ def gen_paper_arithmetic(root: Path, params: dict[str, str]) -> Generated:
     return ["docs/evidence/paper_arithmetic.py"], "```text\n" + proc.stdout.rstrip("\n") + "\n```\n"
 
 
+# ------------------------------------------------------------------------------ (h) M9 cross-day
+M9_ARM_ORDER = ("A0", "A1", "R1", "R2", "R3", "D1")
+
+
+def gen_m9_hypotheses(root: Path, params: dict[str, str]) -> Generated:
+    """The DEV-38 hypothesis table (H-port, H-weight, H-threshold, H-or)."""
+    rel = "results/analysis/m9_hypotheses.csv"
+    rows = []
+    for r in _read_csv(root, rel):
+        mean = _fnum(r["mean_paired_difference"])
+        rows.append(
+            [
+                r["hypothesis"],
+                f"{r['comparison']}, {r['metric']}",
+                "n/a" if mean is None else _signed(mean),
+                f"{r['positive_units']} of {r['n_units']}",
+                r["role"],
+                r["verdict"],
+            ]
+        )
+    head = [
+        "hypothesis",
+        "comparison, metric",
+        "mean paired difference",
+        "positive units",
+        "role",
+        "outcome",
+    ]
+    return [rel], md_table(head, rows)
+
+
+def gen_m9_gap(root: Path, params: dict[str, str]) -> Generated:
+    """A1 on X0 / X1 / X2 (H-gap, descriptive)."""
+    rel = "results/analysis/m9_gap.csv"
+    by: dict[str, dict[str, dict[str, str]]] = {}
+    for r in _read_csv(root, rel):
+        by.setdefault(r["metric"], {})[r["split"]] = r
+    rows = []
+    for metric, splits in by.items():
+        cells = [splits[s]["mean_over_seeds"] for s in ("X0", "X1", "X2")]
+        rows.append([metric, *[f"{float(c):.4f}" if c else "n/a" for c in cells]])
+    return [rel], md_table(["A1 metric (mean of 3 seeds)", "X0", "X1", "X2"], rows)
+
+
+def gen_m9_threshold(root: Path, params: dict[str, str]) -> Generated:
+    """Realised test FPR and TPR of R2 and R3 in every unit."""
+    rel = "results/analysis/m9_threshold_transfer.csv"
+    rows = [
+        [
+            r["arm"],
+            r["split"],
+            r["seed"],
+            f"{float(r['threshold']):.4g}",
+            f"{100 * float(r['validation_fpr']):.2f}%",
+            f"{100 * float(r['test_fpr']):.2f}%",
+            f"{float(r['test_recall']):.4f}",
+        ]
+        for r in _read_csv(root, rel)
+    ]
+    head = ["arm", "split", "seed", "threshold", "validation FPR", "test FPR", "test recall"]
+    return [rel], md_table(head, rows)
+
+
+def gen_m9_families(root: Path, params: dict[str, str]) -> Generated:
+    """A1 per-family recall on X1 and X2 (mean of seeds) with the test row counts."""
+    rel = "results/analysis/m9_family_recall.csv"
+    acc: dict[tuple[str, str], list[float]] = {}
+    n: dict[tuple[str, str], int] = {}
+    for r in _read_csv(root, rel):
+        if r["arm"] == "A1" and r["split"] in ("X1", "X2"):
+            acc.setdefault((r["family"], r["split"]), []).append(float(r["recall"]))
+            n[(r["family"], r["split"])] = int(r["n_test"])
+    fams = sorted({f for f, _ in acc})
+    rows = []
+    for f in fams:
+        cells = []
+        for s in ("X1", "X2"):
+            v = acc.get((f, s))
+            cells.append("-" if v is None else f"{sum(v) / len(v):.4f} (n={n[(f, s)]})")
+        rows.append([f, *cells])
+    return [rel], md_table(["family (unseen in both)", "X1 recall", "X2 recall"], rows)
+
+
 GENERATORS: dict[str, Callable[[Path, dict[str, str]], Generated]] = {
     "cmp": gen_cmp,
+    "m9_hypotheses": gen_m9_hypotheses,
+    "m9_gap": gen_m9_gap,
+    "m9_threshold": gen_m9_threshold,
+    "m9_families": gen_m9_families,
     "prevalence": gen_prevalence,
     "incomplete": gen_incomplete,
     "decomposition": gen_decomposition,

@@ -2,7 +2,7 @@
 
 Status legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
-**Current milestone: M8 (write-up skeleton) done; next is the owner's review and the publication decision (`docs/OPEN_ITEMS.md`).**
+**Current milestone: M9 (cross-day study) done after M8 (write-up skeleton); next is the owner's review and the publication decision (`docs/OPEN_ITEMS.md`).**
 
 ---
 
@@ -178,13 +178,13 @@ values, or a logged, understood divergence per model.
 
 ---
 
-## M9 — Cross-day generalization and repair study (CIC-IDS2017) `[~]`
+## M9 — Cross-day generalization and repair study (CIC-IDS2017) `[x]`
 
 - [x] DEV-38 (design frozen before any code or number; session 31)
-- [ ] Code: `split/cross_day.py`, `eval.metrics.{tpr_at_fpr,per_group_recall}`, `eval/thresholds.py`, `bench/crossday*.py`, `scripts/run_m9.py`, `configs/m9_crossday.yaml`, tests
-- [ ] Spec freeze (run list, units, expected config hashes) and the counts-only plumbing check on ada
-- [ ] Nine unit runs on ada (X0, X1, X2 x seeds 0-2), `results/analysis/m9_*.csv`, four figures, `RESULTS.md` lines
-- [ ] FINDINGS section "Cross-day generalization (M9)"
+- [x] Code: `split/cross_day.py`, `eval.metrics.{tpr_at_fpr,per_group_recall}`, `eval/thresholds.py`, `bench/crossday*.py`, `scripts/run_m9.py`, `configs/m9_crossday.yaml`, tests
+- [x] Spec freeze (run list, units, expected config hashes) and the counts-only plumbing check on ada
+- [x] Nine unit runs on ada (X0, X1, X2 x seeds 0-2), `results/analysis/m9_*.csv`, four figures, `RESULTS.md` lines
+- [x] FINDINGS section "Cross-day generalization (M9)"
 
 **Exit:** hypotheses H-port, H-weight, H-threshold labelled by the DEV-38 rules; H-gap and H-or reported; every number traces to a committed log.
 

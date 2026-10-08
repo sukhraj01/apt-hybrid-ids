@@ -20,7 +20,7 @@ scoped Claude Code session can do it once the brief exists), **none** (recorded,
 | D9 | Keep the **SVG figures** in git (item R1) | repository size against vector output | keep |
 | D10 | Commit sanitised **Slurm job templates** (item R2) | they sit in the owner's cluster home directory and carry cluster-specific settings | not committed |
 | D12 | What to do about **personal identifiers already in committed files** (item H11) before any push or visibility change | removing them from history is irreversible and rewrites every commit hash | leave the history untouched; do not push (D1) |
-| D11 | Which **stretch milestones** (M9-M11, `docs/ROADMAP.md`) to run, if any | a choice of scope | none |
+| D11 | Which **stretch milestones** (M10-M12, `docs/ROADMAP.md`; M9 is the cross-day study, done) to run, if any | a choice of scope | none |
 
 ## 2. Open questions and gaps in the science
 
@@ -38,7 +38,7 @@ scoped Claude Code session can do it once the brief exists), **none** (recorded,
 | G8 | **`hybrid_combo` balancing sensitivity** (large negative `D_bal`) is described, not explained | `docs/FINDINGS.md` (d), (f) | session |
 | G9 | **SMOTE after scaling** variant (ARCHITECTURE D4) not implemented | `docs/ROADMAP.md` | session |
 | G10 | The `svm` (linear, libsvm) is NOT RUN where it hits the 10^8 iteration cap, in many runs and folds | `docs/FINDINGS.md` (b) | session |
-| G11 | M9 (leave-one-feature-out sweep), M10 (offline feature-perturbation robustness, within DEV-11) and M11 (multiclass family breakdown) are unscheduled stretch work | `docs/ROADMAP.md` | owner (D11) |
+| G11 | M12 (leave-one-feature-out sweep, formerly the stretch "M9"), M10 (offline feature-perturbation robustness, within DEV-11) and M11 (multiclass family breakdown) are unscheduled stretch work | `docs/ROADMAP.md` | owner (D11) |
 
 ## 3. Carried debt and housekeeping
 

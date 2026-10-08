@@ -1,0 +1,40 @@
+kind,day,family,rows
+per_day,Friday,,595860
+per_day,Monday,,502650
+per_day,Thursday,,398434
+per_day,Tuesday,,421576
+per_day,Wednesday,,602278
+per_family,,Benign,2095057
+per_family,,Bot,1948
+per_family,,DDoS,128014
+per_family,,DoS GoldenEye,10286
+per_family,,DoS Hulk,172846
+per_family,,DoS Slowhttptest,5228
+per_family,,DoS slowloris,5385
+per_family,,FTP-Patator,5931
+per_family,,Heartbleed,11
+per_family,,Infiltration,36
+per_family,,PortScan,90694
+per_family,,SSH-Patator,3219
+per_family,,Web Attack-Brute Force,1470
+per_family,,Web Attack-Sql Injection,21
+per_family,,Web Attack-XSS,652
+per_day_family,Friday,Benign,375204
+per_day_family,Friday,Bot,1948
+per_day_family,Friday,DDoS,128014
+per_day_family,Friday,PortScan,90694
+per_day_family,Monday,Benign,502650
+per_day_family,Thursday,Benign,396255
+per_day_family,Thursday,Infiltration,36
+per_day_family,Thursday,Web Attack-Brute Force,1470
+per_day_family,Thursday,Web Attack-Sql Injection,21
+per_day_family,Thursday,Web Attack-XSS,652
+per_day_family,Tuesday,Benign,412426
+per_day_family,Tuesday,FTP-Patator,5931
+per_day_family,Tuesday,SSH-Patator,3219
+per_day_family,Wednesday,Benign,408522
+per_day_family,Wednesday,DoS GoldenEye,10286
+per_day_family,Wednesday,DoS Hulk,172846
+per_day_family,Wednesday,DoS Slowhttptest,5228
+per_day_family,Wednesday,DoS slowloris,5385
+per_day_family,Wednesday,Heartbleed,11

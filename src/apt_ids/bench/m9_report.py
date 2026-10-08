@@ -501,7 +501,7 @@ def figure_tpr_by_arm(units: Mapping[tuple[str, int], LoadedUnit], out_dir: Path
                     marker=SPLIT_MARKERS[split],
                     zorder=3,
                 )
-    ax.set_xticks(range(len(arms)), arms, rotation=0)
+    ax.set_xticks(range(len(arms)), arms, rotation=25, ha="right")
     ax.set_ylim(0, 1.02)
     ax.set_ylabel("TPR at FPR = 1% (test)")
     ax.legend(

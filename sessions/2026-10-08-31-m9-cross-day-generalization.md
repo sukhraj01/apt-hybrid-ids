@@ -76,7 +76,8 @@ REPORT (short): commit hashes; test count; the counts-only table (rows per day/f
 - Commit 0 (`9eda893`): DEV-38, this file with the verbatim prompt, ROADMAP M9 section (the old stretch "M9" renumbered M12, a small doc fix in a file already touched: two milestones must not share a name; `docs/OPEN_ITEMS.md` still says "M9-M11" for the stretch items and is left for the owner's review, noted below).
 - Commit A (`6ef8939`): `split/cross_day.py`, `eval/thresholds.py`, `eval.metrics.{tpr_at_fpr,per_group_recall}`, `models.hybrid.make_weighted_base_models`, `bench/{crossday,crossday_cli}.py`, `scripts/run_m9.py`, `configs/m9_crossday.yaml`, tests (`test_cross_day`, `test_m9_metrics`, `test_crossday`, fixtures `m9_fixtures.py`).
 - Commit A2 (`300c26b`): `bench/m9_report.py`, `scripts/report_m9.py`, `test_m9_report.py`.
-- Commit B: DEV-38 Amendment 1 (counts, run list, hashes), `results/logs/m9_counts_check.json`, this file.
+- Commit B (`0af3544`): DEV-38 Amendment 1 (counts, run list, hashes), `results/logs/m9_counts_check.json`, this file.
+- Commit C: nine unit logs, `results/analysis/m9_*.csv`, four figures, RESULTS lines, FINDINGS section (h) with generators, DEV-38 Amendment 2, ROADMAP, PROJECT_STATE.
 All AI-generated (Claude Code, Sonnet 5.5); nothing human-edited.
 
 ## Start-of-session facts for the freeze
@@ -84,16 +85,46 @@ All AI-generated (Claude Code, Sonnet 5.5); nothing human-edited.
 - Counts-only check on ada: see DEV-38 Amendment 1 (2,520,798 cleaned rows; split sizes; run list with hashes). It ran twice (commit `6ef8939`, then `300c26b` after the log gained git and environment fields); the counts were identical.
 - Test count: 755 at the start (not 728; M8 added 27), 793 after the code and report tests, lint and mypy clean.
 
-(final findings below are filled in after the runs)
-
 ## Findings
 
-(filled in at the end)
+- **Hypotheses (DEV-38 rules):** H-port NOT SUPPORTED (D1 minus A1, TPR@1%FPR mean -0.0678, positive in 3 of 6 units: +0.05 on X1, -0.19 on X2); H-weight NOT SUPPORTED (R1 minus A1: TPR@1%FPR mean -0.0203, positive 3 of 6; PR-AUC mean -0.0238, positive 3 of 6; again + on X1, - on X2); H-threshold SUPPORTED (R2 realised test FPR 1.0-1.4% in 6 of 6 units, mean 1.23%); H-or no verdict (A0 minus A1 F1 mean +0.0035). Full table: `results/analysis/m9_hypotheses.csv`.
+- **Gap (A1 TPR@1%FPR, mean of 3 seeds):** X0 0.9705, X1 0.3929, X2 0.5664 (ROC-AUC 0.9982 / 0.8495 / 0.8346; PR-AUC 0.9942 / 0.7186 / 0.8251).
+- **Per-family recall of A1 (all unseen on X1 / X2):** Bot 0.00 on both; PortScan 0.002 (X1) and 0.003 (X2), i.e. almost all of 90,694 flows missed; DDoS 0.24 on X1 but 0.95 on X2, where the Wednesday DoS families are in training; web attacks 0.01-0.04 (Brute Force 0.04, XSS 0.01), SQL injection 0.71 (21 rows); Infiltration 0.00 (36 rows). Class weighting (R1) lifts web attacks to 0.73-0.80 and DDoS on X1 to 0.93 but still misses Bot and PortScan.
+- **Operating point:** on X1, A1's F1 is about 0.24 (recall 0.14, precision 0.96, FPR 0.16%): the registered 0.5 threshold is far too conservative on unseen days; R2 (validation threshold) reaches FPR 1.4% with recall 0.40; R1 alone reaches recall 0.55 at FPR 2.0%. On X2 R1 over-alerts (FPR 9.3%).
+- **Threshold transfer is in FPR, not in recall:** the validation FPR 1% became 1.0-1.4% on the test days, but the TPR it buys is the one A1's ranking gives at that FPR.
+- **Reference models** (RF, XGBoost, LR, DT) do not dominate A1 on X1 / X2 either (figure 1; `m9_unit_metrics.csv`); no ranking claim is made (context only).
+- **Dead ends / incidents:** (a) a first Slurm submission with `--mem=15G` got 6 CPUs, only one job could run, cancelled before any fit and resubmitted with 14G; (b) the sandbox classifier twice timed out on ssh commands, repeated as-is; (c) the brief's "728 tests" was already 755 (M8).
+- **Brief-versus-record notes (decided, not stops):** "Dst Port" = `Destination Port`; "raw label column" = `attack_category` (maps one-to-one to `attack_type`); the old stretch milestone "M9" renamed M12.
+- **Wording for the report:** these are `measured`, under this construct (CIC-IDS2017, full data, no SMOTETomek, model seeds only); "consistent with", never "the paper's pipeline fails on unseen attacks".
 
 ## Numbers
 
-(filled in at the end)
+## Numbers
+
+All in `RESULTS.md` (M9 block, 30 arm lines + 4 hypothesis lines + compute and test lines), `results/analysis/m9_*.csv`.
+Wall times: 9 unit jobs of 12:25-14:38 min (two at a time, `n_jobs` 5); counts-only 2:10. Tests: 794 passed, lint and mypy clean.
 
 ## Deviations opened or changed
 
 - DEV-38 (M9 design), committed before any code.
+
+---
+
+## Handover
+
+**State after:** M9 done (nine unit logs from ada, report, FINDINGS section (h)); H-port and H-weight NOT SUPPORTED, H-threshold SUPPORTED under DEV-38's rules.
+
+**Next task:** Owner review (unchanged from M8) plus the owner's decision on whether the M9 outcome is reported in the write-up; candidate sessions are in `docs/OPEN_ITEMS.md`.
+
+**New blockers:** none.
+
+**Questions opened / closed:** none opened.
+
+## Checklist
+
+- [x] Start-of-session tree and .git lock check recorded
+- [x] `PROJECT_STATE.md` rewritten and under 200 lines
+- [x] `RESULTS.md` appended
+- [x] `docs/ROADMAP.md` ticked
+- [x] `docs/DEVIATIONS.md` updated (DEV-38 + Am. 1, 2)
+- [ ] Committed (next command)

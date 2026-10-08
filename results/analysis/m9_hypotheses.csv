@@ -1,0 +1,8 @@
+hypothesis,comparison,metric,role,n_units,mean_paired_difference,positive_units,rule,verdict,unit_differences
+H-port,D1 - A1,tpr_at_fpr_1pct,verdict,6,-0.067798,3,mean diff >= +0.02 and positive in >= 5 of 6 units,NOT SUPPORTED,X1/s0=0.054789; X1/s1=0.052725; X1/s2=0.053542; X2/s0=-0.187514; X2/s1=-0.189172; X2/s2=-0.191157
+H-port,D1 - A1,pr_auc,alongside,6,-0.033599,1,mean diff >= +0.02 and positive in >= 5 of 6 units,rule not met,X1/s0=-0.007869; X1/s1=-0.010923; X1/s2=0.007776; X2/s0=-0.074519; X2/s1=-0.049000; X2/s2=-0.067061
+H-weight,R1 - A1,tpr_at_fpr_1pct,component,6,-0.020273,3,mean diff >= +0.02 and positive in >= 5 of 6 units,rule not met,X1/s0=0.150551; X1/s1=0.149649; X1/s2=0.150542; X2/s0=-0.250838; X2/s1=-0.160852; X2/s2=-0.160689
+H-weight,R1 - A1,pr_auc,component,6,-0.023772,3,mean diff >= +0.02 and positive in >= 5 of 6 units,rule not met,X1/s0=0.015316; X1/s1=0.002317; X1/s2=0.046924; X2/s0=-0.087916; X2/s1=-0.061904; X2/s2=-0.057372
+H-weight,R1 - A1,both,verdict,6,,,both components meet the rule,NOT SUPPORTED,
+H-threshold,R2 realised test FPR,fpr,verdict,6,0.012257,6,"realised FPR in [0.005, 0.020] in >= 5 of 6 units (positive_units = units inside; mean = mean FPR)",SUPPORTED,X1/s0=0.014049; X1/s1=0.011955; X1/s2=0.013574; X2/s0=0.012231; X2/s1=0.011588; X2/s2=0.010146
+H-or,A0 - A1,f1,report only,6,0.003542,3,none,no verdict (report only),X1/s0=0.005043; X1/s1=0.010966; X1/s2=0.005927; X2/s0=-0.000211; X2/s1=-0.000211; X2/s2=-0.000264

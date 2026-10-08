@@ -121,7 +121,7 @@ Figure inventory (PNG files by family; each has an SVG and a JSON sidecar):
 | fig26 | 8 |
 | fig26x | 8 |
 | fig27 | 1 |
-| total PNG figures | 55 |
+| total PNG figures | 59 |
 <!-- /GEN:figures -->
 
 ---
