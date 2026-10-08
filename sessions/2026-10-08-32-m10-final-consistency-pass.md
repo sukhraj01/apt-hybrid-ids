@@ -65,7 +65,8 @@ All AI-generated (Claude Code, Sonnet 5.5); nothing human-edited.
 
 ## Numbers
 
-None new. Tests: 795 passed (`pytest -o addopts="" -W ignore`; 794 at the end of M9 plus one), `tests/integration`: 6 passed, 3 skipped (raw data absent for those three). `make lint` and mypy clean. `make check-docs`: 5 documents, 35 generated blocks, 44 registry claims (0 not machine-checked), 48 relative links, 252 named paths, 0 issues.
+None new. **Final scan (end of session, working tree):** the same 11 files, the same counts as at the start (15 / 7 / 11 / 1 / 2 / 1 / 1 / 1 / 1 / 2 / 2); the privacy pattern over the documents and report files this pass wrote or changed (README, REPRODUCING, FINDINGS, AUTHORSHIP, OPEN_ITEMS, ROADMAP, PROJECT_STATE, both CSVs, `docs/report/`, the M8, M9 and this session file) matched nothing. **Repository size** (tracked blobs at `4c01c23`, from the generated block in `docs/OPEN_ITEMS.md` section 4): 544 files, 35.14 MB (33.29 MB at the M8 start); `.git` directory 22 MB. Five largest tracked files: `docs/paper/saini2023-hybrid-ensemble-apt.pdf` 4.20 MB, `results/tables/provenance.csv` 0.62, three SHAP swarm SVGs of CIC-IDS2017 0.55 / 0.54 / 0.53 (unchanged from M8). The git history holds 79 commits up to `4c01c23`, all with the Co-Authored-By trailer.
+ Tests: 795 passed (`pytest -o addopts="" -W ignore`; 794 at the end of M9 plus one), `tests/integration`: 6 passed, 3 skipped (raw data absent for those three). `make lint` and mypy clean. `make check-docs`: 5 documents, 35 generated blocks, 44 registry claims (0 not machine-checked), 48 relative links, 252 named paths, 0 issues.
 
 ## Deviations opened or changed
 
@@ -90,4 +91,4 @@ DEV-37 Amendment 2 (content, the `gen_figures` fix, the name collision). Nothing
 - [x] `RESULTS.md` appended (nothing to append: no run)
 - [x] `docs/ROADMAP.md` ticked
 - [x] `docs/DEVIATIONS.md` updated (DEV-37 Am. 2)
-- [ ] Committed (next command)
+- [x] Committed (two commits: content `4c01c23`; then the pins of the generated size and attribution blocks moved to `4c01c23`, the sizes and the final scan recorded below)
