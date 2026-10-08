@@ -749,7 +749,7 @@ def gen_figures(root: Path, params: dict[str, str]) -> Generated:
     figs = sorted((root / "results" / "figures").glob("*.png"))
     families: dict[str, int] = {}
     for p in figs:
-        m = re.match(r"(fig\d+x?)_", p.name)
+        m = re.match(r"(fig\d+x?|m\d+_fig)\d*_", p.name)
         if m:
             families[m[1]] = families.get(m[1], 0) + 1
     rows = [[k, str(v)] for k, v in sorted(families.items())]

@@ -4,7 +4,7 @@
 > **Hard cap: 200 lines.** If this file exceeds it, the fix is to *delete resolved content*,
 > not to add a summary. See the maintenance rule at the bottom.
 
-**Last updated:** 2026-10-08 · **Milestone:** M1-M5d done (all four datasets run end to end), M3 done, `models/`, `eval/`, `bench/` built; M6b done (session 26); **M7a done** (Tables 7-11 equivalents + log/curve figures, session 27); **M7a-r done** (all headline runs on ada, session 28, DEV-35); **M7b done** (SHAP, `features/`, session 29, DEV-36); **M8 done** (write-up skeleton, session 30, DEV-37); **M9 done** (cross-day study, session 31, DEV-38) · **Sessions completed:** 31
+**Last updated:** 2026-10-08 · **Milestone:** M1-M5d done (all four datasets run end to end), M3 done, `models/`, `eval/`, `bench/` built; M6b done (session 26); **M7a done** (Tables 7-11 equivalents + log/curve figures, session 27); **M7a-r done** (all headline runs on ada, session 28, DEV-35); **M7b done** (SHAP, `features/`, session 29, DEV-36); **M8 done** (write-up skeleton, session 30, DEV-37); **M9 done** (cross-day study, session 31, DEV-38); **final consistency pass done** (session 32, called "M10" in its brief) · **Sessions completed:** 32 · **The project is complete pending the owner's review.**
 
 ---
 
@@ -21,6 +21,7 @@ Session 28 (M7a-r, DEV-35): the eight Mac-made runs (NSL-KDD `paper_mode` s0-2 a
 Session 30 (M8, DEV-37): documentation only, no run, no new number. `README.md`, `REPRODUCING.md`, `docs/{FINDINGS,AUTHORSHIP,OPEN_ITEMS}.md`, `docs/report/` (LaTeX skeleton, compiled with tectonic), `scripts/build_docs.py` (generated blocks) and `scripts/check_docs.py` / `make check-docs` (blocks, `docs/doc_claims.csv`, links, paths, LaTeX syntax, privacy); 755 tests, lint clean. Found: personal identifiers in older committed files (`docs/OPEN_ITEMS.md` H11, owner decision before any push).
 Session 29 (M7b, DEV-36): `features/` (SHAP wrapper in each model's native space, ranking helpers), 8 SHAP logs from ada (`random_forest`, `xgboost`; `paper_mode` seed 0 and honest arm U fold 0 per dataset; 2,000 test rows), sanity gate 8 of 8 exact, tables `results/tables/shap_*`, 32 figures (Fig 25 = CSE-CIC-IDS2018, Fig 26 = CIC-IDS2017 equivalents; `25x` NSL-KDD, `26x` UNSW-NB15 extensions). Headline, no more: the port column ranks 1st-3rd by mean |SHAP| in all 8 units that have it (RF 1/1 and 2/2, XGBoost 3/2 and 2/1 in `paper_mode` / honest U for CSE / CIC-IDS2017); SHAP-vs-MI Spearman 0.31-0.88; top-5 overlap between modes 3-5 of 5. The trace test is now platform-robust (printed precision); 728 tests pass on the Mac and on ada.
 Session 31 (M9, DEV-38): cross-day generalization and repair study on the full CIC-IDS2017 (no sampling, no SMOTETomek); splits X0 random 70:30, X1 Mon-Wed -> Thu-Fri, X2 Mon-Thu -> Fri; arms A0 / A1 / R1 / R2 / R3 / D1 + four references; 9 unit logs from ada (`results/logs/m9_*.json`, hashes in DEV-38 Am. 1), report `scripts/report_m9.py` -> `results/analysis/m9_*.csv`, four `m9_fig*` figures, FINDINGS section (h). Headline, no more: A1 TPR@1%FPR 0.97 (X0) vs 0.39 (X1) vs 0.57 (X2); H-port NOT SUPPORTED, H-weight NOT SUPPORTED (effects change sign between X1 and X2), H-threshold SUPPORTED (realised FPR 1.0-1.4% in 6 of 6 units); Bot and PortScan are missed on both day splits. 794 tests, lint clean. The old stretch "M9" is now M12.
+Session 32 (final consistency pass, documentation only, no run, no new number): `README.md` headline 10 (M9, `measured`, "under this construct"), `docs/AUTHORSHIP.md` table rows for sessions 31-32 (the session 31 decision-maker column now also names the owner's decision to take one more step), `docs/OPEN_ITEMS.md` (M9 outcome, G12-G15, D13, H12), `REPRODUCING.md` (M9 commands, compute, Slurm note: `--mem=14G` gives 5 CPUs, two jobs at a time), `docs/report/sections/cross_day_generalization.tex` (skeleton, TODO-owner), `docs/ROADMAP.md`. One fix on the way: the generated figure table in `REPRODUCING.md` totalled 59 PNGs but its rows summed to 55 (the four `m9_fig*` files matched no family); `gen_figures` now counts them (+1 test). Checks: `make check-docs` 0 issues, lint and mypy clean, 795 unit tests pass, `tests/integration` 6 passed / 3 skipped (no raw data for those), report compiles with tectonic. Privacy scan (command in the session file): only the known H11 items, nothing in any M8-M10 document. 795 tests.
 `.git` is intact (fsck clean, no lock files); `CLAUDE.md` §2b holds the working agreement.
 
 ## What the docs say that is easy to miss (read `docs/DEVIATIONS.md` amendments)
@@ -90,9 +91,18 @@ Session 31 (M9, DEV-38): cross-day generalization and repair study on the full C
 
 ## Next task
 
-**Owner review, then the owner decides on publication.** Nothing is pushed; no LICENSE exists. The owner works through `docs/AUTHORSHIP.md` section 3 (checklist), reads `docs/FINDINGS.md`, writes the report prose (`docs/report/`, TODO-owner markers), and answers the decisions in `docs/OPEN_ITEMS.md` section 1 (D1-D12: push, LICENSE, visibility, publish, AI-disclosure policy, personal identifiers in old files, SVGs, Slurm templates, stretch milestones). A session only starts from a new scoped prompt (CLAUDE.md section 2b rule 1); candidates are listed in `docs/OPEN_ITEMS.md` (G1-G11, H1-H4).
-Facts a later session needs: documents regenerate with `python scripts/build_docs.py` and are verified by `make check-docs`; everything else regenerates with `python scripts/emit_m7a.py` (tables, 55 figures + 69 M7a files, gates, SHAP tables; exit 4 = a curve gate MISMATCH); SHAP logs come from `scripts/run_shap.py --dataset D` on ada (exit 5 = a sanity gate failed); `results/tables/shap_provenance.csv` is verified by `verify_shap_provenance` (test in `tests/unit/test_bench_shap_outputs.py`).
-Compute notes: **heavy runs go to ada** (the Mac has ~14 GiB free). ada: `module load u22/python/3.12.15` only inside a Slurm job on partition `u22` (account research, qos low; 2 CPUs / 8 GiB per job; **only two jobs run at a time**; at most 5 queued); venv `~/venvs/apt_ids`, clone `~/apt-ids-m5b` (update with `git bundle create F main` (no `-q`), `scp`, then `git fetch F main:refs/heads/NAME; git checkout -B main NAME`), data `~/apt-ids-data/{nsl_kdd,unsw_nb15,cic_ids2017,cse_cic_ids2018}`, job templates `~/m6b_run.sbatch`, `~/m7a_run.sbatch`, `~/m7ar_run.sbatch`, `~/m7b_run.sbatch` (usage in headers). **One `--out-dir` and one Slurm `--output` per job, both OUTSIDE the clone, submitted from `~`.** Copy logs back with `rsync "ada:DIR/shap_*.json" results/logs/` (quote the remote glob).
+**Owner review, then the owner's decisions. The project is complete pending that review.** Nothing is pushed; no LICENSE exists. A session only starts from a new scoped prompt (CLAUDE.md section 2b rule 1); candidates are `docs/OPEN_ITEMS.md` (G1-G15, H1-H12).
+
+**Owner-only decisions** (full table with defaults: `docs/OPEN_ITEMS.md` section 1):
+
+- D1 push / remote (default: stay local) · D2 LICENSE (none) · D3 repository visibility (private) · D4 publication of the findings (do not publish)
+- D5 course or institute policy on AI-assisted work and how to disclose it · D13 fill every `TODO-owner` placeholder in `docs/report/` (including the new M9 section) and decide whether the M9 result goes into the write-up
+- D12 personal identifiers in committed files and in commit metadata, before any push (item H11; the history is untouched) · D9 keep the SVG figures · D10 commit sanitised Slurm templates
+- D6 reopen Q4, D7 acquire the labelled-flows CIC-IDS2017 files (G1), D8 an evidence-tag legend in CLAUDE.md, D11 which stretch milestones (M10-M12) to run
+- The owner's own review checklist is `docs/AUTHORSHIP.md` section 3.
+
+Facts a later session needs: documents regenerate with `python scripts/build_docs.py` and are verified by `make check-docs` (generated blocks, `docs/doc_claims.csv` number trace, links, paths, LaTeX syntax, privacy); everything else regenerates with `python scripts/emit_m7a.py` (exit 4 = a curve gate MISMATCH), M9 with `python scripts/report_m9.py`; SHAP logs come from `scripts/run_shap.py --dataset D` on ada (exit 5 = a sanity gate failed).
+Compute notes: **heavy runs go to ada** (the Mac has ~14 GiB free). ada: `module load u22/python/3.12.15` only inside a Slurm job on partition `u22` (account research, qos low; earlier studies 2 CPUs / 8 GiB per job; M9 used `--mem=14G`, which gives 5 CPUs; **only two jobs run at a time**; at most 5 queued); venv `~/venvs/apt_ids`, clone `~/apt-ids-m5b` (update with `git bundle create F main` (no `-q`), `scp`, then `git fetch F main:refs/heads/NAME; git checkout -B main NAME`), data `~/apt-ids-data/{nsl_kdd,unsw_nb15,cic_ids2017,cse_cic_ids2018}`, job templates `~/m6b_run.sbatch`, `~/m7a_run.sbatch`, `~/m7ar_run.sbatch`, `~/m7b_run.sbatch` (usage in headers). **One `--out-dir` and one Slurm `--output` per job, both OUTSIDE the clone, submitted from `~`.** Copy logs back with `rsync "ada:DIR/shap_*.json" results/logs/` (quote the remote glob).
 
 ## Blockers
 
@@ -119,6 +129,8 @@ None.
 - M6b report code (`bench/m6b_report.py`, `scripts/report_m6b.py`) gained the single-fit MI top 10 and the ablation RESULTS lines after the runs (commit C); it reads logs only; its three M5-derived CSVs were refreshed in session 28.
 - `results/logs/superseded/` holds the Mac `honest-B-s0` log of the first UNSW run (DEV-30 Am. 1) and, since session 28, the 8 Mac-made NSL-KDD / UNSW-NB15 logs (DEV-35); diagnostics only, never read by the table builders; `scripts/run_nsl_kdd.py` stays byte-identical to its M5 freeze (no run guard; `scripts/report_nsl_kdd.py` is the NSL-KDD reporter).
 - Disk guard: built in session 25 (`bench/guard.py::check_free_space`, `--min-free-gib`, default 2.0; the generalized runner only: `scripts/run_nsl_kdd.py` stays frozen without it).
+- Privacy debt (H11): old session files, the UNSW provenance JSON and the git author metadata hold personal identifiers (the owner's cluster login and e-mail, a tokenised UNSW share URL, a dataset author's account); recorded, history untouched, owner decision D12 before any push.
+- Open housekeeping in `docs/OPEN_ITEMS.md`: `make repro` / `make honest` / `make data` not implemented (H1), `ConstantColumnDropper` not built (H2), ROADMAP box states of M2-M7 not reconciled (H4), `make check-docs` not part of `make test` / `make lint` (H10).
 - Unfixed noise: shap emits `PendingDeprecationWarning`s on import (matplotlib colormap API); harmless.
 
 ## Risks
@@ -154,7 +166,7 @@ project is complex enough to need it. Pruning it is part of the task, not cleanu
 | File | Holds | Volatility |
 |---|---|---|
 | `PROJECT_STATE.md` | what is true right now | rewritten every session |
-| `docs/ROADMAP.md` | the plan, M0–M11, checkboxes | ticked, rarely restructured |
+| `docs/ROADMAP.md` | the plan, M0–M12, checkboxes | ticked, rarely restructured |
 | `RESULTS.md` | every benchmark ever run, one line each | append-only |
 | `sessions/` | what happened in each session | append-only, one file per session |
 | `docs/DEVIATIONS.md` | departures from the paper | append-only (amendments added under the original) |

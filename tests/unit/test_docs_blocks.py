@@ -69,6 +69,19 @@ def test_find_replace_and_stale_round_trip(tmp_path: Path) -> None:
     assert db.stale_blocks(fresh, tmp_path) == ["figures"]  # a source changed
 
 
+def test_figure_families_account_for_every_png(tmp_path: Path) -> None:
+    """Family rows sum to the total, so a figure with an unusual prefix cannot go uncounted."""
+    figdir = tmp_path / "results" / "figures"
+    figdir.mkdir(parents=True)
+    for name in ("fig03_a.png", "fig25x_b.png", "m9_fig1_c.png", "m9_fig2_d.png"):
+        (figdir / name).write_bytes(b"x")
+    _, rows = db.gen_figures(tmp_path, {})
+    cells = [line.strip("| ").split(" | ") for line in rows.splitlines()[2:]]
+    counts = {k.strip(): int(v) for k, v in cells}
+    total = counts.pop("total PNG figures")
+    assert counts == {"fig03": 1, "fig25x": 1, "m9_fig": 2} and sum(counts.values()) == total == 4
+
+
 def test_parameters_are_parsed_and_required(tmp_path: Path) -> None:
     text = "<!-- GEN:repo_sizes commit=abc123 other=1 -->\n<!-- /GEN:repo_sizes -->\n"
     assert db.find_blocks(text)[0].params == {"commit": "abc123", "other": "1"}

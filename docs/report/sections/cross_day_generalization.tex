@@ -1,0 +1,51 @@
+\section{Cross-day generalization (M9)}
+\todoowner{write from \texttt{docs/FINDINGS.md}, section (h), after reading DEV-38. State the construct
+first and keep to the wording rule (DEV-37): ``under this construct'', ``consistent with''; no claim
+that the paper's pipeline fails, because the paper has no day split. Decide whether this section goes
+into the write-up at all (\texttt{docs/OPEN\_ITEMS.md}, D13).}
+
+\paragraph{Construct.}
+\todoowner{one paragraph: CIC-IDS2017 only, the full cleaned frame, no SMOTETomek, splits X0 (random),
+X1 and X2 (by capture day, every test attack family absent from the training rows), the fixed
+fit / validation partition of the training rows, model seeds only.}
+
+\paragraph{Arms and hypotheses.}
+\todoowner{list the arms (A0, A1, R1, R2, R3, D1 and the four references) and the pre-registered
+hypotheses (H-gap, H-port, H-weight, H-threshold, H-or) with their decision rules from DEV-38 item 8.}
+
+\paragraph{Inputs.}
+Every number in this section is to be taken from the committed files below and from nowhere else:
+\texttt{results/analysis/m9\_gap.csv}, \texttt{m9\_hypotheses.csv}, \texttt{m9\_threshold\_transfer.csv},
+\texttt{m9\_family\_recall.csv}, \texttt{m9\_unit\_metrics.csv}, \texttt{m9\_split\_counts.csv} and
+\texttt{m9\_frame\_counts.csv}. The generated tables of \texttt{docs/FINDINGS.md}, section (h), are
+built from the same files. \todoowner{choose which rows to show; none are reproduced here.}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.85\textwidth]{m9_fig1_tpr_at_1pct_fpr_by_arm.png}
+\caption{TPR at 1\% FPR by arm and split (\texttt{m9\_fig1}).
+\todoowner{check the caption against the figure's JSON sidecar.}}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.85\textwidth]{m9_fig2_family_recall_a1.png}
+\caption{Per-family recall of A1 at its operating point (\texttt{m9\_fig2}).
+\todoowner{check the caption against the figure's JSON sidecar.}}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.85\textwidth]{m9_fig3_r2_realised_fpr.png}
+\caption{Realised test FPR of the validation-selected threshold (\texttt{m9\_fig3}).
+\todoowner{check the caption against the figure's JSON sidecar.}}
+\end{figure}
+
+\begin{figure}[ht]\centering
+\includegraphics[width=0.85\textwidth]{m9_fig4_roc_a1.png}
+\caption{ROC curves of A1 on X0, X1 and X2 (\texttt{m9\_fig4}).
+\todoowner{check the caption against the figure's JSON sidecar.}}
+\end{figure}
+
+\paragraph{Limits of this section.}
+\todoowner{state: one dataset and one week; one split design with deterministic splits; three model
+seeds, so the spread understates split-to-split variability; no tuning; no balancing step, so no
+statement about the paper's SMOTETomek pipeline; a few dozen test rows for two families; no mixed
+seen / unseen test traffic (\texttt{docs/OPEN\_ITEMS.md}, G12--G15).}

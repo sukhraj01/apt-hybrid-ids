@@ -20,7 +20,8 @@ none of it has been reviewed or re-derived by a person yet.** See [docs/AUTHORSH
   the full cleaned data, then one split) and `honest_mode` (split first, balance only the training fold,
   stratified 5-fold, PR-AUC at the natural prevalence).
 - Analyses beyond the paper: an audit of the paper's printed numbers, a decomposition of the
-  `paper_mode` / `honest_mode` gap, a `Dst Port` ablation, SHAP for the two hybrid component families.
+  `paper_mode` / `honest_mode` gap, a `Dst Port` ablation, SHAP for the two hybrid component families, and
+  a cross-day generalization study on CIC-IDS2017 (M9).
 - **Not in scope, by rule:** no attack or traffic is generated, sent or replayed; no new malicious samples
   are acquired; adversarial work is offline feature-space only (CLAUDE.md section 2).
 
@@ -61,8 +62,21 @@ limitations: [docs/FINDINGS.md](docs/FINDINGS.md). The wording about the paper i
    on three of four datasets; the paper's recall-above-both-components pattern is consistent with an OR
    rule, and equally with other explanations
    ([section (f)](docs/FINDINGS.md#f-the-two-hybrid-variants)).
-10. Limits: three seeds or one fold seed in places, no tuning, our own deep architectures, one platform,
-    random (not temporal) splits ([section (g)](docs/FINDINGS.md#g-limitations-and-threats-to-validity)).
+10. `measured` Under this construct (CIC-IDS2017 only, full data, no SMOTETomek, day splits in which every
+    test attack family is absent from the training rows), the soft-vote hybrid (arm A1) catches fewer attacks
+    at a fixed false-positive rate than on a random split: TPR at 1% FPR is 0.9705 (X0, random 70:30),
+    0.3929 (X1, train Monday-Wednesday, test Thursday-Friday) and 0.5664 (X2, train Monday-Thursday, test
+    Friday). Bot and PortScan are essentially missed on both day splits. Of the three pre-registered
+    hypotheses, H-port (removing `Destination Port` helps) is NOT SUPPORTED, H-weight (class-weighted base
+    models help) is NOT SUPPORTED, and H-threshold (a threshold chosen on held-out training-day rows keeps
+    the test false-positive rate near its target) is SUPPORTED; the effects in the first two change sign
+    between X1 and X2. This describes one dataset, one split design, three model seeds and deterministic
+    splits, so the seed spread understates split-to-split variability; it is not a statement about the
+    paper's own protocol, which has no day split
+    ([section (h)](docs/FINDINGS.md#h-cross-day-generalization-m9), `results/analysis/m9_*.csv`, DEV-38).
+11. Limits: three seeds or one fold seed in places, no tuning, our own deep architectures, one platform,
+    random splits in all studies but the cross-day one
+    ([section (g)](docs/FINDINGS.md#g-limitations-and-threats-to-validity)).
 
 ## Repository map
 

@@ -83,6 +83,10 @@ python scripts/check_docs.py           # verify the documents (blocks, claims re
   committed logs on that machine.
 - The M6b analysis CSVs (`results/analysis/m6b_*`) are written by `scripts/report_m6b.py` from the unit
   logs `results/logs/m6b_*.json` (`--logs-dir results/logs`; it refuses logs made from a dirty tree).
+- The M9 analysis CSVs and figures (`results/analysis/m9_*.csv`, `results/figures/m9_fig*`) are written by
+  `scripts/report_m9.py` from the nine unit logs `results/logs/m9_*.json` (it reads logs only and refuses a log
+  whose config hash differs from the frozen spec `configs/m9_crossday.yaml`); the generated tables of
+  `docs/FINDINGS.md` section (h) are rebuilt from those CSVs by `scripts/build_docs.py`.
 - `RESULTS.md` is append-only: the `measured` lines were appended by the report scripts
   (`scripts/report_nsl_kdd.py`, `scripts/report_study.py --dataset D --date YYYY-MM-DD --append-results`,
   `scripts/report_m6b.py --append-results`) after each study.
@@ -121,6 +125,7 @@ Figure inventory (PNG files by family; each has an SVG and a JSON sidecar):
 | fig26 | 8 |
 | fig26x | 8 |
 | fig27 | 1 |
+| m9_fig | 4 |
 | total PNG figures | 59 |
 <!-- /GEN:figures -->
 
@@ -165,6 +170,7 @@ model run when the output volume is short of space. Run ids: `paper-s0`, `paper-
 | M6b: leakage decomposition, `Dst Port` ablation | `python scripts/run_m6b.py --dataset D [--seeds ...] [--variants ...]` | `results/logs/m6b_*.json`, then `scripts/report_m6b.py` -> `results/analysis/m6b_*.csv` |
 | M7a: ROC / PR curve points | `python scripts/run_curves.py --dataset D` | `results/logs/curves_*.json` |
 | M7b: SHAP | `python scripts/run_shap.py --dataset D` (exit 5 = a sanity gate failed; the log is still written) | `results/logs/shap_*.json` |
+| M9: cross-day study, CIC-IDS2017 only (DEV-38) | `python scripts/run_m9.py --counts-only --counts-json F` (plumbing check, no model), then one call per unit: `python scripts/run_m9.py --splits X1 --seeds 0 --n-jobs 5 --out-dir DIR` (splits X0 / X1 / X2, seeds 0-2: nine units; `--data-dir` overrides the dataset path, `--list-units` prints the unit ids and config hashes), then `python scripts/report_m9.py` (`--print-results --date YYYY-MM-DD` prints the `RESULTS.md` lines, appended by hand once) | `results/logs/m9_*.json`, `results/analysis/m9_*.csv`, `results/figures/m9_fig*` |
 
 `scripts/run_nsl_kdd.py` is frozen byte for byte at its M5 version and has no run or disk guard. The
 CSE-CIC-IDS2018 run streams the ten files in chunks and never holds the full set (about 21 GiB parsed); it
@@ -201,6 +207,17 @@ Elapsed wall time recorded in the session files: the M6b analyses took 2 h 32 mi
 2 CPUs and 8 GiB per job, partition `u22`; jobs ran inside a Slurm allocation with logs and Slurm output
 outside the clone so the tree stayed clean. **The Slurm job scripts were kept in the owner's cluster home
 directory, not in this repository** (`docs/OPEN_ITEMS.md`): the commands in the table are what they ran.
+
+**M9 compute** (the M9 units are not in the generated table above; the figures are from the session file
+`sessions/2026-10-08-31-m9-cross-day-generalization.md` and DEV-38 Amendment 2). Nine unit jobs on ada, Linux x86,
+Python 3.12, commit with a clean tree, `n_jobs` 5; each job took 12:25-14:38 min wall time, the counts-only
+check 2:10 (minutes:seconds); the peak resident memory was 5.9 GB. The units read the full cleaned CIC-IDS2017
+frame (no sampling). The run guard (clean tree) and the disk guard apply as in the other studies.
+**Slurm note for this study:** one job per unit on partition `u22`
+with `--mem=14G`; the partition's per-CPU memory limit turns 14G into 5 CPUs, so two jobs run at a time within the
+user's CPU limit. A first submission with 15G gave 6 CPUs, so only one job could run, and was cancelled before
+it fitted anything. As before, logs and Slurm output go outside the clone and the job script itself is not in
+this repository (`docs/OPEN_ITEMS.md`, D10).
 
 **Sanity gates.** A re-run unit is compared with the committed log of the same config hash:
 

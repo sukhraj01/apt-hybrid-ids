@@ -2,7 +2,7 @@
 
 Status legend: `[ ]` not started · `[~]` in progress · `[x]` done
 
-**Current milestone: M9 (cross-day study) done after M8 (write-up skeleton); next is the owner's review and the publication decision (`docs/OPEN_ITEMS.md`).**
+**Current state: M0-M9 done, and the final consistency pass (session 32, called "M10" in its brief) done; the project is complete pending the owner's review and the publication decisions (`docs/OPEN_ITEMS.md`).**
 
 ---
 
@@ -187,6 +187,16 @@ values, or a logged, understood divergence per model.
 - [x] FINDINGS section "Cross-day generalization (M9)"
 
 **Exit:** hypotheses H-port, H-weight, H-threshold labelled by the DEV-38 rules; H-gap and H-or reported; every number traces to a committed log.
+
+---
+
+## Final consistency pass (session 32; called "M10" in its brief, not the stretch M10 below) `[x]`
+
+- [x] README headline for M9, `docs/AUTHORSHIP.md` per-session table, `docs/OPEN_ITEMS.md`, `REPRODUCING.md` (M9 commands, compute, Slurm note), `docs/report/` M9 section skeleton
+- [x] Checks: `make check-docs` (number trace, links, paths, LaTeX syntax, privacy), lint, mypy, full tests, privacy scan over all tracked files (result in the session file; the known H11 items remain, owner decision D12)
+- [x] Fix found on the way: the generated figure table of `REPRODUCING.md` now counts the `m9_fig*` files (`gen_figures`, with a test)
+
+**Exit:** no new experiment, no new number; documents, registry and roadmap agree with the committed M9 results.
 
 ---
 

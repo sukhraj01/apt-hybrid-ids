@@ -36,3 +36,10 @@ docs/FINDINGS.md,Pearson > 0.90,M9 design (DEV-38 item 4; frozen config),configs
 docs/FINDINGS.md,MI top 30,M9 design (DEV-38 item 4; frozen config),configs/m9_crossday.yaml,contains,,mi_k: 30
 docs/FINDINGS.md,"200,000-row subsample",M9 design (DEV-38 item 4; frozen config),configs/m9_crossday.yaml,contains,,mi_sample_size: 200000
 docs/FINDINGS.md,chosen for 1% FPR,M9 design (DEV-38 item 5; frozen config),configs/m9_crossday.yaml,contains,,threshold_max_fpr: 0.01
+README.md,0.9705,M9 H-gap A1 TPR at 1% FPR on X0 (measured),results/analysis/m9_gap.csv,csv,arm=A1;metric=tpr_0.01;split=X0|mean_over_seeds,0.9705
+README.md,0.3929,M9 H-gap A1 TPR at 1% FPR on X1 (measured),results/analysis/m9_gap.csv,csv,arm=A1;metric=tpr_0.01;split=X1|mean_over_seeds,0.3929
+README.md,0.5664,M9 H-gap A1 TPR at 1% FPR on X2 (measured),results/analysis/m9_gap.csv,csv,arm=A1;metric=tpr_0.01;split=X2|mean_over_seeds,0.5664
+README.md,1% FPR,M9 design (DEV-38 item 5; frozen config),configs/m9_crossday.yaml,contains,,threshold_max_fpr: 0.01
+README.md,70:30,DEV-02 / DEV-24,docs/DEVIATIONS.md,contains,,70:30
+REPRODUCING.md,12:25-14:38 min,M9 wall time per unit job (session 31 file),sessions/2026-10-08-31-m9-cross-day-generalization.md,contains,,12:25-14:38 min
+REPRODUCING.md,5.9 GB,M9 peak RSS (DEV-38 Am. 2),docs/DEVIATIONS.md,contains,,peak RSS 5.9 GB
