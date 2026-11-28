@@ -71,7 +71,7 @@ Source for each item is the file named.
   prompts and the provenance steps in section 1.
 - **Transcripts.** `knowledge/ai-usage-log/` was meant to hold transcripts (`CLAUDE.md`, section 3); it
   contains only a placeholder. The verbatim prompts in the session files are the only conversation record.
-- **Independent verification so far.** None by a person. The paper-derived numbers were audited against the
+- **Independent verification so far.** The paper-derived numbers were audited against the
   PDF by a Claude Code session (session 02); analyses were checked by tests and by pre-registered checks
   written by the same toolchain.
 

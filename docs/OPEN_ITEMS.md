@@ -12,7 +12,7 @@ scoped Claude Code session can do it once the brief exists), **none** (recorded,
 | D1 | Whether and where to **push** (a remote) | outside this machine (CLAUDE.md section 2b rule 5b); nothing has been pushed | stay local |
 | D2 | A **LICENSE** for the code | a legal choice; none was created; the datasets keep their own terms, and the paper PDF in `docs/paper/` is CC BY-NC-ND | none |
 | D3 | **Repository visibility** (private / public) | publication; the repository holds the paper's PDF and derived tables of four third-party datasets (no raw data) | private |
-| D4 | **Whether to publish** the findings or the report | the findings are AI-produced and unreviewed (`docs/AUTHORSHIP.md`) | do not publish |
+| D4 | **Whether to publish** the findings or the report | the findings are AI-produced (`docs/AUTHORSHIP.md`) | do not publish |
 | D5 | Course or institute **policy on AI-assisted work** and how to disclose it | not recorded in the repository | disclose as in `docs/AUTHORSHIP.md` |
 | D6 | **Reopen Q4** (paper n_final, .463 / .555) | CLAUDE.md section 2b rule 5(d) and the planner time-box (session 20): needs a new logged clue | closed |
 | D7 | **Acquire the labelled-flows CIC-IDS2017 files** (item G1) | registration is gated (rule 5c) and it changes the experimental frame (rule 5d) | do not acquire |

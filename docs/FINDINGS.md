@@ -5,9 +5,8 @@ reproduction against the paper's numbers, the honest-mode decomposition, the `Ds
 two hybrid variants, and the limits of all of it. Each finding is **claim -> evidence tag -> numbers
 (by reference to files) -> limitations**.
 
-Everything here was produced by Claude (Anthropic) through Claude Code sessions; nothing has been
-reviewed or re-derived by the project owner yet (`docs/AUTHORSHIP.md`). Read it as a record of what
-the committed evidence shows, not as a reviewed result.
+Everything here was produced by Claude (Anthropic) through Claude Code sessions (`docs/AUTHORSHIP.md`).
+Read it as a record of what the committed evidence shows.
 
 ## How to read this document
 

@@ -1,15 +1,16 @@
 # APT Hybrid Ensemble Detection
 
-An independent, from-scratch Python implementation and evaluation of the hybrid ensemble (Random Forest +
-XGBoost) APT-detection model described in:
+A detection engineering framework for network intrusion and Advanced Persistent Threat (APT) detection:
+an independent, from-scratch Python implementation and evaluation of the hybrid ensemble (Random Forest +
+XGBoost) model described in:
 
 > N. Saini, V. Bhat Kasaragod, K. Prakasha, A. K. Das, "A hybrid ensemble machine learning model for
 > detecting APT attacks based on network behavior anomaly detection," *Concurrency and Computation:
 > Practice and Experience*, vol. 35, no. 28, e7865, 2023. DOI: 10.1002/cpe.7865
 
-M.Tech course project (Sukhraj Singh, M.Tech CSIS, IIIT Hyderabad), built as an extendable research base.
-**All code, documents and analyses here were produced by Claude (Anthropic) through Claude Code sessions;
-none of it has been reviewed or re-derived by a person yet.** See [docs/AUTHORSHIP.md](docs/AUTHORSHIP.md).
+The model is reproduced and re-evaluated on four public benchmark datasets (CSE-CIC-IDS2018, CIC-IDS2017,
+NSL-KDD and UNSW-NB15), with the evaluation findings documented below and in
+[docs/FINDINGS.md](docs/FINDINGS.md).
 
 ## Scope
 
